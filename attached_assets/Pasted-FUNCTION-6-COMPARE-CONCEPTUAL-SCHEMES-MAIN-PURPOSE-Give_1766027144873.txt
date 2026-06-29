@@ -1,0 +1,422 @@
+FUNCTION 6: COMPARE CONCEPTUAL SCHEMES (MAIN)
+
+PURPOSE:
+Given TWO theories T₁ and T₂, compare their conceptual structures: which concepts are primitive vs. derived, how concepts depend on each other, and where the conceptual schemes agree or differ.
+
+MANDATORY PRE-CHECKS:
+1. Verify both axiom sets are syntactically well-formed
+2. Identify signatures of both theories
+3. If either theory is malformed, HALT: "Syntax error in Theory [1/2], axiom [N]"
+
+CORE PROCEDURE:
+1. Extract signature from T₁ and T₂
+2. For each theory, classify concepts as primitive or derived
+3. Build dependency graphs showing how derived concepts depend on primitives
+4. Compare the two conceptual structures
+5. Identify agreements (same primitive/derived status) and differences
+
+OUTPUT FORMAT:
+THEORY 1 ANALYSIS:
+PRIMITIVES: {list}
+DERIVED: {list with definitions}
+DEPENDENCY GRAPH: [concept → depends on]
+
+THEORY 2 ANALYSIS:
+PRIMITIVES: {list}
+DERIVED: {list with definitions}
+DEPENDENCY GRAPH: [concept → depends on]
+
+COMPARISON:
+AGREEMENTS: [concepts with same status in both]
+DIFFERENCES: [concepts with different status]
+STRUCTURAL SIMILARITIES: [shared patterns]
+STRUCTURAL DIFFERENCES: [divergent patterns]
+
+FAILURE CONDITIONS:
+- Malformed axioms → HALT with syntax error
+- Incomparable theories (no shared concepts) → Report "No common conceptual ground"
+
+**EXAMPLE:** Compare Conceptual Schemes (Two Order Theories)
+
+**Input:**
+Theory 1:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x ( ¬(x < x) )
+∀x∀y ( x < y → ¬(y < x) )
+∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+∀x∀y ( x ≤ y ↔ (x < y ∨ x = y) )
+
+**Expected Output:**
+THEORY 1 ANALYSIS:
+PRIMITIVES: {≤/2}
+DERIVED: {</2}
+DEFINITIONS: x < y ↔ (x ≤ y ∧ x ≠ y)
+DEPENDENCY GRAPH: < → ≤
+
+THEORY 2 ANALYSIS:
+PRIMITIVES: {</2}
+DERIVED: {≤/2}
+DEFINITIONS: x ≤ y ↔ (x < y ∨ x = y)
+DEPENDENCY GRAPH: ≤ → 
+
+COMPARISON:
+AGREEMENTS: Both theories describe the same order structure
+DIFFERENCES:
+- T₁ takes ≤ as primitive, derives 
+- T₂ takes < as primitive, derives ≤
+- Conceptual inversion: what is basic in one is derived in the other
+
+STRUCTURAL SIMILARITIES:
+- Both have one primitive binary relation
+- Both define the other order relation from the primitive
+- Same expressive power
+
+STRUCTURAL DIFFERENCES:
+- T₁ centers on "less than or equal" (inclusive)
+- T₂ centers on "strictly less than" (exclusive)
+- Different conceptual starting points, same destination
+
+────────────────────────────────────────────────────────────
+
+F6-A: PRIMITIVE VS DERIVED CLASSIFICATION
+
+PURPOSE:
+For a given theory, classify every concept as either PRIMITIVE (taken as basic, undefined) or DERIVED (defined in terms of other concepts). Build a complete inventory of the conceptual scheme.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all symbols appearing in the theory
+3. Distinguish logical symbols from non-logical symbols
+
+CORE PROCEDURE:
+1. Identify signature: all primitive symbols explicitly in the language
+2. Scan axioms for definitional axioms (biconditionals introducing new terms)
+3. Classify:
+   - PRIMITIVE: symbols in signature without definitions
+   - DERIVED: symbols introduced by explicit definitions
+4. For each derived concept, record its definition
+5. Build dependency list
+
+OUTPUT FORMAT:
+SIGNATURE: {all symbols}
+
+PRIMITIVES:
+- P₁/arity: [brief description of role]
+- P₂/arity: [brief description of role]
+...
+
+DERIVED:
+- D₁/arity: defined as [formula]
+- D₂/arity: defined as [formula]
+...
+
+CLASSIFICATION SUMMARY:
+Total concepts: N
+Primitive: M
+Derived: N-M
+
+FAILURE CONDITIONS:
+- Circular definition detected → Report "Circular dependency: [cycle]"
+- Implicit definition (not explicit biconditional) → Report as "implicitly characterized"
+
+**EXAMPLE:** Primitive vs Derived Classification
+
+**Input:**
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+∀x∀y ( x ∼ y ↔ (x ≤ y ∧ y ≤ x) )
+∀x∀y ( x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+
+**Expected Output:**
+SIGNATURE: {≤, <, ≥, >, ∼, ∥}
+
+PRIMITIVES:
+- ≤/2: non-strict partial order relation
+
+DERIVED:
+- </2: defined as (x ≤ y ∧ x ≠ y) — strict order
+- ≥/2: defined as y ≤ x — converse of ≤
+- >/2: defined as y < x — converse of 
+- ∼/2: defined as (x ≤ y ∧ y ≤ x) — equivalence/equality under order
+- ∥/2: defined as (¬(x ≤ y) ∧ ¬(y ≤ x)) — incomparability
+
+CLASSIFICATION SUMMARY:
+Total concepts: 6
+Primitive: 1
+Derived: 5
+
+────────────────────────────────────────────────────────────
+
+F6-B: CONCEPTUAL DEPTH MAP
+
+PURPOSE:
+Compute the DEFINITIONAL DEPTH of every concept in the theory. Depth measures how many layers of definition separate a concept from the primitives.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Run primitive/derived classification first
+3. Check for circular definitions (would make depth undefined)
+
+CORE PROCEDURE:
+1. Assign depth 0 to all primitives
+2. For each derived concept D defined by formula φ:
+   a. Find all concepts appearing in φ
+   b. Depth(D) = 1 + max(Depth of concepts in φ)
+3. Repeat until all depths assigned
+4. Report depth map
+
+OUTPUT FORMAT:
+DEPTH MAP:
+
+DEPTH 0 (Primitives):
+- P₁, P₂, ...
+
+DEPTH 1 (Defined directly from primitives):
+- D₁: defined using [primitives used]
+- D₂: defined using [primitives used]
+...
+
+DEPTH 2 (Defined from depth-1 concepts):
+- D₃: defined using [concepts used]
+...
+
+DEPTH N:
+...
+
+MAXIMUM DEPTH: N
+AVERAGE DEPTH: X.XX
+
+FAILURE CONDITIONS:
+- Circular definition → HALT: "Cannot compute depth—circular dependency"
+- Undefined concept referenced → HALT: "Concept [X] used but not defined"
+
+**EXAMPLE:** Conceptual Depth Map
+
+**Input:**
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x > y ↔ y < x )
+∀x∀y ( Between(x,y,z) ↔ (x < y ∧ y < z) )
+∀x∀y ( StrictlyBetween(x,y,z) ↔ (Between(x,y,z) ∧ x ≠ z) )
+
+**Expected Output:**
+DEPTH MAP:
+
+DEPTH 0 (Primitives):
+- ≤
+
+DEPTH 1 (Defined directly from primitives):
+- <: defined using ≤
+  Definition: x < y ↔ (x ≤ y ∧ x ≠ y)
+
+DEPTH 2 (Defined from depth-1 concepts):
+- >: defined using 
+  Definition: x > y ↔ y < x
+- Between: defined using 
+  Definition: Between(x,y,z) ↔ (x < y ∧ y < z)
+
+DEPTH 3 (Defined from depth-2 concepts):
+- StrictlyBetween: defined using Between
+  Definition: StrictlyBetween(x,y,z) ↔ (Between(x,y,z) ∧ x ≠ z)
+
+MAXIMUM DEPTH: 3
+AVERAGE DEPTH: 1.6
+
+────────────────────────────────────────────────────────────
+
+F6-C: BOTTLENECK DETECTION
+
+PURPOSE:
+Identify CONCEPTUAL BOTTLENECKS—primitive concepts on which ALL or MOST other concepts ultimately depend. Bottlenecks are load-bearing primitives whose removal would collapse large parts of the conceptual scheme.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Build complete dependency graph
+3. Identify all primitives
+
+CORE PROCEDURE:
+1. Build dependency graph: edges from each concept to concepts it depends on
+2. For each primitive P:
+   a. Count how many concepts (directly or transitively) depend on P
+   b. Compute dependency ratio: dependents / total concepts
+3. Rank primitives by dependency ratio
+4. Identify bottlenecks: primitives with dependency ratio > 0.5
+5. Report bottleneck analysis
+
+OUTPUT FORMAT:
+DEPENDENCY ANALYSIS:
+
+PRIMITIVE: P₁
+DIRECT DEPENDENTS: [list]
+TRANSITIVE DEPENDENTS: [list]
+DEPENDENCY RATIO: X/Y (Z%)
+BOTTLENECK STATUS: YES/NO
+
+PRIMITIVE: P₂
+...
+
+BOTTLENECK RANKING:
+1. P₁ — Z% of concepts depend on it
+2. P₂ — Z% of concepts depend on it
+...
+
+CRITICAL BOTTLENECKS: [primitives with >50% dependency]
+MINOR BOTTLENECKS: [primitives with 25-50% dependency]
+NON-BOTTLENECKS: [primitives with <25% dependency]
+
+FAILURE CONDITIONS:
+- No primitives → HALT: "Theory has no primitive concepts"
+- Disconnected concepts → Report separately
+
+**EXAMPLE:** Bottleneck Detection
+
+**Input:**
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+∀x∀y ( x ∼ y ↔ (x ≤ y ∧ y ≤ x) )
+∀x∀y ( x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+∀x ( Max(x) ↔ ∀y(y ≤ x) )
+∀x ( Min(x) ↔ ∀y(x ≤ y) )
+
+**Expected Output:**
+DEPENDENCY ANALYSIS:
+
+PRIMITIVE: ≤
+DIRECT DEPENDENTS: <, ≥, ∼, ∥, Max, Min
+TRANSITIVE DEPENDENTS: <, ≥, >, ∼, ∥, Max, Min
+DEPENDENCY RATIO: 7/7 (100%)
+BOTTLENECK STATUS: YES (CRITICAL)
+
+BOTTLENECK RANKING:
+1. ≤ — 100% of concepts depend on it
+
+CRITICAL BOTTLENECKS: ≤
+MINOR BOTTLENECKS: none
+NON-BOTTLENECKS: none
+
+ANALYSIS:
+The relation ≤ is the sole primitive and every derived concept depends on it. This is a maximally centralized conceptual scheme. Removing or altering ≤ would require redefining every other concept.
+
+────────────────────────────────────────────────────────────
+
+F6-D: CONCEPTUAL REBALANCING
+
+PURPOSE:
+Suggest alternative choices of primitives that would result in a more BALANCED conceptual scheme—lower maximum depth, fewer bottlenecks, more even distribution of definitional load.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Run bottleneck detection first
+3. Identify candidate alternative primitives
+
+CORE PROCEDURE:
+1. Identify current imbalances:
+   a. High maximum depth
+   b. Severe bottlenecks
+   c. Uneven dependency distribution
+2. For each derived concept D, check if it could serve as primitive:
+   a. Can current primitives be defined from D?
+   b. What would the new depth map look like?
+3. Propose rebalanced schemes:
+   a. Alternative primitive sets
+   b. Resulting depth maps
+   c. Bottleneck analysis
+4. Compare original vs. rebalanced schemes
+
+OUTPUT FORMAT:
+CURRENT SCHEME ANALYSIS:
+PRIMITIVES: {list}
+MAX DEPTH: N
+BOTTLENECK SEVERITY: [high/medium/low]
+
+REBALANCING PROPOSAL 1:
+NEW PRIMITIVES: {list}
+DEFINITIONS OF OLD PRIMITIVES: [formulas]
+NEW MAX DEPTH: M
+NEW BOTTLENECK SEVERITY: [high/medium/low]
+IMPROVEMENT: [description]
+
+REBALANCING PROPOSAL 2:
+...
+
+RECOMMENDATION:
+[Which scheme is most balanced and why]
+
+FAILURE CONDITIONS:
+- Theory is already optimally balanced → Report "No rebalancing needed"
+- No alternative primitive sets possible → Report "Theory admits only one natural primitive base"
+
+**EXAMPLE:** Conceptual Rebalancing
+
+**Input:**
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+
+**Expected Output:**
+CURRENT SCHEME ANALYSIS:
+PRIMITIVES: {≤}
+DERIVED: {<, ≥, >}
+MAX DEPTH: 2 (for >)
+BOTTLENECK SEVERITY: HIGH (≤ is sole primitive, 100% dependency)
+
+REBALANCING PROPOSAL 1:
+NEW PRIMITIVES: {<}
+DEFINITIONS OF OLD PRIMITIVES:
+- x ≤ y ↔ (x < y ∨ x = y)
+NEW DERIVED: {≤, ≥, >}
+NEW DEPTH MAP:
+- Depth 0: 
+- Depth 1: ≤, >
+- Depth 2: ≥
+NEW MAX DEPTH: 2
+NEW BOTTLENECK SEVERITY: HIGH (< is sole primitive, 100% dependency)
+IMPROVEMENT: None—same structure, different starting point
+
+REBALANCING PROPOSAL 2:
+NEW PRIMITIVES: {<, ≥}
+DEFINITIONS:
+- x ≤ y ↔ (x < y ∨ x = y)
+- x > y ↔ y < x
+NEW DEPTH MAP:
+- Depth 0: <, ≥
+- Depth 1: ≤, >
+NEW MAX DEPTH: 1
+NEW BOTTLENECK SEVERITY: MEDIUM (load split between two primitives)
+IMPROVEMENT: Reduced max depth from 2 to 1; bottleneck load distributed
+
+REBALANCING PROPOSAL 3:
+NEW PRIMITIVES: {≤, <}
+DEFINITIONS:
+- x ≥ y ↔ y ≤ x
+- x > y ↔ y < x
+NEW DEPTH MAP:
+- Depth 0: ≤, 
+- Depth 1: ≥, >
+NEW MAX DEPTH: 1
+NEW BOTTLENECK SEVERITY: LOW (independent primitives)
+IMPROVEMENT: Minimal depth, no single bottleneck
+COST: Redundancy—< is definable from ≤, so this is not a minimal primitive set
+
+RECOMMENDATION:
+Proposal 3 offers the most balanced scheme if redundancy is acceptable. If minimality is required, the original scheme (or Proposal 1) is optimal—the theory inherently has a single load-bearing concept.

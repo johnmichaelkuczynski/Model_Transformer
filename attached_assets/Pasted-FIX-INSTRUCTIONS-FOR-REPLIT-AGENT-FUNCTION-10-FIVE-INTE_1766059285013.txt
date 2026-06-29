@@ -1,0 +1,310 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - FIVE INTERPRETATION SUBFUNCTIONS
+
+=======================================================================
+LINGUISTIC INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE LINGUISTIC MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (words, phonemes, sentences, grammars, languages, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in linguistic terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a linguistic domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Words in a dictionary
+INTERPRETATION: R(x,y) holds iff x and y have the same number of syllables.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every word has the same syllable count as itself. ✓
+- Axiom 2 (Symmetry): If x has same count as y, then y has same count as x. ✓
+- Axiom 3 (Transitivity): Same-syllable-count is transitive. ✓
+
+EXAMPLE: R("apple", "happy") is true (both 2 syllables); R("apple", "banana") is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Words in English
+INTERPRETATION: R(x,y) holds iff x and y belong to the same part of speech.
+
+VERIFICATION:
+- Axiom 1: Every word is the same part of speech as itself. ✓
+- Axiom 2: If x is same part as y, then y is same part as x. ✓
+- Axiom 3: Same-part-of-speech is transitive. ✓
+
+EXAMPLE: R("run", "jump") is true (both verbs); R("run", "quickly") is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete linguistic entities]
+INTERPRETATION: R(x,y) means [specific linguistic relation]
+VERIFICATION: [check each axiom holds]
+
+
+=======================================================================
+ORGANIZATIONAL INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE ORGANIZATIONAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (tasks, employees, departments, projects, workflows, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in organizational terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND an organizational domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Employees at a company
+INTERPRETATION: R(x,y) holds iff x and y work in the same department.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every employee works in the same department as themselves. ✓
+- Axiom 2 (Symmetry): If x is same department as y, then y is same department as x. ✓
+- Axiom 3 (Transitivity): Same-department is transitive. ✓
+
+EXAMPLE: R(Alice, Bob) is true if both are in Marketing; R(Alice, Charlie) is false if Alice is Marketing and Charlie is Engineering.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Tasks in a project management system
+INTERPRETATION: R(x,y) holds iff x and y have the same priority level.
+
+VERIFICATION:
+- Axiom 1: Every task has the same priority as itself. ✓
+- Axiom 2: If x is same priority as y, then y is same priority as x. ✓
+- Axiom 3: Same-priority is transitive. ✓
+
+EXAMPLE: R(task_1, task_2) is true if both are "High Priority."
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete organizational entities]
+INTERPRETATION: R(x,y) means [specific organizational relation]
+VERIFICATION: [check each axiom holds]
+
+
+=======================================================================
+GEOGRAPHICAL / SPATIAL INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE GEOGRAPHICAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (locations, cities, regions, coordinates, terrain features, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in geographical terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a geographical domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Cities in the world
+INTERPRETATION: R(x,y) holds iff x and y are in the same country.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every city is in the same country as itself. ✓
+- Axiom 2 (Symmetry): If x is same country as y, then y is same country as x. ✓
+- Axiom 3 (Transitivity): Same-country is transitive. ✓
+
+EXAMPLE: R(Paris, Lyon) is true (both France); R(Paris, London) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Points on a map
+INTERPRETATION: R(x,y) holds iff x and y are in the same time zone.
+
+VERIFICATION:
+- Axiom 1: Every point is in the same time zone as itself. ✓
+- Axiom 2: If x is same zone as y, then y is same zone as x. ✓
+- Axiom 3: Same-time-zone is transitive. ✓
+
+EXAMPLE: R(New York, Boston) is true (both EST); R(New York, Los Angeles) is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete geographical entities]
+INTERPRETATION: R(x,y) means [specific geographical relation]
+VERIFICATION: [check each axiom holds]
+
+
+=======================================================================
+HOME ECONOMICS INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE HOME ECONOMICS MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (foods, appliances, recipes, household items, cooking steps, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in home economics terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a home economics domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Items in a kitchen
+INTERPRETATION: R(x,y) holds iff x and y are stored in the same location (drawer, cabinet, refrigerator, etc.).
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every item is in the same storage location as itself. ✓
+- Axiom 2 (Symmetry): If x is stored with y, then y is stored with x. ✓
+- Axiom 3 (Transitivity): Same-storage-location is transitive. ✓
+
+EXAMPLE: R(fork, spoon) is true (both in silverware drawer); R(fork, milk) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Foods in a pantry
+INTERPRETATION: R(x,y) holds iff x and y have the same storage temperature requirement (room temp, refrigerated, frozen).
+
+VERIFICATION:
+- Axiom 1: Every food has the same temp requirement as itself. ✓
+- Axiom 2: If x requires same temp as y, then y requires same temp as x. ✓
+- Axiom 3: Same-temp-requirement is transitive. ✓
+
+EXAMPLE: R(bread, crackers) is true (both room temp); R(bread, ice cream) is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete home economics entities]
+INTERPRETATION: R(x,y) means [specific household relation]
+VERIFICATION: [check each axiom holds]
+
+
+=======================================================================
+ENGINEERING / SYSTEMS INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE ENGINEERING MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (components, systems, machines, circuits, materials, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in engineering terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND an engineering domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Components in a machine
+INTERPRETATION: R(x,y) holds iff x and y are made of the same material.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every component is made of the same material as itself. ✓
+- Axiom 2 (Symmetry): If x is same material as y, then y is same material as x. ✓
+- Axiom 3 (Transitivity): Same-material is transitive. ✓
+
+EXAMPLE: R(gear_1, gear_2) is true if both are steel; R(gear_1, gasket_1) is false if gasket is rubber.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Electrical components in a circuit
+INTERPRETATION: R(x,y) holds iff x and y operate at the same voltage level.
+
+VERIFICATION:
+- Axiom 1: Every component operates at the same voltage as itself. ✓
+- Axiom 2: If x is same voltage as y, then y is same voltage as x. ✓
+- Axiom 3: Same-voltage is transitive. ✓
+
+EXAMPLE: R(resistor_1, capacitor_1) is true if both are 5V components.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete engineering entities]
+INTERPRETATION: R(x,y) means [specific engineering relation]
+VERIFICATION: [check each axiom holds]

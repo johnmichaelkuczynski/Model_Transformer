@@ -1,0 +1,70 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Biological Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE BIOLOGICAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (organisms, species, cells, genes, ecosystems, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in biological terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a biological domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Animals in a zoo
+INTERPRETATION: R(x,y) holds iff x and y belong to the same species.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every animal belongs to the same species as itself. ✓
+- Axiom 2 (Symmetry): If x is same species as y, then y is same species as x. ✓
+- Axiom 3 (Transitivity): Same-species relation is transitive. ✓
+
+EXAMPLE: R(lion_1, lion_2) is true; R(lion_1, tiger_1) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Cells in a tissue
+INTERPRETATION: R(x,y) holds iff x and y have the same blood type.
+
+VERIFICATION:
+- Axiom 1: Every cell has the same blood type as itself. ✓
+- Axiom 2: If x matches y in blood type, then y matches x. ✓
+- Axiom 3: Blood type matching is transitive. ✓
+
+EXAMPLE: R(cell_A, cell_B) is true if both are type O.
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Organisms in an ecosystem
+INTERPRETATION: R(x,y) holds iff x and y occupy the same trophic level.
+
+VERIFICATION:
+- Axiom 1: Every organism is at the same trophic level as itself. ✓
+- Axiom 2: If x is at same level as y, then y is at same level as x. ✓
+- Axiom 3: Same-trophic-level is transitive. ✓
+
+EXAMPLE: R(rabbit, deer) is true (both primary consumers); R(rabbit, wolf) is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete biological entities]
+INTERPRETATION: R(x,y) means [specific biological relation]
+VERIFICATION: [check each axiom holds]

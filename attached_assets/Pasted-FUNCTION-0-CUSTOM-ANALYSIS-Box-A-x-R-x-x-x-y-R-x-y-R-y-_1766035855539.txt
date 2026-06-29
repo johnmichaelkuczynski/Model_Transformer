@@ -1,0 +1,475 @@
+FUNCTION 0: CUSTOM ANALYSIS
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+Instruction: "Determine if this theory is complete."
+
+FUNCTION 0-A: AUTO-ANALYZE
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 0-B: FIND MODEL ONLY
+Box A:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+
+FUNCTION 0-C: CHECK CONSISTENCY
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → ¬P(x) )
+∃x ( P(x) )
+
+FUNCTION 1: AXIOM-SET TRANSFORMATION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+Instruction: "Replace · with ∗"
+
+FUNCTION 1-A: PRIMITIVE SWAP
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+Swap: R → S
+
+FUNCTION 1-B: SIGNATURE CHANGE
+Box A:
+∀x∀y ( x ≤ y ∨ y ≤ x )
+∀x ( x ≤ x )
+Change: Add a unary predicate P to the signature.
+
+FUNCTION 1-C: VOCABULARY COMPRESSION
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+∀x ( R(x) → S(x) )
+
+FUNCTION 1-D: VOCABULARY EXPANSION
+Box A:
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 1-E: NON-ISOMORPHIC EQUIVALENT
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 2: SCHEMA EQUIVALENCE
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( S(x,x) )
+∀x∀y ( S(x,y) → S(y,x) )
+∀x∀y∀z ( (S(x,y) ∧ S(y,z)) → S(x,z) )
+
+FUNCTION 2-A: DIRECT VOCABULARY MAPPING
+Box A:
+∀x ( P(x) → Q(x) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( A(x) → B(x) )
+
+FUNCTION 2-B: ARITY-PRESERVING MAPPING
+Box A:
+∀x∀y ( R(x,y) → R(y,x) )
+<<<SEPARATOR>>>
+Box B:
+∀x∀y ( T(x,y) → T(y,x) )
+
+FUNCTION 2-C: STRUCTURAL ROLE MAPPING
+Box A:
+∀x ( P(x) )
+∀x ( P(x) → Q(x) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( A(x) )
+∀x ( A(x) → B(x) )
+
+FUNCTION 2-D: MINIMAL OBSTRUCTION REPORT
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( ¬S(x,x) )
+
+FUNCTION 3: DEFINITIONAL EQUIVALENCE
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+<<<SEPARATOR>>>
+Box B:
+∀x ( ¬(x < x) )
+∀x∀y ( x < y → ¬(y < x) )
+∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+
+FUNCTION 3-A: MUTUAL EXPLICIT DEFINABILITY
+Box A:
+∀x∀y ( x ≤ y ↔ (x < y ∨ x = y) )
+<<<SEPARATOR>>>
+Box B:
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+FUNCTION 3-B: ONE-DIRECTION DEFINABILITY
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+<<<SEPARATOR>>>
+Box B:
+∀x∀y ( S(x,y) ↔ (R(x,y) ∧ x ≠ y) )
+
+FUNCTION 3-C: DEFINITION MINIMIZATION
+Box A:
+∀x ( P(x) ↔ (Q(x) ∧ R(x)) )
+∀x ( Q(x) ↔ (S(x) ∨ T(x)) )
+
+FUNCTION 3-D: CONSERVATIVE DEFINABILITY
+Box A:
+∀x ( P(x) → Q(x) )
+Definition to test: R(x) ↔ (P(x) ∧ Q(x))
+
+FUNCTION 4: MODEL-PRESERVING REWRITE
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+
+FUNCTION 4-A: REDUCED PRIMITIVE SET
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+∀x ( P(x) → R(x) )
+
+FUNCTION 4-B: EXPANDED PRIMITIVE SET
+Box A:
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 4-C: ALGEBRAIC RECONSTRUCTION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+FUNCTION 4-D: PURE RELATIONAL RECONSTRUCTION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x )
+
+FUNCTION 5: CONSERVATIVE EXTENSION ANALYSIS
+Box A:
+∀x ( P(x) → Q(x) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( P(x) → Q(x) )
+∀x ( R(x) ↔ (P(x) ∧ Q(x)) )
+
+FUNCTION 5-A: NEW PRIMITIVES TEST
+Box A:
+∀x ( x ≤ x )
+<<<SEPARATOR>>>
+Box B:
+∀x ( x ≤ x )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+FUNCTION 5-B: NEW AXIOMS TEST
+Box A:
+∀x ( R(x,x) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+FUNCTION 5-C: WEAK EXTENSION TEST
+Box A:
+∀x∀y ( x ≤ y ∨ y ≤ x )
+<<<SEPARATOR>>>
+Box B:
+∀x∀y ( x ≤ y ∨ y ≤ x )
+∀x∀y ( x ≡ y ↔ (x ≤ y ∧ y ≤ x) )
+
+FUNCTION 5-D: INDEPENDENCE CHECK
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+Axiom to test: ∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 6: COMPARE CONCEPTUAL SCHEMES
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+<<<SEPARATOR>>>
+Box B:
+∀x ( ¬(x < x) )
+∀x∀y ( x < y → ¬(y < x) )
+∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+
+FUNCTION 6-A: PRIMITIVE VS DERIVED CLASSIFICATION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+<<<SEPARATOR>>>
+Box B:
+∀x∀y ( x + y = y + x )
+∀x ( x + 0 = x )
+∀x ( x + (-x) = 0 )
+∀x∀y∀z ( (x + y) + z = x + (y + z) )
+
+FUNCTION 6-B: CONCEPTUAL DEPTH MAP
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+∀x ( R(x) → S(x) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( A(x) → D(x) )
+
+FUNCTION 6-C: BOTTLENECK DETECTION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+<<<SEPARATOR>>>
+Box B:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+
+FUNCTION 6-D: CONCEPTUAL REBALANCING
+Box A:
+∀x ( P(x) ↔ (Q(x) ∧ R(x)) )
+∀x ( S(x) ↔ (Q(x) ∨ R(x)) )
+<<<SEPARATOR>>>
+Box B:
+∀x ( A(x) ↔ B(x) )
+
+FUNCTION 7: ONTOLOGICAL DEPENDENCE
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+FUNCTION 7-A: REMOVE ONE PRIMITIVE
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+Remove: Q
+
+FUNCTION 7-B: MINIMAL PRIMITIVE SET
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+∀x ( P(x) → R(x) )
+∀x ( R(x) → S(x) )
+
+FUNCTION 7-C: REPLACEMENT TEST
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+Test replacing: ≤ with 
+
+FUNCTION 7-D: LOAD-BEARING ANALYSIS
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+FUNCTION 8: GENERATE ALTERNATIVE CONCEPTUALIZATIONS
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 8-A: INVERT ONTOLOGY
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+
+FUNCTION 8-B: BEHAVIORAL RECONSTRUCTION
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+
+FUNCTION 8-C: STRUCTURAL RECONSTRUCTION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+
+FUNCTION 8-D: PHYSICALIZATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 9: IDENTIFY REPRESENTATIONAL BIASES
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 9-A: PRIVILEGE DETECTION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+
+FUNCTION 9-B: BLIND-SPOT DETECTION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+FUNCTION 9-C: WORLDVIEW EXTRACTION
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+∀x ( R(x) → S(x) )
+
+FUNCTION 9-D: BIAS SEVERITY RANKING
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 10: FIND AN INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-A: MATHEMATICAL INTERPRETATION
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 10-B: COMPUTATIONAL INTERPRETATION
+Box A:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-C: PHILOSOPHICAL INTERPRETATION
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+
+FUNCTION 10-D: PHYSICAL (EVERYDAY) INTERPRETATION
+Box A:
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 10-E: PHYSICS (SCIENTIFIC) INTERPRETATION
+Box A:
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-F: CHEMICAL INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+FUNCTION 10-G: BIOLOGICAL INTERPRETATION
+Box A:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-H: ECONOMIC INTERPRETATION
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 10-I: SOCIAL/SOCIOLOGICAL INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-J: PSYCHOLOGICAL INTERPRETATION
+Box A:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+
+FUNCTION 10-K: LINGUISTIC INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+FUNCTION 10-L: ORGANIZATIONAL INTERPRETATION
+Box A:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-M: GEOGRAPHICAL/SPATIAL INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-N: HOME ECONOMICS INTERPRETATION
+Box A:
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 10-O: ENGINEERING/SYSTEMS INTERPRETATION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+
+FUNCTION 10-P: NETWORK INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-Q: MARKET MICROSTRUCTURE INTERPRETATION
+Box A:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+
+FUNCTION 10-R: PORTFOLIO & RISK INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-S: CREDIT & FIXED-INCOME INTERPRETATION
+Box A:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 10-T: M&A/CORPORATE STRUCTURE INTERPRETATION
+Box A:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-U: DERIVATIVES INTERPRETATION
+Box A:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+
+FUNCTION 10-V: PRIVATE EQUITY/LBO INTERPRETATION
+Box A:
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+FUNCTION 10-W: MACRO/INTERMARKET INTERPRETATION
+Box A:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+FUNCTION 10-X: ABSTRACT FALLBACK
+Box A:
+∀x ( P(x) ∨ ¬P(x) )
+∀x∀y ( R(x,y) → R(y,x) )

@@ -1,0 +1,9 @@
+LANGUAGE: {∈}  where ∈ is a binary relation symbol.
+
+AXIOMS (fragment of ZFC):
+1. Extensionality: For all x, y, if (for all z, z ∈ x ↔ z ∈ y) then x = y.
+2. Empty set: There exists x such that for all y, y ∉ x.
+3. Pairing: For all x, y, there exists z such that for all w, w ∈ z ↔ (w = x ∨ w = y).
+4. Union: For all x, there exists y such that for all z, z ∈ y ↔ (there exists w in x, z ∈ w).
+5. Power set: For all x, there exists y such that for all z, z ∈ y ↔ z ⊆ x.
+6. Foundation: For all non-empty x, there exists y in x with y ∩ x = ∅.

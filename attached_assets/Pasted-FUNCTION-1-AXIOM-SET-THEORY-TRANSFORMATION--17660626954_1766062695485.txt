@@ -1,0 +1,292 @@
+FUNCTION 1: AXIOM-SET / THEORY TRANSFORMATION
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Rewrite the input theory by altering its primitive vocabulary or structure while preserving logical content.
+
+OUTPUT FORMAT:
+1. ORIGINAL SIGNATURE: [primitives with arities]
+2. TRANSFORMATION TYPE: [what kind of transformation was applied]
+3. NEW SIGNATURE: [new primitives with arities]
+4. TRANSFORMED AXIOMS: [the rewritten axioms]
+5. BRIDGE DEFINITIONS: [how old primitives relate to new ones]
+6. VERIFICATION: [confirm logical equivalence or equivalence of models]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { ≤/2 }
+2. TRANSFORMATION TYPE: Conversion from non-strict to strict order
+3. NEW SIGNATURE: { </2 }
+4. TRANSFORMED AXIOMS:
+   ∀x ( ¬(x < x) )
+   ∀x∀y ( x < y → ¬(y < x) )
+   ∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+5. BRIDGE DEFINITIONS:
+   x ≤ y ↔ (x < y ∨ x = y)
+   x < y ↔ (x ≤ y ∧ x ≠ y)
+6. VERIFICATION: Both theories have the same class of models (partial orders). Every model of the original can be converted to a model of the transformed theory and vice versa.
+
+=======================================================================
+SUBFUNCTION: ARGUMENT-ORDER REVERSAL
+=======================================================================
+
+TASK: Reverse the argument order of all binary relations/functions throughout the theory.
+
+OUTPUT FORMAT:
+1. ORIGINAL SIGNATURE: [primitives]
+2. TRANSFORMATION: Argument-order reversal
+3. REVERSED AXIOMS: [axioms with arguments swapped]
+4. BRIDGE DEFINITION: [relationship between R(x,y) and R'(y,x)]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { ≤/2 }
+2. TRANSFORMATION: Argument-order reversal
+   ≤(x,y) becomes ≥(x,y) where ≥(x,y) ↔ ≤(y,x)
+3. REVERSED AXIOMS:
+   ∀x ( x ≥ x )
+   ∀x∀y ( (x ≥ y ∧ y ≥ x) → x = y )
+   ∀x∀y∀z ( (x ≥ y ∧ y ≥ z) → x ≥ z )
+4. BRIDGE DEFINITION: x ≥ y ↔ y ≤ x
+
+ALTERNATE SAMPLE INPUT:
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+ALTERNATE SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { R/2 }
+2. TRANSFORMATION: Argument-order reversal
+   R(x,y) becomes R'(x,y) where R'(x,y) ↔ R(y,x)
+3. REVERSED AXIOMS:
+   ∀x∀y ( R'(x,y) → ¬R'(y,x) )
+   ∀x∀y∀z ( (R'(x,y) ∧ R'(y,z)) → R'(x,z) )
+4. BRIDGE DEFINITION: R'(x,y) ↔ R(y,x)
+
+RULES:
+1. Swap argument positions in ALL occurrences of each binary primitive
+2. Preserve the logical structure of axioms
+3. Provide clear bridge definition relating old and new primitives
+
+=======================================================================
+SUBFUNCTION: SIGNATURE CHANGE
+=======================================================================
+
+TASK: Add, remove, or retype symbols in the signature. Change arities of primitives.
+
+OUTPUT FORMAT:
+1. ORIGINAL SIGNATURE: [primitives with arities]
+2. NEW SIGNATURE: [modified primitives with arities]
+3. CHANGE DESCRIPTION: [what was added/removed/retyped]
+4. NEW AXIOMS: [axioms in the new signature]
+5. BRIDGE DEFINITIONS: [how old and new primitives relate]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT (adding context parameter):
+1. ORIGINAL SIGNATURE: { ≤/2 }
+2. NEW SIGNATURE: { ≤/3 }
+3. CHANGE DESCRIPTION: Added context parameter c to create indexed family of orderings
+4. NEW AXIOMS:
+   ∀x∀c ( ≤(x,x,c) )
+   ∀x∀y∀c ( (≤(x,y,c) ∧ ≤(y,x,c)) → x = y )
+   ∀x∀y∀z∀c ( (≤(x,y,c) ∧ ≤(y,z,c)) → ≤(x,z,c) )
+5. BRIDGE DEFINITIONS: ≤(x,y) in original ↔ ≤(x,y,c) for fixed context c
+
+ALTERNATE SAMPLE OUTPUT (converting relation to function):
+1. ORIGINAL SIGNATURE: { ≤/2 }
+2. NEW SIGNATURE: { min/2 }
+3. CHANGE DESCRIPTION: Converted binary relation to binary function returning minimum
+4. NEW AXIOMS:
+   ∀x ( min(x,x) = x )
+   ∀x∀y ( min(x,y) = min(y,x) )
+   ∀x∀y∀z ( min(x,min(y,z)) = min(min(x,y),z) )
+   ∀x∀y ( min(x,y) = x ∨ min(x,y) = y )
+5. BRIDGE DEFINITIONS: x ≤ y ↔ min(x,y) = x
+
+RULES:
+1. Clearly state what signature changes were made
+2. Rewrite all axioms in the new signature
+3. Provide bridge definitions connecting old and new vocabularies
+4. Ensure the transformation preserves the class of models (up to the signature change)
+
+=======================================================================
+SUBFUNCTION: VOCABULARY COMPRESSION
+=======================================================================
+
+TASK: Reduce the number of primitives by defining some in terms of others.
+
+OUTPUT FORMAT:
+1. ORIGINAL SIGNATURE: [all primitives]
+2. COMPRESSED SIGNATURE: [minimal set of primitives]
+3. ELIMINATED PRIMITIVES: [which primitives were removed]
+4. DEFINITIONS: [how eliminated primitives are defined from remaining ones]
+5. COMPRESSED AXIOMS: [axioms using only the compressed signature]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ ¬(x = y)) )
+
+SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { ≤/2, </2 }
+2. COMPRESSED SIGNATURE: { ≤/2 }
+3. ELIMINATED PRIMITIVES: { </2 }
+4. DEFINITIONS:
+   x < y ↔ (x ≤ y ∧ x ≠ y)
+5. COMPRESSED AXIOMS:
+   ∀x ( x ≤ x )
+   ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+   ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+ALTERNATE SAMPLE INPUT:
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y ( x ∨ y = y ∨ x )
+∀x ( x ∧ 1 = x )
+∀x ( x ∨ 0 = x )
+∀x ( x ∧ ¬x = 0 )
+∀x ( x ∨ ¬x = 1 )
+
+ALTERNATE SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { ∧/2, ∨/2, ¬/1, 0/0, 1/0 }
+2. COMPRESSED SIGNATURE: { ↑/2 } (NAND)
+3. ELIMINATED PRIMITIVES: { ∧/2, ∨/2, ¬/1, 0/0, 1/0 }
+4. DEFINITIONS:
+   ¬x ↔ x ↑ x
+   x ∧ y ↔ (x ↑ y) ↑ (x ↑ y)
+   x ∨ y ↔ (x ↑ x) ↑ (y ↑ y)
+   1 ↔ x ↑ (x ↑ x) for any x
+   0 ↔ (x ↑ (x ↑ x)) ↑ (x ↑ (x ↑ x)) for any x
+5. COMPRESSED AXIOMS:
+   [axioms rewritten using only ↑]
+
+RULES:
+1. Identify which primitives can be defined from others
+2. Find the minimal set of primitives needed
+3. Provide explicit definitions for all eliminated primitives
+4. Rewrite axioms using only the compressed vocabulary
+5. If vocabulary is already minimal, state "Already minimal—no compression possible"
+
+=======================================================================
+SUBFUNCTION: VOCABULARY EXPANSION
+=======================================================================
+
+TASK: Add new defined primitives to increase expressiveness or simplify axioms.
+
+OUTPUT FORMAT:
+1. ORIGINAL SIGNATURE: [primitives]
+2. EXPANDED SIGNATURE: [original + new primitives]
+3. NEW PRIMITIVES: [what was added]
+4. DEFINITIONS: [how new primitives are defined from original ones]
+5. EXPANDED AXIOMS: [axioms rewritten using the expanded vocabulary]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { ≤/2 }
+2. EXPANDED SIGNATURE: { ≤/2, </2, ≥/2, >/2 }
+3. NEW PRIMITIVES: { </2, ≥/2, >/2 }
+4. DEFINITIONS:
+   x < y ↔ (x ≤ y ∧ x ≠ y)
+   x ≥ y ↔ y ≤ x
+   x > y ↔ y < x
+5. EXPANDED AXIOMS:
+   ∀x ( x ≤ x )
+   ∀x∀y ( (x ≤ y ∧ x ≥ y) → x = y )
+   ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+   ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+   ∀x∀y ( x ≥ y ↔ y ≤ x )
+   ∀x∀y ( x > y ↔ y < x )
+
+RULES:
+1. Add primitives that are definable from existing ones
+2. Choose primitives that simplify expression or add conceptual clarity
+3. Provide explicit definitions for all new primitives
+4. Include the definitions as additional axioms in the expanded theory
+
+=======================================================================
+SUBFUNCTION: NON-ISOMORPHIC EQUIVALENT
+=======================================================================
+
+TASK: Produce a different axiomatization that has the same theorems but uses a structurally different set of axioms.
+
+OUTPUT FORMAT:
+1. ORIGINAL AXIOMS: [input axioms]
+2. EQUIVALENT AXIOMS: [new axiom set]
+3. PROOF OF EQUIVALENCE:
+   - Forward: [original axioms prove new axioms]
+   - Backward: [new axioms prove original axioms]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL AXIOMS:
+   A1: ∀x ( x ≤ x )
+   A2: ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+   A3: ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+2. EQUIVALENT AXIOMS:
+   B1: ∀x∀y ( x ≤ y ∨ y ≤ x ∨ (¬(x ≤ y) ∧ ¬(y ≤ x)) )  [trichotomy or incomparability]
+   B2: ∀x ( x ≤ x )
+   B3: ∀x∀y∀z ( (x ≤ y ∧ y ≤ z ∧ x ≠ y ∧ y ≠ z) → x ≤ z )
+   B4: ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+
+   [Note: This is NOT a good example—better to show genuinely different axiomatization]
+
+BETTER SAMPLE OUTPUT:
+1. ORIGINAL AXIOMS (reflexive form):
+   ∀x ( x ≤ x )
+   ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+   ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+2. EQUIVALENT AXIOMS (strict form):
+   ∀x ( ¬(x < x) )
+   ∀x∀y ( x < y → ¬(y < x) )
+   ∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+   DEFINITION: x ≤ y ↔ (x < y ∨ x = y)
+
+3. PROOF OF EQUIVALENCE:
+   - Forward: Given ≤ satisfying original axioms, define x < y ↔ (x ≤ y ∧ x ≠ y). Then:
+     - Irreflexivity: x < x would mean x ≤ x ∧ x ≠ x, but x ≠ x is false. ✓
+     - Asymmetry: If x < y, then x ≤ y ∧ x ≠ y. If also y < x, then y ≤ x. By antisymmetry, x = y. Contradiction. ✓
+     - Transitivity: If x < y and y < z, then x ≤ y and y ≤ z, so x ≤ z. Also x ≠ z (else x = z ≤ y < z = x, contradicting asymmetry). ✓
+   - Backward: Given < satisfying new axioms, define x ≤ y ↔ (x < y ∨ x = y). Then:
+     - Reflexivity: x ≤ x holds since x = x. ✓
+     - Antisymmetry: If x ≤ y and y ≤ x with x ≠ y, then x < y and y < x, contradicting asymmetry. ✓
+     - Transitivity: Case analysis on the disjunctions. ✓
+
+RULES:
+1. The new axiom set must prove exactly the same theorems as the original
+2. The axioms themselves should be structurally different (not just reordered)
+3. Provide proof sketch showing equivalence in both directions
+4. Common strategies: strict vs non-strict, single axiom vs multiple, different primitive choices
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 1 SUBFUNCTIONS
+=======================================================================
+
+1. Always identify the original signature before transforming
+2. Always provide bridge definitions connecting old and new vocabularies
+3. Ensure transformations preserve the class of models (logical equivalence)
+4. Use standard mathematical terminology for common structures
+5. If a transformation is not possible or meaningful, explain why
+6. Never simply rename variables—transformations must be substantive

@@ -1,0 +1,612 @@
+FUNCTION 8: GENERATE ALTERNATIVE CONCEPTUALIZATIONS (MAIN)
+
+PURPOSE:
+Given an axiom-set, produce ALTERNATIVE axiom-sets that are definitionally equivalent but use a different choice of primitives. This generates different ways of conceptualizing the same mathematical structure.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify signature: list all primitives with arities
+3. If axioms are malformed, HALT: "Syntax error in axiom [N]: [description]"
+
+CORE PROCEDURE:
+1. Identify current primitives and derived concepts
+2. Find alternative primitive bases:
+   a. Can any derived concept serve as primitive?
+   b. Can primitives be combined or split differently?
+   c. Are there fundamentally different ways to axiomatize the same structure?
+3. For each alternative:
+   a. Specify new primitive set
+   b. Provide definitions of old primitives in terms of new
+   c. Rewrite axioms in new vocabulary
+4. Verify definitional equivalence
+
+OUTPUT FORMAT:
+ORIGINAL THEORY:
+PRIMITIVES: {list}
+AXIOMS: [list]
+
+ALTERNATIVE 1:
+NEW PRIMITIVES: {list}
+AXIOMS: [list]
+TRANSLATIONS:
+- old primitive₁ ↔ [formula in new primitives]
+- old primitive₂ ↔ [formula in new primitives]
+...
+
+ALTERNATIVE 2:
+...
+
+VERIFICATION:
+- Definitional equivalence confirmed: YES/NO
+
+FAILURE CONDITIONS:
+- No alternative conceptualization exists → Report "Theory admits only one natural primitive base"
+- Alternative changes theory strength → Report "Not definitionally equivalent—different theory"
+
+**EXAMPLE:** Generate Alternative Conceptualizations (Partial Order)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+**Expected Output:**
+ORIGINAL THEORY:
+PRIMITIVES: {≤/2}
+AXIOMS:
+1. ∀x ( x ≤ x )
+2. ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+3. ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+ALTERNATIVE 1 (Strict Order):
+NEW PRIMITIVES: {</2}
+AXIOMS:
+1. ∀x ( ¬(x < x) )
+2. ∀x∀y ( x < y → ¬(y < x) )
+3. ∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+TRANSLATIONS:
+- x ≤ y ↔ (x < y ∨ x = y)
+- x < y ↔ (x ≤ y ∧ x ≠ y)
+
+ALTERNATIVE 2 (Converse Order):
+NEW PRIMITIVES: {≥/2}
+AXIOMS:
+1. ∀x ( x ≥ x )
+2. ∀x∀y ( (x ≥ y ∧ y ≥ x) → x = y )
+3. ∀x∀y∀z ( (x ≥ y ∧ y ≥ z) → x ≥ z )
+TRANSLATIONS:
+- x ≤ y ↔ y ≥ x
+- x ≥ y ↔ y ≤ x
+
+ALTERNATIVE 3 (Incomparability-Based):
+NEW PRIMITIVES: {</2, ∥/2}
+AXIOMS:
+1. ∀x ( ¬(x < x) )
+2. ∀x ( ¬(x ∥ x) )
+3. ∀x∀y ( x < y → ¬(y < x) )
+4. ∀x∀y ( x ∥ y ↔ y ∥ x )
+5. ∀x∀y ( x < y ∨ y < x ∨ x = y ∨ x ∥ y )
+6. ∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+TRANSLATIONS:
+- x ≤ y ↔ (x < y ∨ x = y)
+- x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x))
+
+VERIFICATION:
+- Definitional equivalence confirmed: YES (all alternatives define same class of structures)
+
+**EXAMPLE:** Generate Alternative Conceptualizations (Boolean Algebra)
+
+**Input:**
+Box A (Theory T):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+∀x ( x ∧ 1 = x )
+∀x ( x ∧ ¬x = 0 )
+∀x ( ¬¬x = x )
+∀x∀y ( x ∨ y = ¬(¬x ∧ ¬y) )
+
+**Expected Output:**
+ORIGINAL THEORY:
+PRIMITIVES: {∧/2, ¬/1, 0/0, 1/0}
+AXIOMS: [as listed]
+
+ALTERNATIVE 1 (Join-Based):
+NEW PRIMITIVES: {∨/2, ¬/1, 0/0, 1/0}
+AXIOMS:
+1. ∀x∀y ( x ∨ y = y ∨ x )
+2. ∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )
+3. ∀x ( x ∨ 0 = x )
+4. ∀x ( x ∨ ¬x = 1 )
+5. ∀x ( ¬¬x = x )
+6. ∀x∀y ( x ∧ y = ¬(¬x ∨ ¬y) )
+TRANSLATIONS:
+- x ∧ y ↔ ¬(¬x ∨ ¬y)
+- x ∨ y ↔ ¬(¬x ∧ ¬y)
+
+ALTERNATIVE 2 (NAND-Based):
+NEW PRIMITIVES: {↑/2} (Sheffer stroke / NAND)
+AXIOMS:
+1. ∀x ( x ↑ x = ¬x )
+2. ∀x ( (x ↑ x) ↑ (x ↑ x) = x )
+3. ∀x∀y ( x ↑ y = y ↑ x )
+4. ∀x∀y∀z ( x ↑ (y ↑ z) = ((x ↑ y) ↑ x) ↑ (x ↑ z) ) [associativity-like]
+TRANSLATIONS:
+- ¬x ↔ x ↑ x
+- x ∧ y ↔ (x ↑ y) ↑ (x ↑ y)
+- x ∨ y ↔ (x ↑ x) ↑ (y ↑ y)
+- 1 ↔ x ↑ (x ↑ x) for any x
+- 0 ↔ (x ↑ (x ↑ x)) ↑ (x ↑ (x ↑ x)) for any x
+
+ALTERNATIVE 3 (NOR-Based):
+NEW PRIMITIVES: {↓/2} (Peirce arrow / NOR)
+AXIOMS:
+[dual of NAND axioms]
+TRANSLATIONS:
+- ¬x ↔ x ↓ x
+- x ∨ y ↔ (x ↓ y) ↓ (x ↓ y)
+- x ∧ y ↔ (x ↓ x) ↓ (y ↓ y)
+- 0 ↔ x ↓ (x ↓ x) for any x
+- 1 ↔ (x ↓ (x ↓ x)) ↓ (x ↓ (x ↓ x)) for any x
+
+VERIFICATION:
+- Definitional equivalence confirmed: YES
+
+────────────────────────────────────────────────────────────
+
+F8-A: INVERT ONTOLOGY
+
+PURPOSE:
+Take what was DERIVED and make it PRIMITIVE; take what was PRIMITIVE and DERIVE it. Produce the "inverted" conceptual scheme where the conceptual hierarchy is reversed.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify primitives and derived concepts
+3. Check that derived concepts can serve as a primitive base
+
+CORE PROCEDURE:
+1. Identify current primitives P and derived concepts D
+2. Check if P is definable from D
+3. If yes, construct inverted theory:
+   a. D becomes new primitive set
+   b. P becomes derived via definitions
+   c. Rewrite axioms using D as primitives
+4. Verify definitional equivalence
+
+OUTPUT FORMAT:
+ORIGINAL ONTOLOGY:
+PRIMITIVES: {P}
+DERIVED: {D with definitions}
+
+INVERTED ONTOLOGY:
+PRIMITIVES: {D}
+DERIVED: {P with definitions}
+
+INVERTED AXIOMS:
+[axioms rewritten using D as primitives]
+
+DEFINITIONS IN INVERTED THEORY:
+- P₁ ↔ [formula in D]
+...
+
+VERIFICATION:
+- Inversion successful: YES/NO
+- Definitional equivalence: YES/NO
+
+FAILURE CONDITIONS:
+- Primitives not definable from derived → Report "Inversion impossible: [reason]"
+
+**EXAMPLE:** Invert Ontology (Order Theory)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+**Expected Output:**
+ORIGINAL ONTOLOGY:
+PRIMITIVES: {≤}
+DERIVED: {<} defined as (x ≤ y ∧ x ≠ y)
+
+INVERTED ONTOLOGY:
+PRIMITIVES: {<}
+DERIVED: {≤} defined as (x < y ∨ x = y)
+
+INVERTED AXIOMS:
+1. ∀x ( ¬(x < x) )
+2. ∀x∀y ( x < y → ¬(y < x) )
+3. ∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+
+DEFINITIONS IN INVERTED THEORY:
+- x ≤ y ↔ (x < y ∨ x = y)
+
+VERIFICATION:
+- Inversion successful: YES
+- Definitional equivalence: YES
+
+**EXAMPLE:** Invert Ontology (Lattice Theory)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x ∧ y = glb(x,y) )
+∀x∀y ( x ∨ y = lub(x,y) )
+
+Where glb and lub are defined via ≤.
+
+**Expected Output:**
+ORIGINAL ONTOLOGY:
+PRIMITIVES: {≤}
+DERIVED: {∧, ∨} defined via greatest lower bound and least upper bound
+
+INVERTED ONTOLOGY:
+PRIMITIVES: {∧, ∨}
+DERIVED: {≤} defined as x ≤ y ↔ x ∧ y = x (equivalently: x ∨ y = y)
+
+INVERTED AXIOMS:
+1. ∀x ( x ∧ x = x )
+2. ∀x∀y ( x ∧ y = y ∧ x )
+3. ∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+4. ∀x ( x ∨ x = x )
+5. ∀x∀y ( x ∨ y = y ∨ x )
+6. ∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )
+7. ∀x∀y ( x ∧ (x ∨ y) = x )
+8. ∀x∀y ( x ∨ (x ∧ y) = x )
+
+DEFINITIONS IN INVERTED THEORY:
+- x ≤ y ↔ x ∧ y = x
+
+VERIFICATION:
+- Inversion successful: YES
+- Definitional equivalence: YES
+
+────────────────────────────────────────────────────────────
+
+F8-B: BEHAVIORAL RECONSTRUCTION
+
+PURPOSE:
+Reconceptualize the theory in terms of BEHAVIORS and OPERATIONS rather than static properties and relations. Replace "what things are" with "what things do."
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify static predicates/relations
+3. Identify potential behavioral reinterpretations
+
+CORE PROCEDURE:
+1. For each static concept, find behavioral equivalent:
+   a. Properties → characteristic behaviors
+   b. Relations → interaction patterns
+   c. Objects → behavioral roles
+2. Rewrite theory using behavioral primitives
+3. Verify definitional equivalence where possible
+
+OUTPUT FORMAT:
+ORIGINAL (STATIC) THEORY:
+PRIMITIVES: {list}
+AXIOMS: [list]
+ONTOLOGY: [what kinds of things exist]
+
+BEHAVIORAL RECONSTRUCTION:
+PRIMITIVES: {behavioral concepts}
+AXIOMS: [behavioral laws]
+ONTOLOGY: [what behaviors/operations exist]
+
+TRANSLATION:
+- static concept₁ ↔ behavioral description
+...
+
+FAILURE CONDITIONS:
+- No natural behavioral reading → Report "Theory is essentially static"
+
+**EXAMPLE:** Behavioral Reconstruction (Group Theory)
+
+**Input:**
+Box A (Theory T):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+**Expected Output:**
+ORIGINAL (STATIC) THEORY:
+PRIMITIVES: {·/2, e/0}
+AXIOMS: Group axioms
+ONTOLOGY: Elements of a group with a binary operation
+
+BEHAVIORAL RECONSTRUCTION:
+PRIMITIVES: {Act/2, Compose/3, Undo/2}
+Where:
+- Act(g, x) = "g acts on x" (result of applying transformation g to x)
+- Compose(g, h, k) = "composing g then h yields k"
+- Undo(g, h) = "h undoes g" (h is inverse of g)
+
+AXIOMS:
+1. ∀g∀h∃!k ( Compose(g, h, k) )                    [composition is functional]
+2. ∀g∀h∀k∀m∀n ( Compose(g, h, m) ∧ Compose(m, k, n) ↔ 
+                 ∃p(Compose(h, k, p) ∧ Compose(g, p, n)) )   [associativity]
+3. ∃e∀g ( Compose(e, g, g) ∧ Compose(g, e, g) )    [identity behavior]
+4. ∀g∃h ( Undo(g, h) )                              [reversibility]
+5. ∀g∀h ( Undo(g, h) ↔ Compose(g, h, e) )          [undo = compose to identity]
+
+ONTOLOGY: Reversible transformations that can be composed
+
+TRANSLATION:
+- x · y = z ↔ Compose(x, y, z)
+- e ↔ the unique element with identity behavior
+- y = x⁻¹ ↔ Undo(x, y)
+
+INTERPRETATION:
+Group elements are now "actions" or "transformations." The group operation is "doing one action then another." The inverse is "undoing." This is the Cayley representation perspective: every group is a transformation group.
+
+**EXAMPLE:** Behavioral Reconstruction (Partial Order)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+**Expected Output:**
+ORIGINAL (STATIC) THEORY:
+PRIMITIVES: {≤/2}
+AXIOMS: Partial order axioms
+ONTOLOGY: Elements in an ordering relation
+
+BEHAVIORAL RECONSTRUCTION:
+PRIMITIVES: {CanReach/2, Path/3}
+Where:
+- CanReach(x, y) = "from state x, one can reach state y"
+- Path(x, y, z) = "the path from x to z goes through y"
+
+AXIOMS:
+1. ∀x ( CanReach(x, x) )                           [can stay in place]
+2. ∀x∀y ( CanReach(x, y) ∧ CanReach(y, x) → x = y ) [no cycles except self-loops]
+3. ∀x∀y∀z ( CanReach(x, y) ∧ CanReach(y, z) → CanReach(x, z) )  [paths compose]
+
+ONTOLOGY: States with directed reachability (no backtracking)
+
+TRANSLATION:
+- x ≤ y ↔ CanReach(x, y)
+
+INTERPRETATION:
+Partial order elements are now "states" in a transition system. The ordering is "reachability" or "evolution." Antisymmetry means no loops. This is the "time" or "causality" interpretation: x ≤ y means "x can evolve into y" or "x causally precedes y."
+
+────────────────────────────────────────────────────────────
+
+F8-C: STRUCTURAL RECONSTRUCTION
+
+PURPOSE:
+Reconceptualize the theory in terms of STRUCTURES and PARTS rather than properties of wholes. Replace "what properties things have" with "how things are built from components."
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify holistic predicates
+3. Identify potential part-whole decompositions
+
+CORE PROCEDURE:
+1. For each concept, find structural decomposition:
+   a. Properties → configurations of parts
+   b. Relations → structural connections
+   c. Objects → composites of simpler objects
+2. Rewrite theory using structural primitives
+3. Verify definitional equivalence where possible
+
+OUTPUT FORMAT:
+ORIGINAL (HOLISTIC) THEORY:
+PRIMITIVES: {list}
+AXIOMS: [list]
+
+STRUCTURAL RECONSTRUCTION:
+PRIMITIVES: {structural concepts: Part, Connected, etc.}
+AXIOMS: [structural laws]
+
+TRANSLATION:
+- holistic concept₁ ↔ structural description
+...
+
+FAILURE CONDITIONS:
+- No natural structural reading → Report "Theory has no obvious part-whole structure"
+
+**EXAMPLE:** Structural Reconstruction (Equivalence Relation)
+
+**Input:**
+Box A (Theory T):
+∀x ( E(x, x) )
+∀x∀y ( E(x, y) → E(y, x) )
+∀x∀y∀z ( E(x, y) ∧ E(y, z) → E(x, z) )
+
+**Expected Output:**
+ORIGINAL (HOLISTIC) THEORY:
+PRIMITIVES: {E/2}
+AXIOMS: Equivalence relation axioms
+ONTOLOGY: Elements partitioned by equivalence
+
+STRUCTURAL RECONSTRUCTION:
+PRIMITIVES: {Cell/1, InCell/2, SameCell/2}
+Where:
+- Cell(c) = "c is an equivalence class (a cell of the partition)"
+- InCell(x, c) = "element x belongs to cell c"
+- SameCell(x, y) = "x and y are in the same cell"
+
+AXIOMS:
+1. ∀x∃!c ( Cell(c) ∧ InCell(x, c) )              [each element in exactly one cell]
+2. ∀x∀y ( SameCell(x, y) ↔ ∃c(InCell(x, c) ∧ InCell(y, c)) )  [same cell defined]
+3. ∀c ( Cell(c) → ∃x InCell(x, c) )              [no empty cells]
+
+ONTOLOGY: A partition structure where the universe is divided into non-overlapping cells
+
+TRANSLATION:
+- E(x, y) ↔ SameCell(x, y)
+
+INTERPRETATION:
+Instead of a binary relation E, we have a partition into cells. The equivalence relation is "being in the same compartment." This emphasizes the structural fact that equivalence relations correspond to partitions.
+
+**EXAMPLE:** Structural Reconstruction (Vector Space Sketch)
+
+**Input:**
+Box A (Theory T):
+∀u∀v ( u + v = v + u )
+∀u ( u + 0 = u )
+∀u ( u + (−u) = 0 )
+∀α∀u ( α · u ∈ V )
+∀u ( 1 · u = u )
+
+**Expected Output:**
+ORIGINAL (HOLISTIC) THEORY:
+PRIMITIVES: {+, ·, 0, V, scalars}
+ONTOLOGY: Vectors as primitive objects with operations
+
+STRUCTURAL RECONSTRUCTION:
+PRIMITIVES: {Basis/1, Coord/3, Span/2}
+Where:
+- Basis(B) = "B is a basis set"
+- Coord(v, b, α) = "vector v has coordinate α along basis element b"
+- Span(S, v) = "v is in the span of set S"
+
+AXIOMS:
+1. ∃B ( Basis(B) ∧ ∀v∀b∈B ∃!α Coord(v, b, α) )   [existence of basis, unique coordinates]
+2. ∀v ( v = Σ_{b∈B} Coord(v, b, ·) · b )          [vectors are coordinate sums]
+3. ∀v∀w∀b∀α∀β ( Coord(v, b, α) ∧ Coord(w, b, β) → Coord(v+w, b, α+β) )
+
+ONTOLOGY: Vectors are tuples of coordinates relative to a basis
+
+TRANSLATION:
+- v + w ↔ component-wise coordinate addition
+- α · v ↔ scalar multiplication of each coordinate
+
+INTERPRETATION:
+Vectors are no longer primitive objects but structured entities: tuples of scalars (coordinates). Operations on vectors become operations on their coordinate representations.
+
+────────────────────────────────────────────────────────────
+
+F8-D: PHYSICALIZATION
+
+PURPOSE:
+Reconceptualize abstract relations in terms of PHYSICAL or SPATIAL metaphors: containment, connection, proximity, motion, force, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify abstract concepts
+3. Find physical/spatial analogues
+
+CORE PROCEDURE:
+1. For each abstract concept, find physical metaphor:
+   a. Relations → spatial relations (inside, touching, near)
+   b. Operations → physical processes (combining, moving)
+   c. Properties → physical attributes (size, position)
+2. Rewrite theory using physical primitives
+3. Provide intuitive interpretation
+
+OUTPUT FORMAT:
+ORIGINAL (ABSTRACT) THEORY:
+PRIMITIVES: {list}
+AXIOMS: [list]
+
+PHYSICALIZED THEORY:
+PRIMITIVES: {physical concepts}
+AXIOMS: [physical laws]
+PHYSICAL INTERPRETATION: [what the abstract structure "looks like" physically]
+
+TRANSLATION:
+- abstract concept₁ ↔ physical description
+...
+
+FAILURE CONDITIONS:
+- No natural physical reading → Report "Theory resists physicalization"
+
+**EXAMPLE:** Physicalization (Partial Order)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+**Expected Output:**
+ORIGINAL (ABSTRACT) THEORY:
+PRIMITIVES: {≤/2}
+AXIOMS: Partial order axioms
+
+PHYSICALIZED THEORY:
+PRIMITIVES: {Below/2, Level/1}
+Where:
+- Below(x, y) = "x is physically below y (or at same level)"
+- Level(x) = "the height/level of x"
+
+AXIOMS:
+1. ∀x ( Below(x, x) )                             [everything is at or below itself]
+2. ∀x∀y ( Below(x, y) ∧ Below(y, x) → x = y )     [same level both ways = same object]
+3. ∀x∀y∀z ( Below(x, y) ∧ Below(y, z) → Below(x, z) )  [below is transitive]
+
+PHYSICAL INTERPRETATION:
+Elements are objects at various heights. The ordering is "being at or below." Incomparable elements are at different horizontal positions (neither above nor below each other). This is the "Hasse diagram as physical landscape" interpretation.
+
+TRANSLATION:
+- x ≤ y ↔ Below(x, y)
+
+ALTERNATIVE PHYSICALIZATION (Containment):
+PRIMITIVES: {Inside/2}
+- Inside(x, y) = "x is contained in y (or equals y)"
+
+AXIOMS:
+1. ∀x ( Inside(x, x) )                            [everything contains itself]
+2. ∀x∀y ( Inside(x, y) ∧ Inside(y, x) → x = y )   [mutual containment = equality]
+3. ∀x∀y∀z ( Inside(x, y) ∧ Inside(y, z) → Inside(x, z) )  [containment is transitive]
+
+PHYSICAL INTERPRETATION:
+Elements are nested containers (like Russian dolls or folders). x ≤ y means "x is inside y." Incomparable elements are non-nested (separate containers).
+
+**EXAMPLE:** Physicalization (Group Theory)
+
+**Input:**
+Box A (Theory T):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+**Expected Output:**
+ORIGINAL (ABSTRACT) THEORY:
+PRIMITIVES: {·/2, e/0}
+AXIOMS: Group axioms
+
+PHYSICALIZED THEORY (Rotation/Motion):
+PRIMITIVES: {Rotate/2, Compose/3, NoMotion/1}
+Where:
+- Rotate(g, p) = "apply rotation g to point p"
+- Compose(g, h, k) = "rotation g followed by h equals rotation k"
+- NoMotion(e) = "e is the identity rotation (no movement)"
+
+AXIOMS:
+1. ∀g∀h∃!k ( Compose(g, h, k) )                   [compositions exist uniquely]
+2. ∀g∀h∀k∀m∀n ( Compose(g, h, m) ∧ Compose(m, k, n) ↔ 
+                 ∃p(Compose(h, k, p) ∧ Compose(g, p, n)) )   [associativity]
+3. ∃e ( NoMotion(e) ∧ ∀g(Compose(e, g, g) ∧ Compose(g, e, g)) )  [identity]
+4. ∀g∃h ( Compose(g, h, e) ∧ Compose(h, g, e) )   [every rotation can be undone]
+
+PHYSICAL INTERPRETATION:
+Group elements are rigid motions (rotations, translations) of physical space. The group operation is "do one motion, then the other." The identity is "don't move." The inverse is "undo the motion." This is the symmetry group interpretation: groups describe the symmetries of physical objects.
+
+TRANSLATION:
+- x · y = z ↔ Compose(x, y, z)
+- e ↔ the unique NoMotion element
+
+ALTERNATIVE PHYSICALIZATION (Path Concatenation):
+Elements are paths in space. The operation is path concatenation. The identity is the trivial path (staying still). The inverse is traversing the path backwards.

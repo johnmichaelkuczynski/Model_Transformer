@@ -1,0 +1,68 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Chemical Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE CHEMICAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (molecules, atoms, elements, compounds, reaction pathways, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in chemical terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a chemical domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Atoms in the periodic table
+INTERPRETATION: R(x,y) holds iff x and y are in the same group (column) of the periodic table.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every atom is in the same group as itself. ✓
+- Axiom 2 (Symmetry): If x is in the same group as y, then y is in the same group as x. ✓
+- Axiom 3 (Transitivity): Same-group relation is transitive. ✓
+
+EXAMPLE: R(Na, K) is true (both alkali metals, group 1); R(Na, Cl) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Molecules in a solution
+INTERPRETATION: R(x,y) holds iff x and y have the same molecular weight.
+
+VERIFICATION:
+- Axiom 1: Every molecule has the same weight as itself. ✓
+- Axiom 2: If x has same weight as y, then y has same weight as x. ✓
+- Axiom 3: Same-weight relation is transitive. ✓
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Isomers
+INTERPRETATION: R(x,y) holds iff x and y are structural isomers — same molecular formula, different arrangement.
+
+VERIFICATION:
+- Axiom 1: Every molecule is an isomer of itself (trivially). ✓
+- Axiom 2: If x is isomer of y, then y is isomer of x. ✓
+- Axiom 3: Sharing a molecular formula is transitive. ✓
+
+EXAMPLE: R(n-butane, isobutane) is true (both C₄H₁₀).
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete chemical entities]
+INTERPRETATION: R(x,y) means [specific chemical relation]
+VERIFICATION: [check each axiom holds]

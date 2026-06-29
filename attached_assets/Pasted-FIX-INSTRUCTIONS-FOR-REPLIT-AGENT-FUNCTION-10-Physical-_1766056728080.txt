@@ -1,0 +1,68 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Physical (Everyday) Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE EVERYDAY PHYSICAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (tangible objects, containers, rooms, people, vehicles, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in everyday physical terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND an everyday physical domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: People at a party
+INTERPRETATION: R(x,y) holds iff x and y are in the same room.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Everyone is in the same room as themselves. ✓
+- Axiom 2 (Symmetry): If x is in the same room as y, then y is in the same room as x. ✓
+- Axiom 3 (Transitivity): If x same room as y and y same room as z, then x same room as z. ✓
+
+EXAMPLE: R(Alice, Bob) is true if both are in the kitchen.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Books on shelves
+INTERPRETATION: R(x,y) holds iff x and y are on the same shelf.
+
+VERIFICATION:
+- Axiom 1: Every book is on the same shelf as itself. ✓
+- Axiom 2: If x is on the same shelf as y, then y is on the same shelf as x. ✓
+- Axiom 3: Same-shelf relation is transitive. ✓
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Socks in a drawer
+INTERPRETATION: R(x,y) holds iff x and y are the same color.
+
+VERIFICATION:
+- Axiom 1: Every sock is the same color as itself. ✓
+- Axiom 2: If x matches y in color, then y matches x. ✓
+- Axiom 3: Color-matching is transitive. ✓
+
+EXAMPLE: R(red_sock_1, red_sock_2) is true; R(red_sock_1, blue_sock) is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete everyday objects]
+INTERPRETATION: R(x,y) means [specific observable physical relation]
+VERIFICATION: [check each axiom holds]

@@ -1,0 +1,445 @@
+FUNCTION 9: INTERPRET CANONICAL MEANING
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Explain what the theory means in plain terms. Identify the canonical interpretation and the intended domain.
+
+OUTPUT FORMAT:
+1. SIGNATURE: [primitives with arities]
+2. CANONICAL MEANING:
+   - INTENDED DOMAIN: [what objects the theory describes]
+   - PRIMITIVE MEANINGS: [plain language meaning of each primitive]
+   - THEORY CONTENT: [what the theory says about these objects]
+3. STANDARD NAME: [mathematical name for this structure]
+4. SIGNIFICANCE: [why this structure matters]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. SIGNATURE: { ≤/2 }
+
+2. CANONICAL MEANING:
+   - INTENDED DOMAIN: Any set of objects that can be compared
+   - PRIMITIVE MEANINGS:
+     - ≤(x,y): "x is less than or equal to y" or "x is at most y" or "x precedes or equals y"
+   - THEORY CONTENT:
+     - Every object is comparable to itself (reflexivity)
+     - If x ≤ y and y ≤ x, then x and y are the same (antisymmetry)
+     - Comparisons chain together: if x ≤ y and y ≤ z, then x ≤ z (transitivity)
+
+3. STANDARD NAME: Partial Order
+
+4. SIGNIFICANCE:
+   - Partial orders model hierarchies, rankings, and dependencies
+   - Fundamental in mathematics: subset inclusion, divisibility, logical implication
+   - Foundation for lattice theory, domain theory, order topology
+   - Used in computer science for scheduling, version control, type hierarchies
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. SIGNATURE: { R/2 }
+
+2. CANONICAL MEANING:
+   - INTENDED DOMAIN: Any set where objects can be grouped by similarity
+   - PRIMITIVE MEANINGS:
+     - R(x,y): "x and y are equivalent" or "x and y are in the same class" or "x is indistinguishable from y"
+   - THEORY CONTENT:
+     - Everything is equivalent to itself (reflexivity)
+     - Equivalence is mutual: if x is equivalent to y, then y is equivalent to x (symmetry)
+     - Equivalence chains: if x ~ y and y ~ z, then x ~ z (transitivity)
+
+3. STANDARD NAME: Equivalence Relation
+
+4. SIGNIFICANCE:
+   - Equivalence relations partition domains into disjoint classes
+   - Foundation for quotient structures in algebra
+   - Models sameness, identity criteria, classification schemes
+   - Used in: modular arithmetic, congruence, logical equivalence, type equality
+
+=======================================================================
+SUBFUNCTION: IDENTIFY PRIMITIVE MEANINGS
+=======================================================================
+
+TASK: Explain what each primitive symbol means in plain language. Do not transform or introduce new symbols—just explain the meaning.
+
+OUTPUT FORMAT:
+1. PRIMITIVES: [list each primitive]
+2. MEANING OF EACH PRIMITIVE:
+   - [Symbol]: [plain language explanation of what it represents]
+3. RELATIONSHIPS: [how primitives relate to each other]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. PRIMITIVES: { ≤ }
+
+2. MEANING OF EACH PRIMITIVE:
+   - ≤: A binary relation meaning "is less than or equal to" or "is at most" or "precedes or equals"
+     - ≤(x,y) asserts that x comes before y or x equals y in some ordering
+     - Intuitively: x is no greater than y
+     - Examples: 3 ≤ 5 (numbers), {a} ≤ {a,b} (sets by inclusion), Monday ≤ Wednesday (days)
+
+3. RELATIONSHIPS:
+   - Only one primitive, so no inter-primitive relationships
+   - The primitive ≤ relates pairs of elements in the domain
+
+SAMPLE INPUT:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT:
+1. PRIMITIVES: { ·, e }
+
+2. MEANING OF EACH PRIMITIVE:
+   - · (binary operation): "combined with" or "composed with" or "multiplied by"
+     - x·y represents the result of combining x and y
+     - The operation takes two elements and produces a third
+     - Examples: addition, multiplication, function composition, concatenation
+   - e (constant): "the identity" or "the neutral element"
+     - e is the element that leaves others unchanged when combined
+     - e·x = x and x·e = x for all x
+     - Examples: 0 for addition, 1 for multiplication, empty string for concatenation
+
+3. RELATIONSHIPS:
+   - e is defined relative to ·: e is the identity element for the operation ·
+   - The inverse (implicit) is defined relative to both · and e
+
+SAMPLE INPUT:
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+
+SAMPLE OUTPUT:
+1. PRIMITIVES: { P, Q, R } (all unary predicates)
+
+2. MEANING OF EACH PRIMITIVE:
+   - P(x): A property that some objects have; "x is P" or "x satisfies condition P"
+   - Q(x): Another property; "x is Q" or "x satisfies condition Q"
+   - R(x): A third property; "x is R" or "x satisfies condition R"
+   - The specific meaning depends on interpretation (could be "red", "mammal", "prime", etc.)
+
+3. RELATIONSHIPS:
+   - P implies Q: everything that is P is also Q
+   - Q implies R: everything that is Q is also R
+   - By transitivity: everything that is P is also R
+   - This forms an inclusion chain: P ⊆ Q ⊆ R
+
+RULES:
+1. List every primitive symbol in the signature
+2. Explain what each primitive MEANS in plain English
+3. Do NOT introduce new symbols or transform the vocabulary
+4. Provide intuitive examples where helpful
+5. Describe relationships between primitives if there are multiple
+
+=======================================================================
+SUBFUNCTION: NATURAL LANGUAGE RESTATEMENT
+=======================================================================
+
+TASK: Restate each axiom in plain natural language. Keep the same structure but use words instead of symbols.
+
+OUTPUT FORMAT:
+1. AXIOM-BY-AXIOM RESTATEMENT:
+   - Axiom 1: [symbolic] → [plain language]
+   - Axiom 2: [symbolic] → [plain language]
+   - ... continue for all axioms
+2. OVERALL SUMMARY: [what the axioms collectively say]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. AXIOM-BY-AXIOM RESTATEMENT:
+   - Axiom 1: ∀x ( x ≤ x )
+     → "Everything is less than or equal to itself."
+     → Every object in the domain can be compared to itself, and it is always at most itself.
+   - Axiom 2: ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+     → "If x is at most y, and y is at most x, then x and y are the same."
+     → Two different objects cannot both be at most each other; mutual ≤ implies identity.
+   - Axiom 3: ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+     → "If x is at most y, and y is at most z, then x is at most z."
+     → The ordering chains together; you can follow a path of ≤ steps.
+
+2. OVERALL SUMMARY:
+   The axioms describe a partial ordering: a way of ranking or comparing objects where every object ranks with itself, mutual ranking implies sameness, and rankings chain together transitively.
+
+SAMPLE INPUT:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT:
+1. AXIOM-BY-AXIOM RESTATEMENT:
+   - Axiom 1: ∀x∀y∀z ( (x·y)·z = x·(y·z) )
+     → "Combining x with y, then combining the result with z, gives the same result as combining x with the result of combining y with z."
+     → The order of grouping doesn't matter; the operation is associative.
+   - Axiom 2: ∃e∀x ( e·x = x ∧ x·e = x )
+     → "There exists a special element e such that combining e with anything (on either side) leaves that thing unchanged."
+     → There is an identity element.
+   - Axiom 3: ∀x∃y ( x·y = e ∧ y·x = e )
+     → "For every element x, there exists an element y such that combining x with y (in either order) gives the identity."
+     → Every element has an inverse.
+
+2. OVERALL SUMMARY:
+   The axioms describe a group: a set with an associative operation, an identity element, and inverses for every element. This captures the essence of symmetry and reversible transformations.
+
+SAMPLE INPUT:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. AXIOM-BY-AXIOM RESTATEMENT:
+   - Axiom 1: ∀x ( ¬R(x,x) )
+     → "Nothing is R-related to itself."
+     → The relation R is irreflexive; no self-loops.
+   - Axiom 2: ∀x∀y ( R(x,y) → ¬R(y,x) )
+     → "If x is R-related to y, then y is not R-related to x."
+     → The relation is asymmetric; it goes one way only.
+   - Axiom 3: ∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+     → "If x is R-related to y and y is R-related to z, then x is R-related to z."
+     → The relation chains together; it is transitive.
+
+2. OVERALL SUMMARY:
+   The axioms describe a strict partial order: a way of ranking objects where nothing ranks above itself, ranking is one-directional, and rankings chain together. Think of "strictly less than" on numbers.
+
+RULES:
+1. Restate each axiom in plain English
+2. Keep the same logical structure (don't simplify or combine)
+3. Use the intuitive meaning of primitives from their context
+4. Provide an overall summary of what the axioms collectively express
+5. Do NOT introduce new symbols or transform the vocabulary
+
+=======================================================================
+SUBFUNCTION: REVEAL THEORY CONTENT
+=======================================================================
+
+TASK: Explain what the theory is ABOUT—what kind of mathematical structure it describes and what properties that structure has.
+
+OUTPUT FORMAT:
+1. STRUCTURE TYPE: [what mathematical structure the axioms define]
+2. KEY PROPERTIES: [main properties the structure has]
+3. TYPICAL EXAMPLES: [concrete examples of this structure]
+4. NON-EXAMPLES: [structures that fail to satisfy axioms]
+5. WHAT THE THEORY CAPTURES: [the essential idea being formalized]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. STRUCTURE TYPE: Partial Order (also called "poset")
+
+2. KEY PROPERTIES:
+   - Reflexive: every element is related to itself
+   - Antisymmetric: mutual relation implies identity
+   - Transitive: relations chain together
+   - NOT necessarily total: some pairs may be incomparable
+
+3. TYPICAL EXAMPLES:
+   - (ℕ, ≤): natural numbers with standard ordering
+   - (P(S), ⊆): subsets of a set S, ordered by inclusion
+   - (ℕ, |): natural numbers, ordered by divisibility
+   - Folders in a file system, ordered by containment
+
+4. NON-EXAMPLES:
+   - (ℕ, <): fails reflexivity (strict order, not partial order)
+   - "is a friend of": fails antisymmetry and transitivity
+   - "is within 1 mile of": fails transitivity
+
+5. WHAT THE THEORY CAPTURES:
+   The theory captures the essence of RANKING or HIERARCHY—situations where objects can be compared, but not all pairs need be comparable. It formalizes the intuition of "less than or equal" without requiring every two elements to be comparable.
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. STRUCTURE TYPE: Equivalence Relation
+
+2. KEY PROPERTIES:
+   - Reflexive: every element is equivalent to itself
+   - Symmetric: equivalence is mutual
+   - Transitive: equivalence chains together
+   - Induces a PARTITION of the domain into equivalence classes
+
+3. TYPICAL EXAMPLES:
+   - Equality (=): the finest equivalence relation
+   - Congruence mod n: integers with same remainder
+   - "Same color as": objects partitioned by color
+   - "In the same connected component": nodes in a graph
+
+4. NON-EXAMPLES:
+   - (ℕ, ≤): fails symmetry
+   - "is a sibling of": fails reflexivity (you're not your own sibling)
+   - "is within 10 of": may fail transitivity for some interpretations
+
+5. WHAT THE THEORY CAPTURES:
+   The theory captures the essence of SAMENESS or CLASSIFICATION—situations where objects can be grouped into categories such that everything in a category is "the same" with respect to some criterion. It formalizes the intuition of "can be treated as identical for some purpose."
+
+SAMPLE INPUT:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT:
+1. STRUCTURE TYPE: Group
+
+2. KEY PROPERTIES:
+   - Closed under operation: combining elements gives elements
+   - Associative: grouping doesn't matter
+   - Has identity: there's a neutral element
+   - Has inverses: every action can be undone
+
+3. TYPICAL EXAMPLES:
+   - (ℤ, +): integers under addition (identity: 0, inverse: negation)
+   - (ℚ×, ×): nonzero rationals under multiplication (identity: 1, inverse: reciprocal)
+   - Symmetries of a square: rotations and reflections
+   - Permutations of a set
+
+4. NON-EXAMPLES:
+   - (ℕ, +): no inverses (can't subtract to get negatives)
+   - (ℤ, ×): 2 has no integer multiplicative inverse
+   - (Strings, concatenation): no inverses
+
+5. WHAT THE THEORY CAPTURES:
+   The theory captures the essence of SYMMETRY and REVERSIBLE TRANSFORMATION—situations where operations can be combined, there's a "do nothing" operation, and every operation can be undone. Groups are the mathematical language for symmetry.
+
+RULES:
+1. Identify the mathematical structure the axioms define
+2. List the key properties that characterize the structure
+3. Provide concrete examples that satisfy the axioms
+4. Provide non-examples that fail some axiom
+5. Explain the intuitive concept being formalized
+6. Do NOT introduce new symbols or transform the vocabulary
+
+=======================================================================
+SUBFUNCTION: IDENTIFY INTENDED DOMAIN
+=======================================================================
+
+TASK: Describe what kinds of objects the theory is meant to describe. What is the intended universe of discourse?
+
+OUTPUT FORMAT:
+1. INTENDED DOMAIN: [what objects the theory describes]
+2. DOMAIN CHARACTERISTICS: [properties objects in the domain should have]
+3. CONCRETE INSTANTIATIONS: [specific domains that work]
+4. EXCLUDED DOMAINS: [domains that don't fit]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. INTENDED DOMAIN:
+   - Any collection of objects that can be meaningfully compared or ranked
+   - Objects that have some notion of "order" or "precedence"
+
+2. DOMAIN CHARACTERISTICS:
+   - Objects must be comparable (at least some pairs)
+   - There must be a sensible notion of "at most" or "precedes"
+   - Comparisons must be consistent (transitive)
+
+3. CONCRETE INSTANTIATIONS:
+   - Numbers: ℕ, ℤ, ℚ, ℝ with standard ≤
+   - Sets: any collection of sets with subset inclusion ⊆
+   - Divisibility: positive integers where a ≤ b means a divides b
+   - Time: events ordered by "happens before or simultaneously"
+   - Hierarchies: organizational charts, file systems, taxonomies
+   - Types: programming language types with subtyping
+
+4. EXCLUDED DOMAINS:
+   - Objects with no natural ordering (unstructured sets)
+   - Cyclic preferences (where a ≤ b ≤ c ≤ a with all distinct)
+   - Relations that aren't transitive (e.g., "beats" in rock-paper-scissors)
+
+SAMPLE INPUT:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT:
+1. INTENDED DOMAIN:
+   - Transformations, symmetries, or operations that can be composed
+   - Objects that represent "actions" which can be combined and reversed
+
+2. DOMAIN CHARACTERISTICS:
+   - Objects must be combinable (operation · must make sense)
+   - Combining must be associative
+   - There must be a "do nothing" element
+   - Every action must be reversible
+
+3. CONCRETE INSTANTIATIONS:
+   - Numbers: (ℤ, +) integers with addition; (ℚ×, ×) nonzero rationals with multiplication
+   - Symmetries: rotations and reflections of geometric figures
+   - Permutations: bijections of a set under composition
+   - Matrices: invertible n×n matrices under multiplication
+   - Modular arithmetic: (ℤₙ, +) integers mod n
+
+4. EXCLUDED DOMAINS:
+   - Natural numbers under addition (no negatives, so no inverses)
+   - All integers under multiplication (most have no multiplicative inverse)
+   - Non-associative operations (like averaging)
+   - Irreversible processes (like "pour water into cup")
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. INTENDED DOMAIN:
+   - Any collection of objects that can be classified into groups
+   - Objects where "sameness" in some respect makes sense
+
+2. DOMAIN CHARACTERISTICS:
+   - Objects must have properties that can be shared
+   - The "sameness" relation must be reflexive, symmetric, transitive
+   - The relation partitions objects into non-overlapping groups
+
+3. CONCRETE INSTANTIATIONS:
+   - People: "same age as", "same nationality as", "same profession as"
+   - Numbers: "congruent mod n", "same sign as", "same parity as"
+   - Geometric figures: "congruent to", "similar to"
+   - Strings: "same length as", "anagram of"
+   - Programs: "produces same output as" (behavioral equivalence)
+
+4. EXCLUDED DOMAINS:
+   - Relations that aren't symmetric (like "is taller than")
+   - Relations that aren't transitive (like "is a friend of" in some social contexts)
+   - Relations that aren't reflexive (like "is a sibling of")
+
+RULES:
+1. Describe the intended universe of discourse in plain terms
+2. List characteristics that objects in the domain should have
+3. Provide specific concrete domains that satisfy the theory
+4. Identify domains that would NOT work and explain why
+5. Do NOT introduce new symbols or transform the vocabulary
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 9 SUBFUNCTIONS
+=======================================================================
+
+1. Function 9 is about EXPLAINING MEANING, not transforming vocabulary
+2. NEVER introduce new symbols (no S, T, or other new predicates)
+3. NEVER rewrite axioms into different vocabulary
+4. KEEP the original primitives and explain what they MEAN
+5. Use plain English to describe the semantic content
+6. Provide concrete examples to illustrate meanings
+7. Identify the standard mathematical name for the structure if applicable
+8. Focus on helping the reader UNDERSTAND the theory, not reformulate i

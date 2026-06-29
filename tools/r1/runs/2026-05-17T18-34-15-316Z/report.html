@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8><title>R1 report</title>
+<style>
+body{font:13px/1.45 ui-monospace,Menlo,monospace;margin:0;display:grid;grid-template-columns:240px 1fr;background:#fafafa;color:#18181b}
+nav{position:sticky;top:0;height:100vh;overflow:auto;background:#18181b;color:#e4e4e7;padding:12px;font-size:11px}
+nav a{display:block;color:#a1a1aa;text-decoration:none;padding:2px 0}nav a:hover{color:#fff}
+main{padding:16px;max-width:1200px}
+h1{margin:0 0 8px}.summary{background:#fff;padding:12px;border:1px solid #e4e4e7;border-radius:6px;margin-bottom:16px}
+section{background:#fff;border:1px solid #e4e4e7;border-radius:6px;padding:14px;margin-bottom:14px}
+h3{margin:0 0 8px;font-size:14px}.tag{background:#27272a;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;margin-left:6px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 14px}
+.kv b{color:#71717a;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+pre{margin:0;background:#fafafa;border:1px solid #e4e4e7;border-radius:4px;padding:6px;font-size:11.5px;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+img{max-width:280px;border:1px solid #e4e4e7;border-radius:4px;margin:2px}
+.ok{color:#16a34a}.bad{color:#dc2626}
+.cov{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;font-size:11px}
+.cov div{padding:6px;text-align:center;border-radius:4px}
+.cov .y{background:#dcfce7;color:#15803d}.cov .n{background:#fee2e2;color:#991b1b}
+</style>
+<nav><b>TOC</b><br><hr><a href=#summary>Summary</a></nav>
+<main>
+  <section id=summary class=summary>
+    <h1>R1 — Theory Transformer report</h1>
+    <div>Started: 2026-05-17T18:34:15.336Z</div>
+    <div>App URL: http://localhost:5000</div>
+    <h3>Counters</h3>
+    <pre>{
+  &quot;interactions&quot;: 0,
+  &quot;judgeConcerns&quot;: 0,
+  &quot;criticalA&quot;: 0,
+  &quot;criticalB&quot;: 0,
+  &quot;criticalC&quot;: 0,
+  &quot;criticalD&quot;: 0,
+  &quot;criticalE&quot;: 0,
+  &quot;criticalF&quot;: 1,
+  &quot;criticalG&quot;: 0,
+  &quot;harnessSanityFails&quot;: 0,
+  &quot;fiveXX&quot;: 0
+}</pre>
+    <h3>Function-id coverage (Invariant F)</h3>
+    <div class=cov><div class="n">F0</div><div class="n">F1</div><div class="n">F2</div><div class="n">F3</div><div class="n">F4</div><div class="n">F5</div><div class="n">F6</div><div class="n">F7</div><div class="n">F8</div><div class="n">F9</div><div class="n">F10</div></div>
+    <h3>Critical invariant violations (1)</h3>
+    <pre>[
+  {
+    &quot;invariant&quot;: &quot;F&quot;,
+    &quot;detail&quot;: &quot;Function ids not reached: F0, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10&quot;
+  }
+]</pre>
+    <h3>Judge concerns (0)</h3>
+    <pre>[]</pre>
+    <h3>Harness sanity failures (0)</h3>
+    <pre>[]</pre>
+  </section>
+  
+</main>

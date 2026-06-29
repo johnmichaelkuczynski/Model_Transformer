@@ -1,0 +1,344 @@
+FUNCTION 3: DEFINITIONAL EQUIVALENCE
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Determine if two theories can mutually define each other's primitives. Two theories are definitionally equivalent if each theory's primitives can be explicitly defined using the other theory's primitives, and these definitions preserve all theorems.
+
+OUTPUT FORMAT:
+1. SIGNATURE OF T₁: [primitives with arities]
+2. SIGNATURE OF T₂: [primitives with arities]
+3. DEFINITIONAL EQUIVALENCE: YES or NO
+4. IF YES:
+   - FORWARD DEFINITIONS: [T₁ primitives defined in T₂ vocabulary]
+   - BACKWARD DEFINITIONS: [T₂ primitives defined in T₁ vocabulary]
+   - VERIFICATION: [definitions are inverses and preserve theorems]
+5. IF NO:
+   - OBSTRUCTION: [which primitive cannot be defined]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( ¬(x < x) )
+∀x∀y ( x < y → ¬(y < x) )
+∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+
+SAMPLE OUTPUT:
+1. SIGNATURE OF T₁: { ≤/2 }
+2. SIGNATURE OF T₂: { </2 }
+3. DEFINITIONAL EQUIVALENCE: YES
+4. FORWARD DEFINITIONS (T₁ → T₂):
+   x ≤ y ↔ (x < y ∨ x = y)
+5. BACKWARD DEFINITIONS (T₂ → T₁):
+   x < y ↔ (x ≤ y ∧ x ≠ y)
+6. VERIFICATION:
+   - Round-trip T₁ → T₂ → T₁:
+     Start with ≤, define < as (x ≤ y ∧ x ≠ y), then define ≤' as (x < y ∨ x = y).
+     ≤'(x,y) ↔ ((x ≤ y ∧ x ≠ y) ∨ x = y) ↔ (x ≤ y) ✓
+   - Round-trip T₂ → T₁ → T₂:
+     Start with <, define ≤ as (x < y ∨ x = y), then define <' as (x ≤ y ∧ x ≠ y).
+     <'(x,y) ↔ ((x < y ∨ x = y) ∧ x ≠ y) ↔ (x < y) ✓
+   - Both theories prove the same theorems about their respective primitives.
+
+SAMPLE INPUT (NOT DEFINITIONALLY EQUIVALENT):
+BOX A (T₁):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+BOX B (T₂):
+∀x ( ¬S(x,x) )
+∀x∀y ( S(x,y) → ¬S(y,x) )
+∀x∀y∀z ( (S(x,y) ∧ S(y,z)) → S(x,z) )
+
+SAMPLE OUTPUT (NOT DEFINITIONALLY EQUIVALENT):
+1. SIGNATURE OF T₁: { R/2 }
+2. SIGNATURE OF T₂: { S/2 }
+3. DEFINITIONAL EQUIVALENCE: NO
+4. OBSTRUCTION:
+   - T₁ defines an equivalence relation (reflexive, symmetric, transitive)
+   - T₂ defines a strict order (irreflexive, asymmetric, transitive)
+   - R is reflexive; S is irreflexive. These are incompatible.
+   - There is no way to define an irreflexive relation from a reflexive one without additional structure.
+   - The "strict part" of an equivalence relation is empty (since R(x,y) ∧ R(y,x) for all related pairs).
+
+=======================================================================
+SUBFUNCTION: MUTUAL EXPLICIT DEFINITIONS
+=======================================================================
+
+TASK: Provide explicit definitions in both directions between the two theories' primitives.
+
+OUTPUT FORMAT:
+1. SIGNATURES: T₁ = {...}, T₂ = {...}
+2. MUTUAL DEFINABILITY: YES or NO
+3. IF YES:
+   - T₁ PRIMITIVES IN T₂ VOCABULARY: [each primitive of T₁ defined using T₂'s primitives]
+   - T₂ PRIMITIVES IN T₁ VOCABULARY: [each primitive of T₂ defined using T₁'s primitives]
+4. IF NO:
+   - UNDEFINABLE PRIMITIVE: [which primitive cannot be defined]
+   - REASON: [why it cannot be defined]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y ( x ∨ y = y ∨ x )
+∀x ( x ∧ 1 = x )
+∀x ( x ∨ 0 = x )
+
+BOX B (T₂):
+∀x∀y ( x ↑ y = y ↑ x )
+∀x ( (x ↑ x) ↑ (x ↑ x) = x )
+
+SAMPLE OUTPUT:
+1. SIGNATURES: T₁ = { ∧/2, ∨/2, 0/0, 1/0 }, T₂ = { ↑/2 }
+2. MUTUAL DEFINABILITY: YES
+3. T₁ PRIMITIVES IN T₂ VOCABULARY:
+   - ¬x ↔ x ↑ x
+   - x ∧ y ↔ (x ↑ y) ↑ (x ↑ y)
+   - x ∨ y ↔ (x ↑ x) ↑ (y ↑ y)
+   - 0 ↔ ((a ↑ a) ↑ a) ↑ ((a ↑ a) ↑ a) for any a (represents falsum)
+   - 1 ↔ a ↑ (a ↑ a) for any a (represents verum)
+4. T₂ PRIMITIVES IN T₁ VOCABULARY:
+   - x ↑ y ↔ ¬(x ∧ y)
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( R(x,x) )
+∀x∀y ( (R(x,y) ∧ R(y,x)) → x = y )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. SIGNATURES: T₁ = { ≤/2 }, T₂ = { R/2 }
+2. MUTUAL DEFINABILITY: YES
+3. T₁ PRIMITIVES IN T₂ VOCABULARY:
+   - x ≤ y ↔ R(x,y)
+4. T₂ PRIMITIVES IN T₁ VOCABULARY:
+   - R(x,y) ↔ x ≤ y
+
+RULES:
+1. Definitions must be explicit (using ↔ or =)
+2. Each primitive of one theory must be definable in the other's vocabulary
+3. Definitions must work in both directions
+4. The combined definitions must allow recovery of all theorems
+
+=======================================================================
+SUBFUNCTION: ONE-DIRECTION DEFINABILITY
+=======================================================================
+
+TASK: Determine if T₁'s primitives can be defined in T₂'s vocabulary (without requiring the reverse).
+
+OUTPUT FORMAT:
+1. SIGNATURES: T₁ = {...}, T₂ = {...}
+2. T₁ DEFINABLE IN T₂: YES or NO
+3. IF YES:
+   - DEFINITIONS: [each T₁ primitive defined in T₂ vocabulary]
+4. IF NO:
+   - UNDEFINABLE PRIMITIVE: [which T₁ primitive cannot be defined]
+   - REASON: [why it cannot be defined in T₂ vocabulary]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. SIGNATURES: T₁ = { ≤/2, </2 }, T₂ = { ≤/2 }
+2. T₁ DEFINABLE IN T₂: YES
+3. DEFINITIONS:
+   - ≤ in T₁ ↔ ≤ in T₂ (same symbol)
+   - x < y ↔ (x ≤ y ∧ x ≠ y)
+
+SAMPLE INPUT (ONE DIRECTION FAILS):
+BOX A (T₁):
+∀x ( P(x) → Q(x) )
+∀x ( Q(x) → R(x) )
+
+BOX B (T₂):
+∀x ( S(x) → T(x) )
+
+SAMPLE OUTPUT (ONE DIRECTION FAILS):
+1. SIGNATURES: T₁ = { P/1, Q/1, R/1 }, T₂ = { S/1, T/1 }
+2. T₁ DEFINABLE IN T₂: NO
+3. UNDEFINABLE PRIMITIVE: T₁ has 3 unary predicates; T₂ has only 2.
+4. REASON: Cannot define 3 independent predicates using only 2 predicates without additional structure.
+
+RULES:
+1. Only check one direction (T₁ → T₂)
+2. Every primitive of T₁ must have a definition in T₂'s vocabulary
+3. The definitions must preserve the theorems of T₁
+4. This is asymmetric—T₂ → T₁ is not checked
+
+=======================================================================
+SUBFUNCTION: DEFINITION MINIMIZATION
+=======================================================================
+
+TASK: Find the shortest or simplest definitions relating the two theories' primitives.
+
+OUTPUT FORMAT:
+1. SIGNATURES: T₁ = {...}, T₂ = {...}
+2. MINIMAL DEFINITIONS:
+   - [each definition with complexity measure]
+3. COMPLEXITY METRIC: [how complexity was measured]
+4. ALTERNATIVES CONSIDERED: [other definitions that were longer/more complex]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( ¬(x < x) )
+∀x∀y ( x < y → ¬(y < x) )
+∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+
+SAMPLE OUTPUT:
+1. SIGNATURES: T₁ = { ≤/2 }, T₂ = { </2 }
+2. MINIMAL DEFINITIONS:
+   - x < y ↔ (x ≤ y ∧ x ≠ y)  [complexity: 2 connectives]
+   - x ≤ y ↔ (x < y ∨ x = y)  [complexity: 2 connectives]
+3. COMPLEXITY METRIC: Number of logical connectives in the definition
+4. ALTERNATIVES CONSIDERED:
+   - x < y ↔ (x ≤ y ∧ ¬(y ≤ x)) [complexity: 3 connectives] — valid but longer
+   - x < y ↔ ¬(y ≤ x ∨ x = y) [complexity: 3 connectives] — valid but longer
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x ( x ∧ 1 = x )
+∀x ( x ∧ ¬x = 0 )
+
+BOX B (T₂):
+∀x∀y ( x ↑ y = y ↑ x )
+
+SAMPLE OUTPUT:
+1. SIGNATURES: T₁ = { ∧/2, ¬/1, 0/0, 1/0 }, T₂ = { ↑/2 }
+2. MINIMAL DEFINITIONS:
+   - x ∧ y ↔ (x ↑ y) ↑ (x ↑ y)  [complexity: 3 applications of ↑]
+   - ¬x ↔ x ↑ x  [complexity: 1 application of ↑]
+   - 0 ↔ a ↑ (a ↑ a) where we then apply ↑ to get falsum [complexity: derived]
+   - 1 ↔ a ↑ a ↑ a pattern [complexity: derived]
+   - x ↑ y ↔ ¬(x ∧ y)  [complexity: 2 connectives]
+3. COMPLEXITY METRIC: Number of primitive applications
+4. ALTERNATIVES CONSIDERED:
+   - x ∧ y could be defined via double negation but requires more steps
+
+RULES:
+1. Find the simplest definition for each primitive
+2. Define "complexity" clearly (connective count, symbol count, nesting depth, etc.)
+3. Show that simpler alternatives were considered
+4. Minimal definitions should still be correct (preserve theorems)
+
+=======================================================================
+SUBFUNCTION: CONSERVATIVE DEFINABILITY
+=======================================================================
+
+TASK: Determine if the definitions add no new theorems in the original vocabulary. A definition is conservative if extending T₁ with definitions of T₂'s primitives does not prove any new T₁-sentences.
+
+OUTPUT FORMAT:
+1. BASE THEORY: T₁ with signature {...}
+2. EXTENDED THEORY: T₁ + definitions of T₂ primitives
+3. CONSERVATIVE: YES or NO
+4. IF YES:
+   - DEFINITIONS: [the conservative definitions]
+   - JUSTIFICATION: [why no new theorems are added]
+5. IF NO:
+   - NEW THEOREM: [a T₁-sentence provable in extended theory but not in T₁]
+   - EXPLANATION: [why the definition is non-conservative]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+SAMPLE OUTPUT:
+1. BASE THEORY: T₁ with signature { ≤/2 }
+2. EXTENDED THEORY: T₁ + definition of 
+3. CONSERVATIVE: YES
+4. DEFINITIONS:
+   - x < y ↔ (x ≤ y ∧ x ≠ y)
+5. JUSTIFICATION:
+   - The definition of < is purely in terms of ≤ and =.
+   - Any sentence using only ≤ that is provable in T₁ + definition remains provable.
+   - No new ≤-sentences become provable because < can be eliminated from any proof.
+   - This is a standard explicit definition, which is always conservative.
+
+SAMPLE INPUT (NON-CONSERVATIVE):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x∀y ( x ≤ y ∨ y ≤ x )
+
+SAMPLE OUTPUT (NON-CONSERVATIVE):
+1. BASE THEORY: T₁ with signature { ≤/2 } (preorder without antisymmetry or totality)
+2. EXTENDED THEORY: T₁ + totality axiom
+3. CONSERVATIVE: NO
+4. NEW THEOREM:
+   - ∀x∀y ( x ≤ y ∨ y ≤ x ) is provable in extended theory
+   - This is a sentence in the original vocabulary { ≤ }
+   - It is NOT provable from T₁ alone (T₁ allows incomparable elements)
+5. EXPLANATION:
+   - This is not a definition but an additional axiom.
+   - It adds new content about ≤ that was not derivable from T₁.
+   - Therefore the extension is non-conservative.
+
+SAMPLE INPUT (SUBTLE CASE):
+BOX A (T₁):
+∀x ( P(x) ∨ ¬P(x) )
+
+BOX B (T₂):
+∀x ( Q(x) ↔ (P(x) ∧ R(x)) )
+∀x ( R(x) )
+
+SAMPLE OUTPUT (SUBTLE CASE):
+1. BASE THEORY: T₁ with signature { P/1 }
+2. EXTENDED THEORY: T₁ + definition of Q + axiom about R
+3. CONSERVATIVE: NO
+4. NEW THEOREM:
+   - If we add ∀x R(x) as an axiom (not just a definition), we may derive new facts.
+   - However, if R is purely a new symbol with the definition, and Q is defined, then...
+   - Actually this requires careful analysis of what's a definition vs. axiom.
+5. EXPLANATION:
+   - Pure explicit definitions (Q(x) ↔ φ(x) where φ uses only old vocabulary) are always conservative.
+   - Adding new axioms about new symbols that constrain old symbols is non-conservative.
+
+RULES:
+1. Explicit definitions of the form "New(x) ↔ φ(x)" where φ uses only old vocabulary are ALWAYS conservative
+2. Adding axioms (not definitions) is typically non-conservative
+3. Implicit definitions or axioms that constrain old vocabulary are non-conservative
+4. Check if any sentence in the original vocabulary becomes newly provable
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 3 SUBFUNCTIONS
+=======================================================================
+
+1. Definitions must be EXPLICIT: P(x) ↔ φ(x) where φ is a formula
+2. Definitions must not be circular
+3. Mutual definability requires definitions in BOTH directions
+4. Conservative extensions add no new theorems in the original language
+5. For definitional equivalence, round-trip definitions must recover the original primitives
+6. Logical symbols (=, ∧, ∨, →, ¬, ∀, ∃) are not part of the signature and are always available
+7. When checking definability, consider whether the definitions preserve the intended models

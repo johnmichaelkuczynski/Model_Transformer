@@ -1,0 +1,7 @@
+LANGUAGE: {*, e, ^-1}
+
+AXIOMS (Abelian Group Theory):
+1. Associativity: (x * y) * z = x * (y * z).
+2. Identity: x * e = x and e * x = x.
+3. Inverse: x * x^-1 = e and x^-1 * x = e.
+4. Commutativity: x * y = y * x.

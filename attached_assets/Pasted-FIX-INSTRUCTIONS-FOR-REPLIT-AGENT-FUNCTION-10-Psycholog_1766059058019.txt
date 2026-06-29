@@ -1,0 +1,70 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Psychological Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE PSYCHOLOGICAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (mental states, desires, beliefs, emotions, motivations, personality traits, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in psychological terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a psychological domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Emotions in a person's experience
+INTERPRETATION: R(x,y) holds iff x and y belong to the same emotional valence category (positive, negative, or neutral).
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every emotion is in the same valence category as itself. ✓
+- Axiom 2 (Symmetry): If x is same valence as y, then y is same valence as x. ✓
+- Axiom 3 (Transitivity): Same-valence is transitive. ✓
+
+EXAMPLE: R(joy, excitement) is true (both positive); R(joy, anger) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Beliefs in a cognitive system
+INTERPRETATION: R(x,y) holds iff x and y have the same certainty level (high, medium, low).
+
+VERIFICATION:
+- Axiom 1: Every belief has the same certainty level as itself. ✓
+- Axiom 2: If x is same certainty as y, then y is same certainty as x. ✓
+- Axiom 3: Same-certainty is transitive. ✓
+
+EXAMPLE: R("the sun will rise", "gravity exists") is true if both are high certainty.
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Personality traits (Big Five model)
+INTERPRETATION: R(x,y) holds iff traits x and y fall under the same Big Five factor.
+
+VERIFICATION:
+- Axiom 1: Every trait is under the same factor as itself. ✓
+- Axiom 2: If x is same factor as y, then y is same factor as x. ✓
+- Axiom 3: Same-factor is transitive. ✓
+
+EXAMPLE: R(gregariousness, warmth) is true (both Extraversion); R(gregariousness, anxiety) is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete psychological entities]
+INTERPRETATION: R(x,y) means [specific psychological relation]
+VERIFICATION: [check each axiom holds]

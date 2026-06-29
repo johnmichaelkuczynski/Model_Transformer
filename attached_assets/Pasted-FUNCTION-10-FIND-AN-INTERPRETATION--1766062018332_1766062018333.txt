@@ -1,0 +1,738 @@
+FUNCTION 10: FIND AN INTERPRETATION
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Find a concrete model where the input axioms are TRUE.
+
+OUTPUT FORMAT:
+DOMAIN: [specific set of objects]
+INTERPRETATION: [what each primitive means in that domain]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete true and false instances]
+
+RULES:
+1. NEVER introduce new symbols
+2. NEVER rewrite axioms
+3. NEVER output LANGUAGE, DEFINITIONS, or transformed AXIOMS
+4. KEEP the original primitives
+5. FIND a concrete domain where the axioms are TRUE
+
+=======================================================================
+MATHEMATICAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from pure mathematics.
+
+DOMAIN OBJECTS: Numbers, sets, functions, relations, geometric objects, algebraic structures, topological spaces, graphs, matrices, polynomials.
+
+OUTPUT FORMAT:
+DOMAIN: [mathematical objects]
+INTERPRETATION: [what the primitive means mathematically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete mathematical instance]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+DOMAIN: Power set of {a, b, c}
+INTERPRETATION: x ≤ y holds iff x ⊆ y (x is a subset of y)
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every set is a subset of itself. ✓
+- Axiom 2 (Antisymmetry): If A ⊆ B and B ⊆ A, then A = B. ✓
+- Axiom 3 (Transitivity): If A ⊆ B and B ⊆ C, then A ⊆ C. ✓
+EXAMPLE: ≤({a}, {a,b}) is true. ≤({a,b}, {a}) is false.
+
+ALTERNATE DOMAINS: Integers with divisibility, real numbers with standard ≤, natural numbers with ≤, points in geometry with distance ordering.
+
+=======================================================================
+COMPUTATIONAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from computer science.
+
+DOMAIN OBJECTS: Data structures, programs, types, processes, memory objects, files, classes, nodes, algorithms, databases, networks.
+
+OUTPUT FORMAT:
+DOMAIN: [computational objects]
+INTERPRETATION: [what the primitive means computationally]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete computational instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Objects in a Java program
+INTERPRETATION: R(x,y) holds iff x.getClass() == y.getClass()
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every object is an instance of its own class. ✓
+- Axiom 2 (Symmetry): If x is same class as y, then y is same class as x. ✓
+- Axiom 3 (Transitivity): Same-class relation is transitive. ✓
+EXAMPLE: R(myDog, yourDog) is true if both are Dog instances. R(myDog, myCat) is false.
+
+ALTERNATE DOMAINS: Files with same extension, nodes in same connected component, processes with same priority, variables with same type.
+
+=======================================================================
+PHILOSOPHICAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from philosophy.
+
+DOMAIN OBJECTS: Substances, properties, events, minds, possible worlds, abstract objects, universals, particulars, propositions, mental states.
+
+OUTPUT FORMAT:
+DOMAIN: [philosophical objects]
+INTERPRETATION: [what the primitive means philosophically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete philosophical instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Possible worlds in modal logic
+INTERPRETATION: R(x,y) holds iff world x and world y are mutually accessible
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every world is accessible from itself. ✓
+- Axiom 2 (Symmetry): Accessibility is symmetric. ✓
+- Axiom 3 (Transitivity): Accessibility is transitive. ✓
+EXAMPLE: R(w1, w2) is true in S5 modal logic. This models logical necessity.
+
+ALTERNATE DOMAINS: Leibnizian monads with essential indiscernibility, mental states with phenomenological indistinguishability, propositions with logical equivalence.
+
+=======================================================================
+PHYSICAL (EVERYDAY) INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from everyday physical life.
+
+DOMAIN OBJECTS: People, rooms, containers, furniture, vehicles, buildings, tools, clothing, food, household items.
+
+OUTPUT FORMAT:
+DOMAIN: [everyday physical objects]
+INTERPRETATION: [what the primitive means physically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete everyday instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: People at a party
+INTERPRETATION: R(x,y) holds iff x and y are in the same room
+VERIFICATION:
+- Axiom 1 (Reflexivity): Everyone is in the same room as themselves. ✓
+- Axiom 2 (Symmetry): If x is in same room as y, then y is in same room as x. ✓
+- Axiom 3 (Transitivity): Same-room is transitive. ✓
+EXAMPLE: R(Alice, Bob) is true if both in kitchen. R(Alice, Charlie) is false if Charlie is outside.
+
+ALTERNATE DOMAINS: Books on same shelf, socks of same color, cars in same parking lot.
+
+=======================================================================
+PHYSICS (SCIENCE) INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from physics.
+
+DOMAIN OBJECTS: Particles, fields, spacetime points, reference frames, thermodynamic systems, waves, forces, energy states, quantum states.
+
+OUTPUT FORMAT:
+DOMAIN: [physics objects]
+INTERPRETATION: [what the primitive means in physics]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete physics instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Thermodynamic systems
+INTERPRETATION: R(x,y) holds iff x and y are in thermal equilibrium
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every system is in equilibrium with itself. ✓
+- Axiom 2 (Symmetry): Thermal equilibrium is symmetric. ✓
+- Axiom 3 (Transitivity): Zeroth Law of Thermodynamics — thermal equilibrium is transitive. ✓
+EXAMPLE: R(gas_A, gas_B) is true if same temperature. R(hot_gas, cold_gas) is false.
+
+ALTERNATE DOMAINS: Particles in same energy eigenstate, events that are spacelike separated, objects in same inertial frame.
+
+=======================================================================
+CHEMICAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from chemistry.
+
+DOMAIN OBJECTS: Atoms, molecules, elements, compounds, reactions, bonds, ions, solutions, periodic table groups.
+
+OUTPUT FORMAT:
+DOMAIN: [chemical objects]
+INTERPRETATION: [what the primitive means chemically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete chemical instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Atoms in the periodic table
+INTERPRETATION: R(x,y) holds iff x and y are in the same group (column)
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every atom is in the same group as itself. ✓
+- Axiom 2 (Symmetry): Same-group is symmetric. ✓
+- Axiom 3 (Transitivity): Same-group is transitive. ✓
+EXAMPLE: R(Na, K) is true (both alkali metals). R(Na, Cl) is false.
+
+ALTERNATE DOMAINS: Molecules with same molecular weight, isomers with same formula, compounds in same oxidation state.
+
+=======================================================================
+BIOLOGICAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from biology.
+
+DOMAIN OBJECTS: Organisms, species, cells, genes, ecosystems, populations, tissues, proteins, taxonomic groups.
+
+OUTPUT FORMAT:
+DOMAIN: [biological objects]
+INTERPRETATION: [what the primitive means biologically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete biological instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Animals in a zoo
+INTERPRETATION: R(x,y) holds iff x and y belong to the same species
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every animal is same species as itself. ✓
+- Axiom 2 (Symmetry): Same-species is symmetric. ✓
+- Axiom 3 (Transitivity): Same-species is transitive. ✓
+EXAMPLE: R(lion_1, lion_2) is true. R(lion_1, tiger_1) is false.
+
+ALTERNATE DOMAINS: Cells with same blood type, organisms at same trophic level, genes in same chromosome.
+
+=======================================================================
+ECONOMIC INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from economics.
+
+DOMAIN OBJECTS: Goods, firms, markets, consumers, prices, currencies, industries, commodities, labor, capital.
+
+OUTPUT FORMAT:
+DOMAIN: [economic objects]
+INTERPRETATION: [what the primitive means economically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete economic instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Companies on a stock exchange
+INTERPRETATION: R(x,y) holds iff x and y are in the same industry sector
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every company is in same sector as itself. ✓
+- Axiom 2 (Symmetry): Same-sector is symmetric. ✓
+- Axiom 3 (Transitivity): Same-sector is transitive. ✓
+EXAMPLE: R(Apple, Microsoft) is true (both tech). R(Apple, ExxonMobil) is false.
+
+ALTERNATE DOMAINS: Goods in same price bracket, consumers in same income quintile, currencies in same bloc.
+
+=======================================================================
+SOCIAL / SOCIOLOGICAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from sociology.
+
+DOMAIN OBJECTS: People, groups, institutions, social classes, communities, roles, norms, organizations, networks.
+
+OUTPUT FORMAT:
+DOMAIN: [social objects]
+INTERPRETATION: [what the primitive means socially]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete social instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: People in a society
+INTERPRETATION: R(x,y) holds iff x and y belong to the same social class
+VERIFICATION:
+- Axiom 1 (Reflexivity): Everyone is in same class as themselves. ✓
+- Axiom 2 (Symmetry): Same-class is symmetric. ✓
+- Axiom 3 (Transitivity): Same-class is transitive. ✓
+EXAMPLE: R(Alice, Bob) is true if both middle class. R(Alice, Duke) is false if different classes.
+
+ALTERNATE DOMAINS: Students in same graduating year, people speaking same native language, members of same club.
+
+=======================================================================
+PSYCHOLOGICAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from psychology.
+
+DOMAIN OBJECTS: Emotions, beliefs, desires, mental states, personality traits, cognitive processes, memories, motivations.
+
+OUTPUT FORMAT:
+DOMAIN: [psychological objects]
+INTERPRETATION: [what the primitive means psychologically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete psychological instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Emotions in a person's experience
+INTERPRETATION: R(x,y) holds iff x and y have the same emotional valence (positive/negative/neutral)
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every emotion has same valence as itself. ✓
+- Axiom 2 (Symmetry): Same-valence is symmetric. ✓
+- Axiom 3 (Transitivity): Same-valence is transitive. ✓
+EXAMPLE: R(joy, excitement) is true (both positive). R(joy, anger) is false.
+
+ALTERNATE DOMAINS: Beliefs with same certainty level, traits under same Big Five factor, memories from same life period.
+
+=======================================================================
+LINGUISTIC INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from linguistics.
+
+DOMAIN OBJECTS: Words, phonemes, sentences, grammars, languages, morphemes, syntactic structures, semantic categories.
+
+OUTPUT FORMAT:
+DOMAIN: [linguistic objects]
+INTERPRETATION: [what the primitive means linguistically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete linguistic instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Words in a dictionary
+INTERPRETATION: R(x,y) holds iff x and y have the same number of syllables
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every word has same syllable count as itself. ✓
+- Axiom 2 (Symmetry): Same-syllable-count is symmetric. ✓
+- Axiom 3 (Transitivity): Same-syllable-count is transitive. ✓
+EXAMPLE: R("apple", "happy") is true (both 2). R("apple", "banana") is false.
+
+ALTERNATE DOMAINS: Words with same part of speech, phonemes in same manner class, sentences with same structure.
+
+=======================================================================
+ORGANIZATIONAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from organizational theory.
+
+DOMAIN OBJECTS: Employees, departments, tasks, projects, workflows, teams, roles, hierarchies, meetings.
+
+OUTPUT FORMAT:
+DOMAIN: [organizational objects]
+INTERPRETATION: [what the primitive means organizationally]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete organizational instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Employees at a company
+INTERPRETATION: R(x,y) holds iff x and y work in the same department
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every employee is in same department as themselves. ✓
+- Axiom 2 (Symmetry): Same-department is symmetric. ✓
+- Axiom 3 (Transitivity): Same-department is transitive. ✓
+EXAMPLE: R(Alice, Bob) is true if both in Marketing. R(Alice, Charlie) is false if Charlie is in Engineering.
+
+ALTERNATE DOMAINS: Tasks with same priority, projects in same portfolio, employees with same manager.
+
+=======================================================================
+GEOGRAPHICAL / SPATIAL INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from geography.
+
+DOMAIN OBJECTS: Cities, countries, regions, coordinates, terrain features, climate zones, time zones, continents.
+
+OUTPUT FORMAT:
+DOMAIN: [geographical objects]
+INTERPRETATION: [what the primitive means geographically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete geographical instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Cities in the world
+INTERPRETATION: R(x,y) holds iff x and y are in the same country
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every city is in same country as itself. ✓
+- Axiom 2 (Symmetry): Same-country is symmetric. ✓
+- Axiom 3 (Transitivity): Same-country is transitive. ✓
+EXAMPLE: R(Paris, Lyon) is true (both France). R(Paris, London) is false.
+
+ALTERNATE DOMAINS: Points in same time zone, regions in same climate zone, locations on same continent.
+
+=======================================================================
+HOME ECONOMICS INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from household management.
+
+DOMAIN OBJECTS: Foods, appliances, recipes, storage locations, cooking steps, cleaning supplies, utensils, ingredients.
+
+OUTPUT FORMAT:
+DOMAIN: [home economics objects]
+INTERPRETATION: [what the primitive means domestically]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete household instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Items in a kitchen
+INTERPRETATION: R(x,y) holds iff x and y are stored in the same location
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every item is in same location as itself. ✓
+- Axiom 2 (Symmetry): Same-storage is symmetric. ✓
+- Axiom 3 (Transitivity): Same-storage is transitive. ✓
+EXAMPLE: R(fork, spoon) is true (both in silverware drawer). R(fork, milk) is false.
+
+ALTERNATE DOMAINS: Foods with same storage temp requirement, appliances using same outlet type, ingredients in same recipe.
+
+=======================================================================
+ENGINEERING / SYSTEMS INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from engineering.
+
+DOMAIN OBJECTS: Components, systems, machines, circuits, materials, sensors, actuators, signals, modules.
+
+OUTPUT FORMAT:
+DOMAIN: [engineering objects]
+INTERPRETATION: [what the primitive means in engineering]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete engineering instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Components in a machine
+INTERPRETATION: R(x,y) holds iff x and y are made of the same material
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every component is same material as itself. ✓
+- Axiom 2 (Symmetry): Same-material is symmetric. ✓
+- Axiom 3 (Transitivity): Same-material is transitive. ✓
+EXAMPLE: R(gear_1, gear_2) is true if both steel. R(gear_1, gasket_1) is false if gasket is rubber.
+
+ALTERNATE DOMAINS: Components at same voltage level, modules in same subsystem, parts with same tolerance class.
+
+=======================================================================
+NETWORK INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from computer networks.
+
+DOMAIN OBJECTS: Servers, routers, packets, nodes, connections, subnets, protocols, ports, IP addresses.
+
+OUTPUT FORMAT:
+DOMAIN: [network objects]
+INTERPRETATION: [what the primitive means in networking]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete network instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Computers on a network
+INTERPRETATION: R(x,y) holds iff x and y are on the same subnet
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every computer is on same subnet as itself. ✓
+- Axiom 2 (Symmetry): Same-subnet is symmetric. ✓
+- Axiom 3 (Transitivity): Same-subnet is transitive. ✓
+EXAMPLE: R(192.168.1.5, 192.168.1.10) is true. R(192.168.1.5, 10.0.0.1) is false.
+
+ALTERNATE DOMAINS: Servers in same rack, nodes in same VLAN, devices using same protocol.
+
+=======================================================================
+MARKET MICROSTRUCTURE INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from market microstructure.
+
+DOMAIN OBJECTS: Orders, trades, price levels, market participants, order books, bid/ask spreads, execution queues, timestamps.
+
+OUTPUT FORMAT:
+DOMAIN: [market microstructure objects]
+INTERPRETATION: [what the primitive means in market microstructure]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete market instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Limit orders in an order book
+INTERPRETATION: R(x,y) holds iff x and y are at the same price level
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every order is at same price as itself. ✓
+- Axiom 2 (Symmetry): Same-price is symmetric. ✓
+- Axiom 3 (Transitivity): Same-price is transitive. ✓
+EXAMPLE: R(bid_$100.50_order_1, bid_$100.50_order_2) is true. R(bid_$100.50, bid_$100.75) is false.
+
+ALTERNATE DOMAINS: Trades in same session, orders from same participant, executions at same timestamp.
+
+=======================================================================
+PORTFOLIO & RISK INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from portfolio management and risk.
+
+DOMAIN OBJECTS: Assets, portfolios, risk factors, return profiles, asset classes, ratings, volatility buckets, correlations.
+
+OUTPUT FORMAT:
+DOMAIN: [portfolio/risk objects]
+INTERPRETATION: [what the primitive means in portfolio/risk]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete portfolio instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Securities in a portfolio
+INTERPRETATION: R(x,y) holds iff x and y have the same risk rating
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every security has same rating as itself. ✓
+- Axiom 2 (Symmetry): Same-rating is symmetric. ✓
+- Axiom 3 (Transitivity): Same-rating is transitive. ✓
+EXAMPLE: R(IBM_bond, MSFT_bond) is true if both rated AA. R(IBM_bond, junk_bond) is false.
+
+ALTERNATE DOMAINS: Assets in same asset class, securities with same volatility bucket, positions with same duration.
+
+=======================================================================
+CREDIT & FIXED-INCOME INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from credit and fixed-income markets.
+
+DOMAIN OBJECTS: Bonds, tranches, credit instruments, issuers, maturities, yields, spreads, CDO structures, seniority levels.
+
+OUTPUT FORMAT:
+DOMAIN: [credit/fixed-income objects]
+INTERPRETATION: [what the primitive means in credit markets]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete credit instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Bonds in a fixed-income portfolio
+INTERPRETATION: R(x,y) holds iff x and y have the same maturity bucket (short/medium/long-term)
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every bond is in same bucket as itself. ✓
+- Axiom 2 (Symmetry): Same-bucket is symmetric. ✓
+- Axiom 3 (Transitivity): Same-bucket is transitive. ✓
+EXAMPLE: R(2yr_Treasury, 3yr_corporate) is true (both short-term). R(2yr_Treasury, 30yr_Treasury) is false.
+
+ALTERNATE DOMAINS: Tranches with same rating, bonds from same issuer, instruments with same coupon type.
+
+=======================================================================
+M&A / CORPORATE STRUCTURE INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from M&A and corporate structure.
+
+DOMAIN OBJECTS: Companies, subsidiaries, shareholders, business units, parent companies, voting rights, ownership stakes.
+
+OUTPUT FORMAT:
+DOMAIN: [corporate structure objects]
+INTERPRETATION: [what the primitive means in corporate structure]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete corporate instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Companies in a corporate group
+INTERPRETATION: R(x,y) holds iff x and y share the same ultimate parent company
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every company has same ultimate parent as itself. ✓
+- Axiom 2 (Symmetry): Same-parent is symmetric. ✓
+- Axiom 3 (Transitivity): Same-parent is transitive. ✓
+EXAMPLE: R(Instagram, WhatsApp) is true (both under Meta). R(Instagram, Twitter) is false.
+
+ALTERNATE DOMAINS: Units in same division, entities with same controlling shareholder, subsidiaries in same jurisdiction.
+
+=======================================================================
+DERIVATIVES INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from derivatives markets.
+
+DOMAIN OBJECTS: Options, futures, swaps, strike prices, expirations, underlyings, payoff structures, Greeks.
+
+OUTPUT FORMAT:
+DOMAIN: [derivatives objects]
+INTERPRETATION: [what the primitive means in derivatives]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete derivatives instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Options contracts
+INTERPRETATION: R(x,y) holds iff x and y have the same expiration date
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every option has same expiration as itself. ✓
+- Axiom 2 (Symmetry): Same-expiration is symmetric. ✓
+- Axiom 3 (Transitivity): Same-expiration is transitive. ✓
+EXAMPLE: R(AAPL_150_Call_Jan, AAPL_160_Put_Jan) is true. R(AAPL_Jan, AAPL_Mar) is false.
+
+ALTERNATE DOMAINS: Contracts on same underlying, swaps with same benchmark rate, options with same strike.
+
+=======================================================================
+PRIVATE EQUITY / LBO INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from private equity and LBO.
+
+DOMAIN OBJECTS: Funds, portfolio companies, investors, capital layers, exit strategies, carried interest, waterfalls, vintages.
+
+OUTPUT FORMAT:
+DOMAIN: [PE/LBO objects]
+INTERPRETATION: [what the primitive means in PE/LBO]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete PE instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Portfolio companies owned by PE firms
+INTERPRETATION: R(x,y) holds iff x and y are owned by the same PE fund
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every company is owned by same fund as itself. ✓
+- Axiom 2 (Symmetry): Same-fund is symmetric. ✓
+- Axiom 3 (Transitivity): Same-fund is transitive. ✓
+EXAMPLE: R(company_A, company_B) is true if both in Blackstone Fund VII. R(Blackstone_co, KKR_co) is false.
+
+ALTERNATE DOMAINS: LPs in same vintage fund, capital layers in same tier, investments with same exit horizon.
+
+SAMPLE INPUT (for partial order):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT (for partial order):
+DOMAIN: Capital layers in an LBO structure
+INTERPRETATION: x ≤ y holds iff x has equal or lower payment priority than y in the waterfall
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every layer has equal priority to itself. ✓
+- Axiom 2 (Antisymmetry): If x ≤ y and y ≤ x in priority, then x = y. ✓
+- Axiom 3 (Transitivity): Priority ordering chains together. ✓
+EXAMPLE: ≤(equity, mezzanine) is true. ≤(senior_debt, equity) is false.
+
+=======================================================================
+MACRO / INTERMARKET INTERPRETATION
+=======================================================================
+
+TASK: Find a model using objects from macroeconomics and intermarket analysis.
+
+DOMAIN OBJECTS: Economies, currencies, interest rates, commodity markets, global indices, central banks, trade blocs, economic indicators.
+
+OUTPUT FORMAT:
+DOMAIN: [macro/intermarket objects]
+INTERPRETATION: [what the primitive means in macro context]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete macro instance]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+DOMAIN: Countries in the global economy
+INTERPRETATION: R(x,y) holds iff x and y are in the same currency bloc
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every country is in same bloc as itself. ✓
+- Axiom 2 (Symmetry): Same-bloc is symmetric. ✓
+- Axiom 3 (Transitivity): Same-bloc is transitive. ✓
+EXAMPLE: R(Germany, France) is true (both Eurozone). R(Germany, Japan) is false.
+
+ALTERNATE DOMAINS: Markets in same trading session, indicators of same type (leading/lagging), economies in same development tier.
+
+=======================================================================
+ABSTRACT / FALLBACK INTERPRETATION
+=======================================================================
+
+TASK: When no specific domain fits, find any valid model.
+
+Use this only when the axioms cannot be naturally modeled in any of the above domains. Prefer concrete interpretations from the specific domains when possible.
+
+OUTPUT FORMAT:
+DOMAIN: [any valid domain]
+INTERPRETATION: [what the primitive means]
+VERIFICATION: [why each axiom holds]
+EXAMPLE: [concrete instance]

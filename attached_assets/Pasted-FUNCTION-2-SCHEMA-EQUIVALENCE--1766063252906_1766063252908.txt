@@ -1,0 +1,329 @@
+FUNCTION 2: SCHEMA EQUIVALENCE
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Determine if two theories have the same models up to vocabulary renaming. Two theories are schema-equivalent if there exists a bijection between their signatures that transforms one theory's axioms into the other's.
+
+OUTPUT FORMAT:
+1. SIGNATURE OF T₁: [primitives with arities]
+2. SIGNATURE OF T₂: [primitives with arities]
+3. EQUIVALENCE: YES or NO
+4. IF YES - MAPPING: [the bijection between signatures]
+5. IF NO - OBSTRUCTION: [why no mapping exists]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( R(x,x) )
+∀x∀y ( (R(x,y) ∧ R(y,x)) → x = y )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. SIGNATURE OF T₁: { ≤/2 }
+2. SIGNATURE OF T₂: { R/2 }
+3. EQUIVALENCE: YES
+4. MAPPING: ≤ ↦ R
+5. VERIFICATION: Under the mapping ≤ ↦ R, each axiom of T₁ becomes the corresponding axiom of T₂:
+   - ∀x ( x ≤ x ) becomes ∀x ( R(x,x) ) ✓
+   - ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y ) becomes ∀x∀y ( (R(x,y) ∧ R(y,x)) → x = y ) ✓
+   - ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z ) becomes ∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) ) ✓
+
+SAMPLE INPUT (NON-EQUIVALENT):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT (NON-EQUIVALENT):
+1. SIGNATURE OF T₁: { ≤/2 }
+2. SIGNATURE OF T₂: { R/2 }
+3. EQUIVALENCE: NO
+4. OBSTRUCTION: Axiom 2 differs structurally.
+   - T₁ has antisymmetry: (x ≤ y ∧ y ≤ x) → x = y
+   - T₂ has symmetry: R(x,y) → R(y,x)
+   These are logically distinct properties. Antisymmetry says mutual relation implies identity; symmetry says relation in one direction implies relation in the other. No renaming can transform one into the other.
+
+=======================================================================
+SUBFUNCTION: DIRECT VOCABULARY MAPPING
+=======================================================================
+
+TASK: Find a one-to-one symbol mapping between the signatures such that axioms match exactly after renaming.
+
+OUTPUT FORMAT:
+1. SIGNATURE OF T₁: [primitives]
+2. SIGNATURE OF T₂: [primitives]
+3. MAPPING EXISTS: YES or NO
+4. IF YES - MAPPING: [explicit bijection]
+5. TRANSFORMED AXIOMS: [T₁ axioms after applying mapping]
+6. MATCH VERIFICATION: [confirm transformed axioms equal T₂ axioms]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( P(x,x) )
+∀x∀y ( P(x,y) → P(y,x) )
+
+BOX B (T₂):
+∀x ( Q(x,x) )
+∀x∀y ( Q(x,y) → Q(y,x) )
+
+SAMPLE OUTPUT:
+1. SIGNATURE OF T₁: { P/2 }
+2. SIGNATURE OF T₂: { Q/2 }
+3. MAPPING EXISTS: YES
+4. MAPPING: P ↦ Q
+5. TRANSFORMED AXIOMS:
+   - ∀x ( P(x,x) ) becomes ∀x ( Q(x,x) )
+   - ∀x∀y ( P(x,y) → P(y,x) ) becomes ∀x∀y ( Q(x,y) → Q(y,x) )
+6. MATCH VERIFICATION:
+   - ∀x ( Q(x,x) ) matches T₂ Axiom 1 ✓
+   - ∀x∀y ( Q(x,y) → Q(y,x) ) matches T₂ Axiom 2 ✓
+
+SAMPLE INPUT (MULTIPLE PRIMITIVES):
+BOX A (T₁):
+∀x ( R(x,x) )
+∀x∀y ( S(x,y) → S(y,x) )
+
+BOX B (T₂):
+∀x ( A(x,x) )
+∀x∀y ( B(x,y) → B(y,x) )
+
+SAMPLE OUTPUT (MULTIPLE PRIMITIVES):
+1. SIGNATURE OF T₁: { R/2, S/2 }
+2. SIGNATURE OF T₂: { A/2, B/2 }
+3. MAPPING EXISTS: YES
+4. MAPPING: R ↦ A, S ↦ B
+5. TRANSFORMED AXIOMS:
+   - ∀x ( R(x,x) ) becomes ∀x ( A(x,x) )
+   - ∀x∀y ( S(x,y) → S(y,x) ) becomes ∀x∀y ( B(x,y) → B(y,x) )
+6. MATCH VERIFICATION: Both transformed axioms match T₂ ✓
+
+RULES:
+1. Mapping must be a bijection (one-to-one and onto)
+2. Each symbol in T₁ maps to exactly one symbol in T₂
+3. After applying the mapping, axioms must match syntactically (up to variable renaming)
+4. If no such mapping exists, report failure
+
+=======================================================================
+SUBFUNCTION: ARITY-PRESERVING MAPPING
+=======================================================================
+
+TASK: Find a bijection between signatures that preserves arities of all symbols.
+
+OUTPUT FORMAT:
+1. SIGNATURE OF T₁ WITH ARITIES: [each primitive and its arity]
+2. SIGNATURE OF T₂ WITH ARITIES: [each primitive and its arity]
+3. ARITY MULTISETS: [count of each arity in each signature]
+4. ARITY-PRESERVING BIJECTION EXISTS: YES or NO
+5. IF YES - POSSIBLE MAPPINGS: [all arity-preserving bijections]
+6. IF NO - OBSTRUCTION: [which arities don't match]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( P(x,x) )
+∀x∀y∀z ( Q(x,y,z) → Q(z,y,x) )
+
+BOX B (T₂):
+∀x ( R(x,x) )
+∀x∀y∀z ( S(x,y,z) → S(z,y,x) )
+
+SAMPLE OUTPUT:
+1. SIGNATURE OF T₁ WITH ARITIES: { P/2, Q/3 }
+2. SIGNATURE OF T₂ WITH ARITIES: { R/2, S/3 }
+3. ARITY MULTISETS:
+   - T₁: { 2: one symbol, 3: one symbol }
+   - T₂: { 2: one symbol, 3: one symbol }
+4. ARITY-PRESERVING BIJECTION EXISTS: YES
+5. POSSIBLE MAPPINGS:
+   - P ↦ R, Q ↦ S (arities: 2↦2, 3↦3) ✓
+
+SAMPLE INPUT (ARITY MISMATCH):
+BOX A (T₁):
+∀x ( P(x) )
+∀x∀y ( Q(x,y) → Q(y,x) )
+
+BOX B (T₂):
+∀x ( R(x,x) )
+∀x∀y ( S(x,y) → S(y,x) )
+
+SAMPLE OUTPUT (ARITY MISMATCH):
+1. SIGNATURE OF T₁ WITH ARITIES: { P/1, Q/2 }
+2. SIGNATURE OF T₂ WITH ARITIES: { R/2, S/2 }
+3. ARITY MULTISETS:
+   - T₁: { 1: one symbol, 2: one symbol }
+   - T₂: { 2: two symbols }
+4. ARITY-PRESERVING BIJECTION EXISTS: NO
+5. OBSTRUCTION: T₁ has a unary predicate (P/1) but T₂ has no unary predicates. The arity multisets do not match.
+
+RULES:
+1. Count the number of symbols of each arity in both signatures
+2. Arity multisets must be identical for a bijection to exist
+3. List all possible arity-preserving bijections if they exist
+4. This is a necessary but not sufficient condition for schema equivalence
+
+=======================================================================
+SUBFUNCTION: STRUCTURAL ROLE MAPPING
+=======================================================================
+
+TASK: Match predicates by their functional role in the axioms, not just by arity.
+
+OUTPUT FORMAT:
+1. ROLE PROFILE OF T₁: [for each primitive, describe its role in the axioms]
+2. ROLE PROFILE OF T₂: [for each primitive, describe its role in the axioms]
+3. ROLE-PRESERVING MAPPING EXISTS: YES or NO
+4. IF YES - MAPPING: [bijection that preserves roles]
+5. IF NO - ROLE MISMATCH: [which roles don't align]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+BOX B (T₂):
+∀x ( S(x,x) )
+∀x∀y ( S(x,y) → S(y,x) )
+∀x∀y∀z ( (S(x,y) ∧ S(y,z)) → S(x,z) )
+
+SAMPLE OUTPUT:
+1. ROLE PROFILE OF T₁:
+   - R/2: appears in reflexivity axiom, symmetry axiom, transitivity axiom
+   - Role: equivalence-relation-defining predicate
+2. ROLE PROFILE OF T₂:
+   - S/2: appears in reflexivity axiom, symmetry axiom, transitivity axiom
+   - Role: equivalence-relation-defining predicate
+3. ROLE-PRESERVING MAPPING EXISTS: YES
+4. MAPPING: R ↦ S
+   Both predicates play identical structural roles (defining an equivalence relation).
+
+SAMPLE INPUT (ROLE MISMATCH):
+BOX A (T₁):
+∀x ( R(x,x) )
+∀x∀y ( (R(x,y) ∧ R(y,x)) → x = y )
+
+BOX B (T₂):
+∀x ( S(x,x) )
+∀x∀y ( S(x,y) → S(y,x) )
+
+SAMPLE OUTPUT (ROLE MISMATCH):
+1. ROLE PROFILE OF T₁:
+   - R/2: appears in reflexivity axiom, antisymmetry axiom
+   - Role: partial-order-defining predicate (reflexive, antisymmetric)
+2. ROLE PROFILE OF T₂:
+   - S/2: appears in reflexivity axiom, symmetry axiom
+   - Role: reflexive-symmetric relation (not antisymmetric)
+3. ROLE-PRESERVING MAPPING EXISTS: NO
+4. ROLE MISMATCH:
+   - R has antisymmetric role: (R(x,y) ∧ R(y,x)) → x = y
+   - S has symmetric role: S(x,y) → S(y,x)
+   These are incompatible structural roles. Antisymmetry collapses mutual relations to identity; symmetry ensures mutual relations always exist.
+
+RULES:
+1. Analyze how each primitive appears in the axioms (which axiom patterns it participates in)
+2. Identify the "role" each primitive plays (e.g., order relation, equivalence relation, function, etc.)
+3. Two primitives can only map to each other if they play the same structural role
+4. This is a finer analysis than just arity-preservation
+
+=======================================================================
+SUBFUNCTION: MINIMAL OBSTRUCTION REPORT
+=======================================================================
+
+TASK: Identify the FIRST and MINIMAL reason why two theories fail schema-equivalence. This subfunction NEVER declares equivalence—it only reports obstructions.
+
+TEST ORDER (check in this exact sequence, stop at first failure):
+1. Cardinality Mismatch: |Signature(T₁)| ≠ |Signature(T₂)|
+2. Arity Mismatch: Arity multisets differ
+3. No Arity-Preserving Bijection: Cannot match arities
+4. Role-Profile Mismatch: Structural roles don't align
+5. Axiom Mismatch: Even with candidate bijection, axioms don't match
+
+OUTPUT FORMAT:
+1. OBSTRUCTION TYPE: [which test failed first]
+2. OBSTRUCTION DETAILS: [specific explanation]
+3. MINIMAL EVIDENCE: [concrete reason for failure]
+
+OBSTRUCTION MESSAGES (use exactly one):
+- "Obstruction: Different number of predicate symbols."
+- "Obstruction: Predicate arities do not match across theories."
+- "Obstruction: No arity-preserving bijection exists."
+- "Obstruction: No predicate-role mapping preserves structural profiles."
+- "Obstruction: Axioms do not match under any arity-preserving renaming."
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+BOX B (T₂):
+∀x ( P(x,x) )
+∀x∀y ( Q(x,y) → Q(y,x) )
+
+SAMPLE OUTPUT:
+1. OBSTRUCTION TYPE: Cardinality Mismatch
+2. OBSTRUCTION DETAILS: T₁ has 1 predicate symbol, T₂ has 2 predicate symbols.
+3. MINIMAL EVIDENCE: |{R}| = 1 ≠ 2 = |{P, Q}|
+   "Obstruction: Different number of predicate symbols."
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( P(x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+BOX B (T₂):
+∀x ( Q(x,x) )
+∀x∀y ( S(x,y) → S(y,x) )
+
+SAMPLE OUTPUT:
+1. OBSTRUCTION TYPE: Arity Mismatch
+2. OBSTRUCTION DETAILS:
+   - T₁ arities: {1, 2}
+   - T₂ arities: {2, 2}
+3. MINIMAL EVIDENCE: T₁ has a unary predicate (P/1); T₂ has no unary predicates.
+   "Obstruction: Predicate arities do not match across theories."
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. OBSTRUCTION TYPE: Role-Profile Mismatch
+2. OBSTRUCTION DETAILS:
+   - ≤ has antisymmetric role: (x ≤ y ∧ y ≤ x) → x = y
+   - R has symmetric role: R(x,y) → R(y,x)
+3. MINIMAL EVIDENCE: Antisymmetry and symmetry are incompatible structural properties.
+   "Obstruction: No predicate-role mapping preserves structural profiles."
+
+RULES:
+1. Test in the specified order and STOP at the first failure
+2. Report ONLY the first obstruction found
+3. Be as specific as possible about why the obstruction occurs
+4. This subfunction is for diagnosing NON-equivalence only
+5. If theories appear equivalent, do not use this subfunction—use Direct Vocabulary Mapping instead
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 2 SUBFUNCTIONS
+=======================================================================
+
+1. Always identify both signatures with arities before analysis
+2. Schema equivalence requires SYNTACTIC match after renaming (not just logical equivalence)
+3. The mapping must be a BIJECTION (one-to-one correspondence)
+4. Variable names are not part of the signature—only predicate/function/constant symbols
+5. Equality (=) is typically a logical symbol, not part of the signature
+6. If theories have different numbers of axioms, they may still be schema-equivalent if the axioms are logically equivalent under renaming

@@ -1,0 +1,7 @@
+LANGUAGE: {*, e, ^-1}  where * is a binary operation, e is a constant, ^-1 is a unary operation.
+
+AXIOMS:
+1. Closure: For all x, y in G, x * y is in G.
+2. Associativity: For all x, y, z in G, (x * y) * z = x * (y * z).
+3. Identity: For all x in G, x * e = x and e * x = x.
+4. Inverse: For all x in G, there exists x^-1 in G such that x * x^-1 = e and x^-1 * x = e.

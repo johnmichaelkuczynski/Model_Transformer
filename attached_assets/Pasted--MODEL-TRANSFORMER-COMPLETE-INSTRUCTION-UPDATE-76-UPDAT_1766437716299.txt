@@ -1,0 +1,3119 @@
+-- MODEL TRANSFORMER: COMPLETE INSTRUCTION UPDATE
+-- 76 UPDATE statements using exact keys from FUNCTION_KEYS
+-- Run this to replace all weak instructions with strong ones
+
+-- ============================================================
+-- MAIN FUNCTIONS (11)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Execute analysis based on user instructions or perform comprehensive auto-analysis.
+
+WHAT TO DO:
+1. If user provides specific instructions, follow them EXACTLY
+2. If no instructions provided, perform comprehensive auto-analysis:
+   - Identify the language (list all primitives with arities)
+   - Check consistency (is there a model?)
+   - If consistent, construct a witness model
+   - Identify structural properties (reflexivity, transitivity, symmetry, etc.)
+   - Note interesting features or constraints
+
+OUTPUT FORMAT:
+LANGUAGE: {primitive₁(arity), primitive₂(arity), ...}
+
+CONSISTENCY: YES or NO
+
+MODEL (if consistent):
+  Domain: [specific set]
+  [symbol]: [concrete interpretation]
+
+PROPERTIES: [list identified properties]
+
+OBSERVATIONS:
+• [interesting feature 1]
+• [interesting feature 2]
+
+FORBIDDEN:
+- Do not just restate the axioms
+- Do not rename symbols without doing actual analysis
+- Do not give vague or generic responses',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+LANGUAGE: {R(2)} — one binary relation
+
+CONSISTENCY: YES
+
+MODEL:
+  Domain: {a, b}
+  R: {(a,a), (b,b), (a,b), (b,a)}
+
+PROPERTIES: Equivalence relation (reflexive, symmetric, transitive)
+
+OBSERVATIONS:
+• Any partition of a set induces this structure
+• Minimal model has 1 element; this 2-element model shows non-trivial equivalence classes'
+WHERE function_key = 'custom-analysis';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Transform the axiom set by changing its primitive vocabulary while preserving the class of models.
+
+WHAT TO DO:
+1. Identify current primitives
+2. Apply the requested transformation:
+   - Primitive Swap: replace one symbol with another
+   - Signature Change: modify arities or add/remove symbols
+   - Vocabulary Compression: reduce primitives via definitions
+   - Vocabulary Expansion: add defined primitives
+3. Provide bridge definitions connecting old and new vocabulary
+4. Rewrite ALL axioms in the new vocabulary
+5. Verify the transformation preserves models
+
+OUTPUT FORMAT:
+ORIGINAL LANGUAGE: {old primitives}
+NEW LANGUAGE: {new primitives}
+
+BRIDGE DEFINITIONS:
+[old symbol] ↔ [formula in new symbols]
+
+TRANSFORMED AXIOMS:
+1. [rewritten axiom]
+2. [rewritten axiom]
+...
+
+VERIFICATION: [why models are preserved]
+
+FORBIDDEN:
+- Do not output the same axioms with renamed variables
+- Do not skip the bridge definitions
+- Do not change the meaning (model class must be identical)',
+examples = 'INPUT:
+LANGUAGE: {<}
+∀x ¬(x < x)
+∀x∀y∀z (x < y ∧ y < z → x < z)
+
+TASK: Convert strict order to non-strict order
+
+OUTPUT:
+ORIGINAL LANGUAGE: {<}
+NEW LANGUAGE: {≤}
+
+BRIDGE DEFINITIONS:
+x < y ↔ (x ≤ y ∧ x ≠ y)
+x ≤ y ↔ (x < y ∨ x = y)
+
+TRANSFORMED AXIOMS:
+1. ∀x (x ≤ x)
+2. ∀x∀y ((x ≤ y ∧ y ≤ x) → x = y)
+3. ∀x∀y∀z (x ≤ y ∧ y ≤ z → x ≤ z)
+
+VERIFICATION: Strict orders correspond exactly to the strict part of partial orders.'
+WHERE function_key = 'axiom-set-theory-transformation';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Determine whether two theories T₁ (Box A) and T₂ (Box B) have the same class of models.
+
+WHAT TO DO:
+1. Compare the signatures of both theories
+2. Check if each primitive in T₁ is definable from T₂ primitives
+3. Check if each primitive in T₂ is definable from T₁ primitives
+4. If mutually definable with axioms translating correctly → EQUIVALENT
+5. If not → identify the MINIMAL difference
+
+OUTPUT FORMAT:
+T₁ SIGNATURE: {primitives}
+T₂ SIGNATURE: {primitives}
+
+EQUIVALENT: YES or NO
+
+[If YES]:
+DEFINITIONS:
+T₁→T₂: [how to define T₁ primitives in T₂]
+T₂→T₁: [how to define T₂ primitives in T₁]
+
+[If NO]:
+DIFFERENCE: [precise statement of what differs]
+SEPARATING MODEL: [model satisfying one but not the other]
+
+FORBIDDEN:
+- Do not just say "they look different"
+- Must provide concrete definitions or concrete separating model',
+examples = 'INPUT:
+Box A: ∀x(x ≤ x), ∀x∀y(x ≤ y ∧ y ≤ x → x = y), ∀x∀y∀z(x ≤ y ∧ y ≤ z → x ≤ z)
+Box B: ∀x(x ≤ x), ∀x∀y∀z(x ≤ y ∧ y ≤ z → x ≤ z), ∀x∀y(x ≤ y ∨ y ≤ x)
+
+OUTPUT:
+T₁ SIGNATURE: {≤}
+T₂ SIGNATURE: {≤}
+
+EQUIVALENT: NO
+
+DIFFERENCE: T₂ requires totality (any two elements comparable); T₁ allows incomparable elements.
+
+SEPARATING MODEL:
+  Domain: {a, b}
+  ≤ = {(a,a), (b,b)}
+  This satisfies T₁ (partial order) but violates T₂ (a,b are incomparable).'
+WHERE function_key = 'schema-equivalence';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Determine if T₁ and T₂ can mutually define each other''s primitives explicitly.
+
+WHAT TO DO:
+1. List primitives of both theories
+2. For each T₁ primitive, attempt explicit definition using T₂ vocabulary
+3. For each T₂ primitive, attempt explicit definition using T₁ vocabulary
+4. Verify translated axioms become theorems
+
+OUTPUT FORMAT:
+T₁ PRIMITIVES: {list}
+T₂ PRIMITIVES: {list}
+
+FORWARD DEFINITIONS (T₁ → T₂):
+[T₁ primitive] := [formula in T₂ vocabulary]
+Status: DEFINABLE or NOT DEFINABLE
+
+BACKWARD DEFINITIONS (T₂ → T₁):
+[T₂ primitive] := [formula in T₁ vocabulary]
+Status: DEFINABLE or NOT DEFINABLE
+
+DEFINITIONALLY EQUIVALENT: YES or NO
+
+[If NO]: Explain which primitive cannot be defined and why.
+
+FORBIDDEN:
+- Do not skip showing the actual definitions
+- Do not give vague explanations',
+examples = 'INPUT:
+Box A: Boolean algebra with {∧, ¬}
+Box B: Boolean algebra with {∨, ¬}
+
+OUTPUT:
+T₁ PRIMITIVES: {∧, ¬}
+T₂ PRIMITIVES: {∨, ¬}
+
+FORWARD DEFINITIONS (T₁ → T₂):
+x ∧ y := ¬(¬x ∨ ¬y)
+¬ := ¬ (same)
+Status: DEFINABLE
+
+BACKWARD DEFINITIONS (T₂ → T₁):
+x ∨ y := ¬(¬x ∧ ¬y)
+¬ := ¬ (same)
+Status: DEFINABLE
+
+DEFINITIONALLY EQUIVALENT: YES
+De Morgan laws provide explicit bidirectional definitions.'
+WHERE function_key = 'definitional-equivalence';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rewrite the theory with different syntax but IDENTICAL models.
+
+WHAT TO DO:
+1. Analyze current theory structure
+2. Find opportunity to simplify or restructure:
+   - Eliminate definable constants
+   - Reduce primitive count
+   - Change between relational and functional form
+3. Rewrite axioms in new form
+4. Provide bridge definitions
+5. Verify: every model of old = model of new
+
+OUTPUT FORMAT:
+ORIGINAL:
+  Language: {primitives}
+  Axioms: [list]
+
+REWRITTEN:
+  Language: {new primitives}
+  Axioms: [list]
+
+BRIDGE: [how old and new relate]
+
+VERIFICATION: [why models are identical]
+
+FORBIDDEN:
+- Do not just rename symbols
+- Do not change the model class
+- The rewrite must be substantive',
+examples = 'INPUT:
+LANGUAGE: {·, e, ⁻¹}
+∀x∀y∀z ((x·y)·z = x·(y·z))
+∀x (e·x = x ∧ x·e = x)
+∀x (x·x⁻¹ = e ∧ x⁻¹·x = e)
+
+OUTPUT:
+ORIGINAL:
+  Language: {·, e, ⁻¹}
+  Axioms: associativity, identity, inverses
+
+REWRITTEN:
+  Language: {·}
+  Axioms:
+  1. ∀x∀y∀z ((x·y)·z = x·(y·z))
+  2. ∃e ∀x (e·x = x ∧ x·e = x)
+  3. ∀x∃y (x·y = e ∧ y·x = e)
+
+BRIDGE:
+  e := the unique identity element
+  x⁻¹ := the unique inverse of x
+
+VERIFICATION: Same groups, but e and ⁻¹ are existentially quantified rather than named constants.'
+WHERE function_key = 'model-preserving-rewrite';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Determine if T₂ is a conservative extension of T₁ (no new theorems in T₁''s language).
+
+INPUT: Box A = Base Theory T₁, Box B = Extended Theory T₂
+
+WHAT TO DO:
+1. Identify base language L₁ and extended language L₂
+2. Identify new symbols in L₂ - L₁
+3. Check: Are new symbols explicitly definable from L₁?
+4. Check: Does T₂ prove any L₁-sentence not provable in T₁?
+5. If yes to (4) → NOT conservative; give witness
+
+OUTPUT FORMAT:
+BASE LANGUAGE L₁: {symbols}
+EXTENDED LANGUAGE L₂: {symbols}
+NEW SYMBOLS: {L₂ - L₁}
+
+NEW SYMBOLS EXPLICITLY DEFINED: YES or NO
+[show definitions if yes]
+
+NEW THEOREMS IN L₁: YES or NO
+
+CONSERVATIVE EXTENSION: YES or NO
+
+[If NO]: 
+WITNESS: [sentence in L₁ provable in T₂ but not T₁]
+
+FORBIDDEN:
+- Do not give vague answers
+- Must identify specific witness if not conservative',
+examples = 'INPUT:
+Box A: ∀x∀y (R(x,y) → R(y,x))
+Box B: ∀x∀y (R(x,y) → R(y,x)), ∃x∃y R(x,y)
+
+OUTPUT:
+BASE LANGUAGE L₁: {R}
+EXTENDED LANGUAGE L₂: {R}
+NEW SYMBOLS: none
+
+NEW SYMBOLS EXPLICITLY DEFINED: N/A
+
+NEW THEOREMS IN L₁: YES
+
+CONSERVATIVE EXTENSION: NO
+
+WITNESS: ∃x∃y R(x,y)
+This L₁-sentence is an axiom of T₂ but not provable in T₁ (T₁ allows R to be empty).'
+WHERE function_key = 'conservative-extension-analysis';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Compare two theories'' conceptual structures—what is primitive vs derived in each.
+
+INPUT: Box A = Theory T₁, Box B = Theory T₂
+
+WHAT TO DO:
+1. List all primitives of T₁
+2. List all primitives of T₂
+3. Identify derived concepts in each theory
+4. Show explicit definitions for derived concepts
+5. Identify what each theory can express that the other cannot
+
+OUTPUT FORMAT:
+T₁ ANALYSIS:
+  Primitives: {list}
+  Derived concepts: 
+    [concept] := [definition]
+
+T₂ ANALYSIS:
+  Primitives: {list}
+  Derived concepts:
+    [concept] := [definition]
+
+COMPARISON:
+  T₁ can express but T₂ cannot: [list]
+  T₂ can express but T₁ cannot: [list]
+  Both can express: [list]
+
+FORBIDDEN:
+- Do not skip the definitions
+- Do not give vague comparisons',
+examples = 'INPUT:
+Box A: Family theory with {Parent, Male, Female}
+Box B: Family theory with {Father, Mother}
+
+OUTPUT:
+T₁ ANALYSIS:
+  Primitives: {Parent, Male, Female}
+  Derived concepts:
+    Father(x,y) := Parent(x,y) ∧ Male(x)
+    Mother(x,y) := Parent(x,y) ∧ Female(x)
+
+T₂ ANALYSIS:
+  Primitives: {Father, Mother}
+  Derived concepts:
+    Parent(x,y) := Father(x,y) ∨ Mother(x,y)
+
+COMPARISON:
+  T₁ can express but T₂ cannot: Gender independent of parenthood (childless males/females)
+  T₂ can express but T₁ cannot: Nothing (T₂ is expressively weaker)
+  Both can express: Father, Mother, Parent relations'
+WHERE function_key = 'compare-conceptual-schemes';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Analyze which primitives depend on which others within a single theory.
+
+WHAT TO DO:
+1. List all primitives in the theory
+2. For each primitive P, test: Can P be defined from the remaining primitives?
+3. If yes, show the definition
+4. Construct the dependency graph
+5. Identify truly independent (underivable) primitives
+
+OUTPUT FORMAT:
+PRIMITIVES: {list with arities}
+
+DEPENDENCY ANALYSIS:
+[Primitive 1]: 
+  Definable from others: YES/NO
+  [If YES]: Definition: [formula]
+
+[Primitive 2]:
+  Definable from others: YES/NO
+  [If YES]: Definition: [formula]
+
+...
+
+DEPENDENCY GRAPH:
+[primitive] → depends on → {set of primitives}
+
+INDEPENDENT PRIMITIVES: {truly primitive, not definable}
+ELIMINABLE PRIMITIVES: {can be defined away}
+
+FORBIDDEN:
+- Do not skip any primitive
+- Do not give vague dependency claims',
+examples = 'INPUT:
+Group theory with {·, e, ⁻¹}
+
+OUTPUT:
+PRIMITIVES: {·(2), e(0), ⁻¹(1)}
+
+DEPENDENCY ANALYSIS:
+·: Definable from others: NO (fundamental operation)
+
+e: Definable from others: YES
+   Definition: e := the unique z such that ∀x(z·x = x)
+
+⁻¹: Definable from others: YES
+    Definition: x⁻¹ := the unique y such that x·y = e
+
+DEPENDENCY GRAPH:
+· → depends on → {} (independent)
+e → depends on → {·}
+⁻¹ → depends on → {·, e} = {·}
+
+INDEPENDENT PRIMITIVES: {·}
+ELIMINABLE PRIMITIVES: {e, ⁻¹}'
+WHERE function_key = 'ontological-dependence';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Generate a different axiomatization with different primitives but the SAME models.
+
+WHAT TO DO:
+1. Identify current primitives
+2. Choose a genuinely different primitive basis
+3. Define old primitives in terms of new ones
+4. Rewrite axioms using new primitives
+5. Verify: same class of models
+
+OUTPUT FORMAT:
+ORIGINAL CONCEPTUALIZATION:
+  Primitives: {list}
+  Axioms: [list]
+
+ALTERNATIVE CONCEPTUALIZATION:
+  New Primitives: {list}
+  New Axioms: [list]
+
+BRIDGE DEFINITIONS:
+  [old primitive] := [formula in new primitives]
+
+MODEL EQUIVALENCE: [verify same models]
+
+FORBIDDEN:
+- Do not just rename symbols
+- The new primitive basis must be genuinely different
+- Do not lose or gain models',
+examples = 'INPUT:
+Equivalence relation with {R}
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+ORIGINAL CONCEPTUALIZATION:
+  Primitives: {R}
+  Axioms: reflexivity, symmetry, transitivity
+
+ALTERNATIVE CONCEPTUALIZATION:
+  New Primitives: {[·]} (equivalence class function)
+  New Axioms:
+  1. ∀x ([x] is a non-empty set)
+  2. ∀x∀y ([x] = [y] ∨ [x] ∩ [y] = ∅)
+  3. ∀x (x ∈ [x])
+
+BRIDGE DEFINITIONS:
+  R(x,y) := [x] = [y]
+
+MODEL EQUIVALENCE: Equivalence relations correspond exactly to partitions; both axiomatizations pick out the same structures.'
+WHERE function_key = 'generate-alternative-conceptualizations';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Detect distortions, privileges, and blind spots from the representation choice.
+
+WHAT TO DO:
+1. PRIVILEGE DETECTION: What does the representation make artificially central?
+2. BLIND-SPOT DETECTION: What CANNOT be expressed?
+3. WORLDVIEW EXTRACTION: What ontological assumptions are implicit?
+4. BIAS SEVERITY RANKING: Order by impact
+
+OUTPUT FORMAT:
+REPRESENTATION ANALYZED: [description]
+
+PRIVILEGES (artificially central):
+1. [structure]: [why it appears special but isn''t intrinsically]
+2. [structure]: [explanation]
+
+BLIND SPOTS (inexpressible):
+1. [concept]: [why it cannot be captured]
+2. [concept]: [explanation]
+
+IMPLICIT COMMITMENTS:
+1. [assumption]: [what it excludes]
+2. [assumption]: [what it excludes]
+
+BIAS SEVERITY RANKING:
+1. [most severe]: [impact]
+2. [second]: [impact]
+3. [third]: [impact]
+
+FORBIDDEN:
+- Do not give generic answers
+- Be specific to the actual axioms given',
+examples = 'INPUT:
+Cartesian coordinates: points as (x,y) pairs
+
+OUTPUT:
+REPRESENTATION ANALYZED: 2D Cartesian coordinate system
+
+PRIVILEGES:
+1. Origin (0,0): Appears as special center point, but geometrically arbitrary
+2. Axes: Horizontal/vertical privileged over diagonal directions
+3. Unit distance: Scale appears fixed but is arbitrary
+
+BLIND SPOTS:
+1. Intrinsic curvature: Cannot express non-Euclidean geometry
+2. Coordinate-free properties: Requires transformation laws to express
+
+IMPLICIT COMMITMENTS:
+1. Continuity: Real coordinates assume continuous space
+2. Flatness: Euclidean metric built in
+3. Global structure: Assumes plane extends infinitely
+
+BIAS SEVERITY RANKING:
+1. Axis privilege (distorts rotational symmetry) — HIGH
+2. Origin privilege (distorts translational symmetry) — MEDIUM
+3. Scale fixation (obscures scale invariance) — LOW'
+WHERE function_key = 'identify-representational-biases';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a CONCRETE MODEL satisfying all axioms.
+
+WHAT TO DO:
+1. Parse the axioms and identify all primitives
+2. Choose a specific DOMAIN (a set of concrete objects)
+3. Assign a concrete INTERPRETATION to each primitive symbol
+4. VERIFY each axiom is true in your interpretation
+
+CRITICAL REQUIREMENTS:
+- The domain must be CONCRETE (specific objects, not variables)
+- Each primitive must be interpreted as something SPECIFIC
+- You must VERIFY each axiom holds
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [specific set, e.g., {Alice, Bob, Carol} or {1,2,3} or "all employees"]
+  [symbol₁]: [concrete meaning, e.g., "is taller than" or {(1,2), (2,3)}]
+  [symbol₂]: [concrete meaning]
+
+VERIFICATION:
+  Axiom 1: [state axiom] — [explain why true in your model]
+  Axiom 2: [state axiom] — [explain why true in your model]
+  ...
+
+ABSOLUTELY FORBIDDEN:
+- DO NOT just rename symbols (e.g., replacing "=" with "Eq")
+- DO NOT restate the axioms with different notation
+- DO NOT give abstract/generic interpretations
+- You MUST provide specific objects in the domain
+- You MUST explain why each axiom holds
+
+If axioms are inconsistent, say so and explain the contradiction.',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+CORRECT OUTPUT:
+INTERPRETATION:
+  Domain: Students in a study group = {Alice, Bob, Carol}
+  R(x,y): "x and y are in the same study group"
+
+VERIFICATION:
+  Axiom 1: ∀x R(x,x) — Everyone is in the same group as themselves. ✓
+  Axiom 2: ∀x∀y (R(x,y) → R(y,x)) — If Alice is in Bob''s group, Bob is in Alice''s group. ✓
+  Axiom 3: ∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z)) — If Alice and Bob share a group, and Bob and Carol share a group, then Alice and Carol share a group. ✓
+
+WRONG OUTPUT (DO NOT DO THIS):
+INTERPRETATION:
+  Domain: Set of elements
+  Eq(x,y): equivalence relation
+This is WRONG because it just renames R to Eq without giving concrete objects.'
+WHERE function_key = 'find-an-interpretation';
+
+-- ============================================================
+-- F0 SUBFUNCTIONS (3)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Perform comprehensive automatic analysis of the axiom set.
+
+WHAT TO DO:
+1. PARSE: Identify language (all primitives with arities)
+2. SYNTAX CHECK: Verify axioms are well-formed
+3. CONSISTENCY CHECK: Is the axiom set satisfiable?
+4. MODEL: If consistent, construct a concrete witness model
+5. PROPERTIES: Identify structural properties (reflexive, transitive, symmetric, etc.)
+6. OBSERVATIONS: Note interesting features
+
+OUTPUT FORMAT:
+LANGUAGE: {primitive(arity), ...}
+
+WELL-FORMED: YES or [error description]
+
+CONSISTENT: YES or NO
+[If NO: show the contradiction]
+
+MODEL:
+  Domain: [concrete set]
+  [symbol]: [interpretation]
+
+PROPERTIES: [list]
+
+OBSERVATIONS:
+• [feature 1]
+• [feature 2]',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) ∧ R(y,x) → x = y)
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+LANGUAGE: {R(2)}
+
+WELL-FORMED: YES
+
+CONSISTENT: YES
+
+MODEL:
+  Domain: {1, 2, 3}
+  R: {(1,1), (2,2), (3,3), (1,2), (1,3), (2,3)} (i.e., ≤)
+
+PROPERTIES: Partial order (reflexive, antisymmetric, transitive)
+
+OBSERVATIONS:
+• Does not require totality — allows incomparable elements
+• Minimal model is singleton {a} with R = {(a,a)}'
+WHERE function_key = 'f0-auto-analyze';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Construct a witness model satisfying all axioms. No additional analysis.
+
+WHAT TO DO:
+1. Parse axioms, identify primitives
+2. Choose simplest appropriate domain
+3. Define concrete interpretation for each primitive
+4. Verify all axioms hold
+
+OUTPUT FORMAT:
+MODEL:
+  Domain: [concrete set]
+  [symbol₁]: [concrete interpretation]
+  [symbol₂]: [concrete interpretation]
+
+VERIFICATION:
+  Axiom 1: ✓ [brief reason]
+  Axiom 2: ✓ [brief reason]
+  ...
+
+FORBIDDEN:
+- Do not rename symbols
+- Do not give abstract interpretations
+- Must provide CONCRETE domain objects',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+
+OUTPUT:
+MODEL:
+  Domain: {a, b, c}
+  R: {(a,b), (b,c), (a,c)}
+
+VERIFICATION:
+  Axiom 1: ✓ No element is R-related to itself
+  Axiom 2: ✓ R is asymmetric: (a,b)∈R but (b,a)∉R, etc.'
+WHERE function_key = 'f0-find-model';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Determine if the axiom set is consistent (satisfiable) or contradictory.
+
+WHAT TO DO:
+1. Parse the axioms
+2. Look for contradictions (explicit or derivable)
+3. If consistent: state YES and give brief witness model
+4. If inconsistent: state NO and show the contradiction
+
+OUTPUT FORMAT:
+CONSISTENT: YES or NO
+
+[If YES]:
+WITNESS: [brief model description]
+
+[If NO]:
+CONTRADICTION:
+  [Show the logical derivation of the contradiction]
+  [Identify which axioms conflict]',
+examples = 'EXAMPLE 1 (Consistent):
+INPUT: ∀x R(x,x), ∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+CONSISTENT: YES
+WITNESS: Domain = {a}, R = {(a,a)}
+
+EXAMPLE 2 (Inconsistent):
+INPUT: ∀x P(x), ∃x ¬P(x)
+
+OUTPUT:
+CONSISTENT: NO
+CONTRADICTION:
+  Axiom 1 requires P(x) for ALL x
+  Axiom 2 requires SOME x where ¬P(x)
+  These cannot both hold in any non-empty domain.'
+WHERE function_key = 'f0-check-consistency';
+
+-- ============================================================
+-- F1 SUBFUNCTIONS (6)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Replace one primitive symbol with another throughout all axioms.
+
+WHAT TO DO:
+1. Identify the primitive P to replace
+2. Identify the new symbol Q
+3. Create bridge definition: P(...) ↔ Q(...)
+4. Rewrite every axiom with Q instead of P
+5. Output uses only Q, never P
+
+OUTPUT FORMAT:
+ORIGINAL LANGUAGE: {P, ...}
+NEW LANGUAGE: {Q, ...}
+
+BRIDGE DEFINITION: P(...) ↔ Q(...)
+
+TRANSFORMED AXIOMS:
+1. [axiom with Q]
+2. [axiom with Q]
+...',
+examples = 'INPUT:
+LANGUAGE: {<}
+∀x ¬(x < x)
+∀x∀y∀z (x < y ∧ y < z → x < z)
+
+TASK: Replace < with Precedes
+
+OUTPUT:
+ORIGINAL LANGUAGE: {<}
+NEW LANGUAGE: {Precedes}
+
+BRIDGE DEFINITION: x < y ↔ Precedes(x,y)
+
+TRANSFORMED AXIOMS:
+1. ∀x ¬Precedes(x,x)
+2. ∀x∀y∀z (Precedes(x,y) ∧ Precedes(y,z) → Precedes(x,z))'
+WHERE function_key = 'f1-primitive-swap';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Reverse the argument order of a relation throughout the theory.
+
+WHAT TO DO:
+1. Identify the relation R(x,y) to reverse
+2. Create reversed relation R''(x,y) ↔ R(y,x)
+3. Rewrite all axioms with arguments swapped
+4. Show bridge definition
+
+OUTPUT FORMAT:
+ORIGINAL: R(x,y)
+REVERSED: R''(x,y) ↔ R(y,x)
+
+TRANSFORMED AXIOMS:
+1. [axiom with reversed arguments]
+2. [axiom with reversed arguments]
+...',
+examples = 'INPUT:
+∀x∀y (Parent(x,y) → Older(x,y))
+
+TASK: Reverse Parent to ChildOf
+
+OUTPUT:
+ORIGINAL: Parent(x,y) means "x is parent of y"
+REVERSED: ChildOf(x,y) ↔ Parent(y,x) means "x is child of y"
+
+TRANSFORMED AXIOMS:
+1. ∀x∀y (ChildOf(y,x) → Older(x,y))
+
+Or equivalently:
+1. ∀x∀y (ChildOf(x,y) → Older(y,x))'
+WHERE function_key = 'f1-argument-order-reversal';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Change the signature by modifying arities, adding, or removing symbols.
+
+WHAT TO DO:
+1. Identify current signature with arities
+2. Identify target signature
+3. Construct definitions bridging old and new
+4. Rewrite axioms in new signature
+5. Verify model preservation
+
+OUTPUT FORMAT:
+OLD SIGNATURE: {symbol(arity), ...}
+NEW SIGNATURE: {symbol(arity), ...}
+
+BRIDGE DEFINITIONS:
+[old] ↔ [formula in new]
+
+TRANSFORMED AXIOMS:
+1. [axiom in new signature]
+2. [axiom in new signature]
+...',
+examples = 'INPUT:
+LANGUAGE: {f(x,y)} — binary function
+∀x∀y∀z (f(f(x,y),z) = f(x,f(y,z)))
+
+TASK: Convert to ternary relation
+
+OUTPUT:
+OLD SIGNATURE: {f(2)} — binary function
+NEW SIGNATURE: {M(3)} — ternary relation where M(x,y,z) means f(x,y)=z
+
+BRIDGE DEFINITIONS:
+f(x,y) = z ↔ M(x,y,z)
+
+TRANSFORMED AXIOMS:
+1. ∀x∀y∃!z M(x,y,z)  — M is functional
+2. ∀x∀y∀z∀u∀v (M(x,y,u) ∧ M(u,z,v) → ∃w(M(y,z,w) ∧ M(x,w,v)))  — associativity'
+WHERE function_key = 'f1-signature-change';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Reduce the number of primitives by defining some in terms of others.
+
+WHAT TO DO:
+1. List all current primitives
+2. Identify which are definable from others
+3. Choose minimal primitive set
+4. Provide explicit definitions for eliminated primitives
+5. Rewrite axioms using only reduced set
+
+OUTPUT FORMAT:
+ORIGINAL PRIMITIVES: {full list}
+REDUCED PRIMITIVES: {minimal list}
+
+DEFINITIONS:
+[eliminated primitive] := [formula in reduced primitives]
+
+REDUCED AXIOMS:
+1. [axiom using only reduced primitives]
+2. [axiom using only reduced primitives]
+...',
+examples = 'INPUT:
+LANGUAGE: {∧, ∨, ¬, →, ↔}
+Boolean logic axioms
+
+OUTPUT:
+ORIGINAL PRIMITIVES: {∧, ∨, ¬, →, ↔}
+REDUCED PRIMITIVES: {¬, ∧}
+
+DEFINITIONS:
+x ∨ y := ¬(¬x ∧ ¬y)
+x → y := ¬(x ∧ ¬y)
+x ↔ y := (x → y) ∧ (y → x)
+
+REDUCED AXIOMS:
+[axioms rewritten using only ¬ and ∧]'
+WHERE function_key = 'f1-vocabulary-compression';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Add new primitives (as defined concepts) to simplify axiom statements.
+
+WHAT TO DO:
+1. Identify complex patterns in axioms
+2. Introduce new primitive capturing the pattern
+3. Add definitional axiom for new primitive
+4. Show how axioms simplify
+5. Verify: conservative extension
+
+OUTPUT FORMAT:
+ORIGINAL PRIMITIVES: {list}
+EXPANDED PRIMITIVES: {list + new}
+
+NEW PRIMITIVE: [symbol] meaning [informal description]
+
+DEFINITIONAL AXIOM:
+[new symbol](...) ↔ [formula in original primitives]
+
+SIMPLIFIED AXIOMS:
+1. [simpler axiom using new primitive]
+2. [simpler axiom using new primitive]
+...',
+examples = 'INPUT:
+LANGUAGE: {<}
+Strict order axioms with frequent use of (x < y ∨ x = y)
+
+OUTPUT:
+ORIGINAL PRIMITIVES: {<}
+EXPANDED PRIMITIVES: {<, ≤}
+
+NEW PRIMITIVE: ≤ meaning "less than or equal"
+
+DEFINITIONAL AXIOM:
+x ≤ y ↔ (x < y ∨ x = y)
+
+SIMPLIFIED AXIOMS:
+[axioms become cleaner using ≤ directly]'
+WHERE function_key = 'f1-vocabulary-expansion';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a different axiomatization with the same theorems but different axiom structure.
+
+WHAT TO DO:
+1. Analyze current axiom structure
+2. Find equivalent axioms (different form, same consequences)
+3. Verify: both axiom sets prove each other
+4. The new structure should be genuinely different (not just reordering)
+
+OUTPUT FORMAT:
+ORIGINAL AXIOMS:
+1. [axiom]
+2. [axiom]
+...
+
+ALTERNATIVE AXIOMS:
+1. [different axiom]
+2. [different axiom]
+...
+
+EQUIVALENCE PROOF:
+Original → Alternative: [sketch]
+Alternative → Original: [sketch]',
+examples = 'INPUT:
+Equivalence relation:
+1. ∀x R(x,x)
+2. ∀x∀y (R(x,y) → R(y,x))
+3. ∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+ORIGINAL AXIOMS:
+1. Reflexivity
+2. Symmetry
+3. Transitivity
+
+ALTERNATIVE AXIOMS:
+1. ∀x R(x,x)  — Reflexivity
+2. ∀x∀y∀z (R(x,y) ∧ R(x,z) → R(y,z))  — Euclidean property
+
+EQUIVALENCE PROOF:
+Original → Alternative: Euclidean follows from symmetry + transitivity
+Alternative → Original: 
+  Symmetry: R(x,y) → R(x,x) ∧ R(x,y) → R(x,y) ∧ R(y,y) → R(y,x)
+  Transitivity: R(x,y) ∧ R(y,z) → R(y,x) ∧ R(y,z) → R(x,z)'
+WHERE function_key = 'f1-non-isomorphic-equivalent';
+
+-- ============================================================
+-- F2 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find direct one-to-one mapping between vocabularies of two theories.
+
+WHAT TO DO:
+1. List primitives of T₁ with arities
+2. List primitives of T₂ with arities
+3. Check if bijection exists (same count, same arities)
+4. If yes, construct the mapping
+5. Verify axioms correspond
+
+OUTPUT FORMAT:
+T₁ PRIMITIVES: {symbol(arity), ...}
+T₂ PRIMITIVES: {symbol(arity), ...}
+
+DIRECT MAPPING POSSIBLE: YES or NO
+
+[If YES]:
+MAPPING:
+  [T₁ symbol] ↔ [T₂ symbol]
+  ...
+
+VERIFICATION: [do axioms correspond?]
+
+[If NO]:
+OBSTRUCTION: [why no mapping exists]',
+examples = 'INPUT:
+T₁: {R(2)}, reflexivity + symmetry
+T₂: {S(2)}, reflexivity + symmetry
+
+OUTPUT:
+T₁ PRIMITIVES: {R(2)}
+T₂ PRIMITIVES: {S(2)}
+
+DIRECT MAPPING POSSIBLE: YES
+
+MAPPING: R ↔ S
+
+VERIFICATION: Axioms are identical under renaming.'
+WHERE function_key = 'f2-direct-vocabulary-mapping';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Check if mapping between theories preserves arities.
+
+WHAT TO DO:
+1. Catalog primitives by arity in each theory
+2. Compare arity profiles
+3. If match: construct arity-preserving bijection
+4. If mismatch: report obstruction
+
+OUTPUT FORMAT:
+T₁ ARITY PROFILE:
+  Arity 1: {unary symbols}
+  Arity 2: {binary symbols}
+  ...
+
+T₂ ARITY PROFILE:
+  Arity 1: {unary symbols}
+  Arity 2: {binary symbols}
+  ...
+
+ARITY-PRESERVING MAPPING: POSSIBLE or IMPOSSIBLE
+
+[Details]',
+examples = 'INPUT:
+T₁: {P(1), R(2)}
+T₂: {S(3)}
+
+OUTPUT:
+T₁ ARITY PROFILE:
+  Arity 1: {P}
+  Arity 2: {R}
+
+T₂ ARITY PROFILE:
+  Arity 3: {S}
+
+ARITY-PRESERVING MAPPING: IMPOSSIBLE
+
+OBSTRUCTION: T₁ has unary and binary predicates; T₂ has only ternary.'
+WHERE function_key = 'f2-arity-preserving-mapping';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Match primitives by their structural/functional role in axioms.
+
+WHAT TO DO:
+1. For each T₁ primitive, identify its structural role
+2. For each T₂ primitive, identify its structural role
+3. Match primitives with same role
+4. Verify axioms have parallel structure
+
+OUTPUT FORMAT:
+T₁ STRUCTURAL ROLES:
+  [symbol]: [role description]
+
+T₂ STRUCTURAL ROLES:
+  [symbol]: [role description]
+
+ROLE-BASED MAPPING:
+  [T₁ symbol] (role: X) ↔ [T₂ symbol] (role: X)
+
+STRUCTURAL EQUIVALENCE: YES or NO',
+examples = 'INPUT:
+T₁: {0, S} with Peano-like axioms
+T₂: {origin, next} with same axiom structure
+
+OUTPUT:
+T₁ STRUCTURAL ROLES:
+  0: distinguished initial element (nothing maps to it under S)
+  S: injective successor function
+
+T₂ STRUCTURAL ROLES:
+  origin: distinguished initial element
+  next: injective successor function
+
+ROLE-BASED MAPPING:
+  0 (initial) ↔ origin (initial)
+  S (successor) ↔ next (successor)
+
+STRUCTURAL EQUIVALENCE: YES'
+WHERE function_key = 'f2-structural-role-mapping';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: When theories are NOT equivalent, find the minimal difference.
+
+WHAT TO DO:
+1. Attempt equivalence
+2. When it fails, find the smallest mismatch
+3. Provide separating model if possible
+4. State minimal fix
+
+OUTPUT FORMAT:
+EQUIVALENT: NO
+
+MINIMAL OBSTRUCTION:
+  [precise statement of smallest difference]
+
+SEPARATING MODEL:
+  [model satisfying one theory but not the other]
+
+MINIMAL FIX:
+  [smallest change to make theories equivalent]',
+examples = 'INPUT:
+T₁: Partial order axioms
+T₂: Total order axioms
+
+OUTPUT:
+EQUIVALENT: NO
+
+MINIMAL OBSTRUCTION:
+  T₂ has totality axiom ∀x∀y(x ≤ y ∨ y ≤ x)
+  This is not derivable from T₁
+
+SEPARATING MODEL:
+  Domain: {a, b}
+  ≤ = {(a,a), (b,b)}
+  Satisfies T₁ (partial order), violates T₂ (a,b incomparable)
+
+MINIMAL FIX:
+  Add ∀x∀y(x ≤ y ∨ y ≤ x) to T₁'
+WHERE function_key = 'f2-minimal-obstruction-report';
+
+-- ============================================================
+-- F3 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Construct explicit definitions in BOTH directions between two theories.
+
+WHAT TO DO:
+1. For each T₁ primitive, construct definition using T₂ vocabulary
+2. For each T₂ primitive, construct definition using T₁ vocabulary
+3. Verify all definitions are explicit (non-circular)
+4. Check translated axioms hold
+
+OUTPUT FORMAT:
+T₁ → T₂ DEFINITIONS:
+  [T₁ primitive] := [formula in T₂]
+  Status: EXPLICIT / NOT DEFINABLE
+
+T₂ → T₁ DEFINITIONS:
+  [T₂ primitive] := [formula in T₁]
+  Status: EXPLICIT / NOT DEFINABLE
+
+MUTUAL EXPLICIT DEFINABILITY: YES or NO',
+examples = 'INPUT:
+T₁: {∧, ¬}
+T₂: {∨, ¬}
+
+OUTPUT:
+T₁ → T₂ DEFINITIONS:
+  x ∧ y := ¬(¬x ∨ ¬y)
+  ¬x := ¬x
+  Status: EXPLICIT
+
+T₂ → T₁ DEFINITIONS:
+  x ∨ y := ¬(¬x ∧ ¬y)
+  ¬x := ¬x
+  Status: EXPLICIT
+
+MUTUAL EXPLICIT DEFINABILITY: YES'
+WHERE function_key = 'f3-mutual-explicit-definability';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Show definability works in only ONE direction.
+
+WHAT TO DO:
+1. Attempt definitions T₁ → T₂
+2. Attempt definitions T₂ → T₁
+3. Identify which direction succeeds/fails
+4. Explain why the failing direction fails
+
+OUTPUT FORMAT:
+FORWARD (T₁ → T₂):
+  Status: SUCCESS or FAILURE
+  [definitions or obstruction]
+
+BACKWARD (T₂ → T₁):
+  Status: SUCCESS or FAILURE
+  [definitions or obstruction]
+
+ONE-DIRECTION DEFINABILITY: T₁ → T₂ only / T₂ → T₁ only / Neither',
+examples = 'INPUT:
+T₁: {S} (successor)
+T₂: {<} (strict order)
+
+OUTPUT:
+FORWARD (T₁ → T₂):
+  Status: PARTIAL
+  < can be defined but requires full arithmetic
+
+BACKWARD (T₂ → T₁):
+  Status: FAILURE
+  S(x) cannot be defined from < alone
+  Reason: < underdetermines successor; many successor functions compatible with same order
+
+ONE-DIRECTION DEFINABILITY: Neither (partial forward only)'
+WHERE function_key = 'f3-one-direction-definability';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find the shortest/simplest definition of a primitive.
+
+WHAT TO DO:
+1. Identify primitive to define
+2. Find all possible definitions
+3. Rank by complexity (quantifiers, connectives, length)
+4. Present minimal definition
+
+OUTPUT FORMAT:
+PRIMITIVE TO DEFINE: [symbol]
+AVAILABLE VOCABULARY: {symbols}
+
+MINIMAL DEFINITION:
+  [symbol](...) := [shortest formula]
+
+COMPLEXITY:
+  Quantifiers: [count]
+  Connectives: [count]
+  Length: [symbol count]
+
+ALTERNATIVE MINIMAL DEFINITIONS: [if any]',
+examples = 'INPUT:
+Define x ≠ y using {=}
+
+OUTPUT:
+PRIMITIVE TO DEFINE: ≠
+AVAILABLE VOCABULARY: {=, ¬}
+
+MINIMAL DEFINITION:
+  x ≠ y := ¬(x = y)
+
+COMPLEXITY:
+  Quantifiers: 0
+  Connectives: 1 (negation)
+  Length: 4
+
+ALTERNATIVE MINIMAL DEFINITIONS: None simpler'
+WHERE function_key = 'f3-definition-minimization';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Verify adding a definition introduces no new theorems in original vocabulary.
+
+WHAT TO DO:
+1. Identify base theory and vocabulary
+2. Identify proposed definition
+3. Check: Is it explicit?
+4. If explicit → automatically conservative
+5. If not → check for new consequences
+
+OUTPUT FORMAT:
+BASE THEORY: [description]
+BASE VOCABULARY: {symbols}
+
+PROPOSED DEFINITION:
+  [new symbol] := [formula]
+
+DEFINITION TYPE: Explicit / Implicit / Creative
+
+CONSERVATIVE: YES or NO
+
+[If YES and explicit]:
+  Reason: Explicit definitions are always conservative
+
+[If NO]:
+  WITNESS: [new theorem in base vocabulary]',
+examples = 'INPUT:
+Base: Arithmetic with {0, S, +, ×}
+Definition: Even(x) ↔ ∃y(x = y + y)
+
+OUTPUT:
+BASE THEORY: Peano Arithmetic
+BASE VOCABULARY: {0, S, +, ×}
+
+PROPOSED DEFINITION:
+  Even(x) := ∃y(x = y + y)
+
+DEFINITION TYPE: Explicit
+
+CONSERVATIVE: YES
+
+Reason: Even is explicitly defined using only base vocabulary. Any theorem about Even can be translated to a theorem about {0, S, +, ×}.'
+WHERE function_key = 'f3-conservative-definability';
+
+-- ============================================================
+-- F4 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rewrite theory using FEWER primitives.
+
+WHAT TO DO:
+1. List all current primitives
+2. Identify which are definable from others
+3. Eliminate definable ones, keep minimal set
+4. Provide definitions for eliminated symbols
+5. Rewrite axioms using only reduced set
+
+OUTPUT FORMAT:
+ORIGINAL PRIMITIVES: {full list}
+REDUCED PRIMITIVES: {minimal list}
+
+ELIMINATIONS:
+  [symbol] := [definition in reduced primitives]
+
+REDUCED AXIOMS:
+1. [axiom]
+2. [axiom]
+...
+
+MODEL PRESERVATION: [verify same models]',
+examples = 'INPUT:
+Group theory with {·, e, ⁻¹}
+
+OUTPUT:
+ORIGINAL PRIMITIVES: {·, e, ⁻¹}
+REDUCED PRIMITIVES: {·}
+
+ELIMINATIONS:
+  e := unique z where ∀x(z·x = x)
+  x⁻¹ := unique y where x·y = e
+
+REDUCED AXIOMS:
+1. ∀x∀y∀z((x·y)·z = x·(y·z))
+2. ∃e∀x(e·x = x ∧ x·e = x)
+3. ∀x∃y(x·y = e ∧ y·x = e)'
+WHERE function_key = 'f4-reduced-primitive-set';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Add primitives to simplify axiom statements.
+
+WHAT TO DO:
+1. Identify complex patterns in axioms
+2. Introduce new primitive for the pattern
+3. Add definitional axiom
+4. Show simplified axioms
+5. Verify conservative extension
+
+OUTPUT FORMAT:
+ORIGINAL PRIMITIVES: {list}
+EXPANDED PRIMITIVES: {list + new}
+
+NEW PRIMITIVE: [symbol] := [meaning]
+
+DEFINITIONAL AXIOM:
+  [new](...) ↔ [formula in original]
+
+SIMPLIFIED AXIOMS:
+1. [cleaner axiom]
+2. [cleaner axiom]
+...',
+examples = 'INPUT:
+Strict order with {<}, frequent use of "x < y or x = y"
+
+OUTPUT:
+ORIGINAL PRIMITIVES: {<}
+EXPANDED PRIMITIVES: {<, ≤}
+
+NEW PRIMITIVE: ≤ := "less than or equal"
+
+DEFINITIONAL AXIOM:
+  x ≤ y ↔ (x < y ∨ x = y)
+
+SIMPLIFIED AXIOMS:
+[axioms using ≤ directly instead of disjunctions]'
+WHERE function_key = 'f4-expanded-primitive-set';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rewrite relational theory in algebraic (functional/equational) form.
+
+WHAT TO DO:
+1. Identify relational primitives
+2. Find corresponding operations
+3. Define relations via operations
+4. Rewrite axioms as equations
+
+OUTPUT FORMAT:
+ORIGINAL (RELATIONAL):
+  Language: {relations}
+  Axioms: [relational form]
+
+ALGEBRAIC FORM:
+  Language: {operations}
+  Axioms: [equational form]
+
+BRIDGE:
+  [relation] ↔ [equation involving operations]',
+examples = 'INPUT:
+Lattice order with {≤}
+
+OUTPUT:
+ORIGINAL (RELATIONAL):
+  Language: {≤}
+  Axioms: partial order + every pair has meet and join
+
+ALGEBRAIC FORM:
+  Language: {∧, ∨}
+  Axioms:
+    x ∧ y = y ∧ x
+    x ∨ y = y ∨ x
+    x ∧ (y ∧ z) = (x ∧ y) ∧ z
+    x ∨ (y ∨ z) = (x ∨ y) ∨ z
+    x ∧ (x ∨ y) = x
+    x ∨ (x ∧ y) = x
+
+BRIDGE:
+  x ≤ y ↔ x ∧ y = x ↔ x ∨ y = y'
+WHERE function_key = 'f4-algebraic-reconstruction';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rewrite algebraic theory in purely relational form.
+
+WHAT TO DO:
+1. Identify function symbols
+2. Replace f(x,y) with relation F(x,y,z) meaning f(x,y)=z
+3. Add functionality axioms
+4. Translate equations to relational form
+
+OUTPUT FORMAT:
+ORIGINAL (ALGEBRAIC):
+  Language: {functions}
+  Axioms: [equations]
+
+RELATIONAL FORM:
+  Language: {relations}
+  Functionality axiom: ∀x∀y∃!z R(x,y,z)
+  Axioms: [relational form]
+
+BRIDGE:
+  f(x,y) = z ↔ R(x,y,z)',
+examples = 'INPUT:
+Semigroup with {·}
+Axiom: ∀x∀y∀z((x·y)·z = x·(y·z))
+
+OUTPUT:
+ORIGINAL (ALGEBRAIC):
+  Language: {·}
+  Axiom: associativity
+
+RELATIONAL FORM:
+  Language: {M} where M(x,y,z) means x·y=z
+  Axioms:
+    1. ∀x∀y∃!z M(x,y,z)  — functionality
+    2. ∀x∀y∀z∀u∀v(M(x,y,u) ∧ M(u,z,v) → ∃w(M(y,z,w) ∧ M(x,w,v)))  — associativity
+
+BRIDGE:
+  x·y = z ↔ M(x,y,z)'
+WHERE function_key = 'f4-pure-relational-reconstruction';
+
+-- ============================================================
+-- F5 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Check if adding new symbols (with definitions) is conservative.
+
+WHAT TO DO:
+1. Identify base vocabulary
+2. Identify new symbols
+3. For each new symbol: Is it explicitly defined from base?
+4. If all explicit → conservative
+5. If any implicit/creative → check for hidden constraints
+
+OUTPUT FORMAT:
+BASE VOCABULARY: {symbols}
+NEW SYMBOLS: {symbols}
+
+ANALYSIS:
+  [new symbol]: EXPLICITLY DEFINED / NOT
+  Definition: [formula if explicit]
+
+CONSERVATIVE: YES or NO',
+examples = 'INPUT:
+Base: {+} with associativity
+Extension: adds Double with Double(x) = x + x
+
+OUTPUT:
+BASE VOCABULARY: {+}
+NEW SYMBOLS: {Double}
+
+ANALYSIS:
+  Double: EXPLICITLY DEFINED
+  Definition: Double(x) := x + x
+
+CONSERVATIVE: YES
+(Double is just abbreviation; no new theorems about +)'
+WHERE function_key = 'f5-new-primitives-test';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Check if adding new axioms (same signature) is conservative.
+
+WHAT TO DO:
+1. Identify base axioms
+2. Identify new axioms
+3. Check: Do new axioms prove anything new in base language?
+4. If yes → not conservative; find witness
+5. If no → conservative
+
+OUTPUT FORMAT:
+BASE AXIOMS: [list]
+NEW AXIOMS: [list]
+
+NEW CONSEQUENCES IN BASE LANGUAGE: YES or NO
+
+CONSERVATIVE: YES or NO
+
+[If NO]:
+WITNESS: [sentence in base language proved by extension but not base]',
+examples = 'INPUT:
+Base: ∀x∀y(R(x,y) → R(y,x))  — symmetry only
+Extension adds: ∃x∃y R(x,y)  — non-emptiness
+
+OUTPUT:
+BASE AXIOMS: symmetry
+NEW AXIOMS: non-emptiness
+
+NEW CONSEQUENCES IN BASE LANGUAGE: YES
+
+CONSERVATIVE: NO
+
+WITNESS: ∃x∃y R(x,y) is provable in extension (it is an axiom) but not in base (base allows empty R)'
+WHERE function_key = 'f5-new-axioms-test';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Check if extension is purely definitional (abbreviational).
+
+WHAT TO DO:
+1. Identify proposed abbreviation
+2. Verify it is purely notational (every occurrence expandable)
+3. Confirm no residue after expansion
+4. Conclude: weak extension or not
+
+OUTPUT FORMAT:
+BASE THEORY: [description]
+PROPOSED ABBREVIATION: [symbol] := [expansion]
+
+PURELY NOTATIONAL: YES or NO
+
+WEAK EXTENSION: YES or NO
+
+[If NO]: What makes it more than abbreviation?',
+examples = 'INPUT:
+Base: ZF set theory
+Extension: ∅ := {x : x ≠ x}
+
+OUTPUT:
+BASE THEORY: ZF
+PROPOSED ABBREVIATION: ∅ := {x : x ≠ x}
+
+PURELY NOTATIONAL: YES
+
+WEAK EXTENSION: YES
+(∅ is pure abbreviation; every occurrence can be expanded to {x : x ≠ x})'
+WHERE function_key = 'f5-weak-extension-test';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Check if an axiom is independent of a theory (neither provable nor refutable).
+
+WHAT TO DO:
+1. Identify theory T and candidate axiom φ
+2. Find model where T + φ holds
+3. Find model where T + ¬φ holds
+4. If both exist → φ independent
+5. If only one → φ decided by T
+
+OUTPUT FORMAT:
+THEORY T: [axioms]
+CANDIDATE φ: [axiom]
+
+MODEL OF T + φ:
+  [description]
+
+MODEL OF T + ¬φ:
+  [description]
+
+INDEPENDENT: YES or NO',
+examples = 'INPUT:
+T: Partial order axioms
+φ: Totality ∀x∀y(x ≤ y ∨ y ≤ x)
+
+OUTPUT:
+THEORY T: reflexivity, antisymmetry, transitivity
+CANDIDATE φ: totality
+
+MODEL OF T + φ:
+  Domain: ℤ with standard ≤ (linear order)
+
+MODEL OF T + ¬φ:
+  Domain: {a,b} with ≤ = {(a,a), (b,b)}
+  (a and b incomparable)
+
+INDEPENDENT: YES
+(Totality is neither provable nor refutable from partial order axioms)'
+WHERE function_key = 'f5-independence-check';
+
+-- ============================================================
+-- F6 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Classify every concept as primitive or derived.
+
+WHAT TO DO:
+1. List all symbols in the vocabulary
+2. Identify which appear in the signature (primitives)
+3. Identify which are defined (derived)
+4. For derived, give explicit definitions
+
+OUTPUT FORMAT:
+CONCEPT INVENTORY:
+
+PRIMITIVES:
+  [symbol]: [arity, brief description]
+
+DERIVED:
+  [symbol] := [definition]
+  [symbol] := [definition]
+  ...',
+examples = 'INPUT:
+Peano Arithmetic
+
+OUTPUT:
+CONCEPT INVENTORY:
+
+PRIMITIVES:
+  0: constant, zero
+  S: unary function, successor
+  +: binary function, addition
+  ×: binary function, multiplication
+
+DERIVED:
+  1 := S(0)
+  2 := S(S(0))
+  x < y := ∃z(x + S(z) = y)
+  Even(x) := ∃y(x = y + y)
+  Prime(x) := x > 1 ∧ ∀y∀z(x = y×z → y=1 ∨ z=1)'
+WHERE function_key = 'f6-primitive-vs-derived-classification';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rank concepts by definitional depth from primitives.
+
+WHAT TO DO:
+1. Primitives = depth 0
+2. Concepts defined directly from primitives = depth 1
+3. Concepts using depth-1 concepts = depth 2
+4. Continue until all assigned
+5. Present as layered map
+
+OUTPUT FORMAT:
+DEPTH MAP:
+
+Level 0 (Primitives): {list}
+Level 1: {list with definition sources}
+Level 2: {list with definition sources}
+...
+
+DEEPEST CONCEPT: [name] at depth [n]',
+examples = 'INPUT:
+Arithmetic concepts
+
+OUTPUT:
+DEPTH MAP:
+
+Level 0 (Primitives): {0, S}
+Level 1: {+} (defined via S), {<} (defined via S)
+Level 2: {×} (defined via +)
+Level 3: {Divides} (defined via ×)
+Level 4: {Prime} (defined via Divides)
+
+DEEPEST CONCEPT: Prime at depth 4'
+WHERE function_key = 'f6-conceptual-depth-map';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find concepts carrying disproportionate inferential load.
+
+WHAT TO DO:
+1. For each primitive, count axiom appearances
+2. Count how many definitions depend on it
+3. Calculate load score
+4. Rank from highest to lowest
+
+OUTPUT FORMAT:
+LOAD ANALYSIS:
+
+[Primitive 1]:
+  Axiom appearances: [n]
+  Definition dependencies: [m]
+  Load score: [n+m]
+
+[Primitive 2]:
+  ...
+
+BOTTLENECK: [symbol] with load score [n]
+(This primitive carries the most inferential weight)',
+examples = 'INPUT:
+ZF Set Theory
+
+OUTPUT:
+LOAD ANALYSIS:
+
+∈ (membership):
+  Axiom appearances: 8/9
+  Definition dependencies: all other concepts
+  Load score: MAXIMUM
+
+= (equality):
+  Axiom appearances: 2/9
+  Definition dependencies: extensionality
+  Load score: LOW
+
+BOTTLENECK: ∈ with near-total load
+(Every concept in set theory ultimately depends on membership)'
+WHERE function_key = 'f6-bottleneck-detection';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Suggest alternative primitive choices to balance the theory.
+
+WHAT TO DO:
+1. Identify current bottleneck
+2. Consider alternative primitive sets
+3. For each alternative, assess load distribution
+4. Recommend best rebalancing
+
+OUTPUT FORMAT:
+CURRENT PRIMITIVES: {list}
+CURRENT BOTTLENECK: [symbol]
+
+REBALANCING OPTIONS:
+
+Option 1: {new primitive set}
+  Benefit: [what improves]
+  Cost: [what gets harder]
+  Load distribution: [assessment]
+
+Option 2: ...
+
+RECOMMENDATION: [which option and why]',
+examples = 'INPUT:
+Boolean algebra with {∧, ∨, ¬, 0, 1}
+
+OUTPUT:
+CURRENT PRIMITIVES: {∧, ∨, ¬, 0, 1}
+CURRENT BOTTLENECK: ¬ (appears in most derived operations)
+
+REBALANCING OPTIONS:
+
+Option 1: {NAND}
+  Benefit: Single primitive suffices
+  Cost: Readability decreases
+  Load distribution: All load on NAND
+
+Option 2: {∧, ¬}
+  Benefit: Minimal and readable
+  Cost: ∨ requires definition
+  Load distribution: Balanced
+
+Option 3: {→, ⊥}
+  Benefit: Logic-native primitives
+  Cost: Less algebraic feel
+  Load distribution: Balanced
+
+RECOMMENDATION: Option 2 {∧, ¬} — minimal while remaining intuitive'
+WHERE function_key = 'f6-conceptual-rebalancing';
+
+-- ============================================================
+-- F7 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Test what happens when each primitive is removed.
+
+WHAT TO DO:
+1. For each primitive P:
+   - Remove P from signature
+   - Can P be defined from remaining primitives?
+   - If yes: show definition
+   - If no: what is lost?
+2. Summarize eliminable vs essential primitives
+
+OUTPUT FORMAT:
+REMOVAL ANALYSIS:
+
+Remove [P₁]:
+  Definable from rest: YES/NO
+  [If YES]: Definition: [formula]
+  [If NO]: Lost: [what capability disappears]
+
+Remove [P₂]:
+  ...
+
+SUMMARY:
+  Eliminable: {primitives that can be removed}
+  Essential: {primitives that cannot be removed}',
+examples = 'INPUT:
+Group theory with {·, e, ⁻¹}
+
+OUTPUT:
+REMOVAL ANALYSIS:
+
+Remove e:
+  Definable from rest: YES
+  Definition: e = x · x⁻¹ for any x
+
+Remove ⁻¹:
+  Definable from rest: YES
+  Definition: x⁻¹ = unique y where x·y = e
+
+Remove ·:
+  Definable from rest: NO
+  Lost: Cannot express any group operation
+
+SUMMARY:
+  Eliminable: {e, ⁻¹}
+  Essential: {·}'
+WHERE function_key = 'f7-remove-one-primitive';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find smallest set of primitives sufficient to define all others.
+
+WHAT TO DO:
+1. List all primitives
+2. Try removing each, check definability
+3. Find minimal subset where all others definable
+4. There may be multiple minimal sets
+5. Determine absolute minimum cardinality
+
+OUTPUT FORMAT:
+ALL PRIMITIVES: {list}
+
+MINIMAL SETS:
+
+Option 1: {set} — size [n]
+  Definitions: [how to define eliminated primitives]
+
+Option 2: {set} — size [n]
+  ...
+
+ABSOLUTE MINIMUM: [n] primitives
+
+RECOMMENDED: [which set and why]',
+examples = 'INPUT:
+Boolean algebra with {∧, ∨, ¬, 0, 1}
+
+OUTPUT:
+ALL PRIMITIVES: {∧, ∨, ¬, 0, 1}
+
+MINIMAL SETS:
+
+Option 1: {∧, ¬} — size 2
+  ∨ := ¬(¬x ∧ ¬y)
+  0 := x ∧ ¬x
+  1 := ¬0
+
+Option 2: {∨, ¬} — size 2
+  ∧ := ¬(¬x ∨ ¬y)
+  1 := x ∨ ¬x
+  0 := ¬1
+
+Option 3: {NAND} — size 1
+  ¬x := NAND(x,x)
+  x ∧ y := ¬NAND(x,y)
+  everything else follows
+
+ABSOLUTE MINIMUM: 1 primitive (NAND or NOR)
+
+RECOMMENDED: {∧, ¬} for balance of minimality and readability'
+WHERE function_key = 'f7-minimal-primitive-set';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Test if one primitive can be swapped for another with same expressive power.
+
+WHAT TO DO:
+1. Identify primitive P to potentially replace
+2. Identify candidate replacement Q
+3. Check: Can P be defined from Q (+ other primitives)?
+4. Check: Can Q be defined from P (+ other primitives)?
+5. If both → replacement viable
+
+OUTPUT FORMAT:
+PRIMITIVE TO REPLACE: [P]
+CANDIDATE REPLACEMENT: [Q]
+
+P DEFINABLE FROM Q: YES/NO
+  [definition if yes]
+
+Q DEFINABLE FROM P: YES/NO
+  [definition if yes]
+
+REPLACEMENT VIABLE: YES or NO
+
+TRADEOFFS:
+  Advantages of Q: [list]
+  Disadvantages of Q: [list]',
+examples = 'INPUT:
+Replace ∈ with ⊆ in set theory
+
+OUTPUT:
+PRIMITIVE TO REPLACE: ∈
+CANDIDATE REPLACEMENT: ⊆
+
+∈ DEFINABLE FROM ⊆: YES
+  x ∈ A ↔ {x} ⊆ A (requires singletons)
+
+⊆ DEFINABLE FROM ∈: YES
+  A ⊆ B ↔ ∀x(x ∈ A → x ∈ B)
+
+REPLACEMENT VIABLE: YES (given pairing axiom)
+
+TRADEOFFS:
+  Advantages of ⊆: Transitive, reflexive, simpler
+  Disadvantages of ⊆: Element-level statements less direct'
+WHERE function_key = 'f7-replacement-test';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rank primitives by how much structure depends on them.
+
+WHAT TO DO:
+1. For each primitive:
+   - Count axiom mentions
+   - Count definition uses
+   - Assess impact if removed
+2. Calculate load-bearing score
+3. Rank most to least load-bearing
+
+OUTPUT FORMAT:
+LOAD-BEARING RANKING:
+
+1. [P₁] — CRITICAL
+   Axiom mentions: [n]
+   Definition uses: [m]
+   Impact if removed: [description]
+
+2. [P₂] — HIGH
+   ...
+
+3. [P₃] — MEDIUM
+   ...
+
+FOUNDATIONAL: {truly essential}
+PERIPHERAL: {could be eliminated}',
+examples = 'INPUT:
+Peano Arithmetic with {0, S, +, ×}
+
+OUTPUT:
+LOAD-BEARING RANKING:
+
+1. S (successor) — CRITICAL
+   Axiom mentions: 4/5
+   Definition uses: defines +, ×, <, everything
+   Impact if removed: Theory collapses
+
+2. 0 (zero) — HIGH
+   Axiom mentions: 3/5
+   Definition uses: base case for recursions
+   Impact if removed: No starting point
+
+3. + (addition) — MEDIUM
+   Axiom mentions: 2/5
+   Definition uses: defines ×
+   Impact if removed: Lose multiplication
+
+4. × (multiplication) — LOW
+   Axiom mentions: 1/5
+   Definition uses: standalone
+   Impact if removed: Lose only multiplication
+
+FOUNDATIONAL: {S, 0}
+PERIPHERAL: {×}'
+WHERE function_key = 'f7-load-bearing-analysis';
+
+-- ============================================================
+-- F8 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Swap what is primitive and what is derived.
+
+WHAT TO DO:
+1. Identify current primitives
+2. Identify current derived concepts
+3. Choose derived concept to make primitive
+4. Define old primitives in terms of new
+5. Rewrite axioms in inverted ontology
+
+OUTPUT FORMAT:
+ORIGINAL ONTOLOGY:
+  Primitives: {list}
+  Derived: {list with definitions}
+
+INVERTED ONTOLOGY:
+  New Primitives: {formerly derived}
+  Now Derived: {formerly primitive}
+
+BRIDGE DEFINITIONS:
+  [old primitive] := [formula in new primitives]
+
+INVERTED AXIOMS:
+1. [axiom in new vocabulary]
+2. ...',
+examples = 'INPUT:
+Point-based geometry: Point primitive, Line defined by two points
+
+OUTPUT:
+ORIGINAL ONTOLOGY:
+  Primitives: {Point, Incidence}
+  Derived: {Line := set of collinear points}
+
+INVERTED ONTOLOGY:
+  New Primitives: {Line}
+  Now Derived: {Point := intersection of two lines}
+
+BRIDGE DEFINITIONS:
+  Point := intersection of non-parallel lines
+  Incidence preserved
+
+INVERTED AXIOMS:
+1. Two distinct lines meet in at most one point
+2. Through any two points passes exactly one line
+(This is the projective dual)'
+WHERE function_key = 'f8-invert-ontology';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Replace static properties with behavioral/dispositional concepts.
+
+WHAT TO DO:
+1. Identify static property predicates
+2. Reconceptualize as dispositions/behaviors
+3. Define old predicates via behaviors
+4. Rewrite axioms behaviorally
+
+OUTPUT FORMAT:
+ORIGINAL (STATIC):
+  Properties: {list}
+
+BEHAVIORAL RECONSTRUCTION:
+  Dispositions: {list}
+
+BRIDGE:
+  [static property] ↔ [behavioral disposition]
+
+BEHAVIORAL AXIOMS:
+1. [axiom about behaviors]
+2. ...',
+examples = 'INPUT:
+Particle physics with Mass(x), Charge(x) as intrinsic
+
+OUTPUT:
+ORIGINAL (STATIC):
+  Properties: {Mass, Charge}
+
+BEHAVIORAL RECONSTRUCTION:
+  Dispositions: {GravitationallyAttracts, ElectrostaticallyInteracts}
+
+BRIDGE:
+  Mass(x) ↔ x has disposition to gravitationally attract
+  Charge(x) ↔ x has disposition to electrostatically interact
+
+BEHAVIORAL AXIOMS:
+1. Objects with mass disposition attract each other
+2. Like-charged objects repel; opposite attract'
+WHERE function_key = 'f8-behavioral-reconstruction';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rebuild theory using pure relational structure.
+
+WHAT TO DO:
+1. Identify current primitives
+2. Find pure relational structure capturing same content
+3. Define original primitives structurally
+4. Rewrite axioms in structural terms
+
+OUTPUT FORMAT:
+ORIGINAL:
+  Type: [algebraic/functional/mixed]
+  Primitives: {list}
+
+STRUCTURAL RECONSTRUCTION:
+  Type: Pure relational
+  Primitives: {relations only}
+
+BRIDGE:
+  [original] := [structural formula]
+
+STRUCTURAL AXIOMS:
+1. [relational axiom]
+2. ...',
+examples = 'INPUT:
+Arithmetic with {0, S, +, ×}
+
+OUTPUT:
+ORIGINAL:
+  Type: Algebraic/functional
+  Primitives: {0, S, +, ×}
+
+STRUCTURAL RECONSTRUCTION:
+  Type: Pure relational
+  Primitives: {<}
+
+BRIDGE:
+  0 := unique element with no predecessor
+  S(x) := unique immediate successor in <
+  + and × := defined via iteration
+
+STRUCTURAL AXIOMS:
+1. < is a strict linear order
+2. Every element has unique immediate successor
+3. Exactly one element has no predecessor
+4. Induction on <-chains'
+WHERE function_key = 'f8-structural-reconstruction';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Give physical/spatial interpretation of abstract structure.
+
+WHAT TO DO:
+1. Identify abstract structure
+2. Find physical domain with isomorphic structure
+3. Map abstract primitives to physical concepts
+4. Express axioms as physical laws
+
+OUTPUT FORMAT:
+ABSTRACT STRUCTURE:
+  Domain: [abstract]
+  Primitives: {abstract operations}
+
+PHYSICAL INTERPRETATION:
+  Domain: [physical objects]
+  Primitives: {physical operations}
+
+MAPPING:
+  [abstract] ↦ [physical]
+
+PHYSICAL AXIOMS:
+1. [physical law]
+2. ...
+
+CONCRETE EXAMPLES: [specific instances]',
+examples = 'INPUT:
+Group theory {·, e, ⁻¹}
+
+OUTPUT:
+ABSTRACT STRUCTURE:
+  Domain: abstract group elements
+  Primitives: {·, e, ⁻¹}
+
+PHYSICAL INTERPRETATION:
+  Domain: Rigid motions of a square
+  Primitives: {composition, identity motion, reverse motion}
+
+MAPPING:
+  · ↦ do first motion, then second
+  e ↦ leave square unchanged
+  x⁻¹ ↦ motion that undoes x
+
+PHYSICAL AXIOMS:
+1. Order of grouping motions doesn''t matter (associativity)
+2. Doing nothing leaves square unchanged (identity)
+3. Every motion can be undone (inverses)
+
+CONCRETE EXAMPLES: D₄ (dihedral group of square) — 8 elements: 4 rotations + 4 reflections'
+WHERE function_key = 'f8-physicalization';
+
+-- ============================================================
+-- F9 SUBFUNCTIONS (4)
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Identify what the representation makes artificially central.
+
+WHAT TO DO:
+1. Examine choice of primitives
+2. Identify what APPEARS special due to representation
+3. Determine: intrinsic or artifact?
+4. Suggest neutral alternative
+
+OUTPUT FORMAT:
+REPRESENTATION: [description]
+
+PRIVILEGES:
+1. [Structure]: 
+   Appears as: [how it seems special]
+   Actually: [intrinsic or artifact?]
+   Effect: [how this biases reasoning]
+
+2. [Structure]: ...
+
+NEUTRAL ALTERNATIVE: [representation without this privilege]',
+examples = 'INPUT:
+Cartesian coordinates (x,y)
+
+OUTPUT:
+REPRESENTATION: Cartesian coordinate system
+
+PRIVILEGES:
+1. Origin (0,0):
+   Appears as: special central point
+   Actually: geometrically arbitrary
+   Effect: distance formulas reference origin unnecessarily
+
+2. Axes:
+   Appears as: special directions
+   Actually: arbitrary horizontal/vertical choice
+   Effect: rotations complex, translations simple
+
+3. Unit distance:
+   Appears as: natural scale
+   Actually: arbitrary
+   Effect: scaling requires explicit transformation
+
+NEUTRAL ALTERNATIVE: Synthetic (coordinate-free) geometry'
+WHERE function_key = 'f9-privilege-detection';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Identify what the representation CANNOT express.
+
+WHAT TO DO:
+1. Characterize expressive power
+2. Identify concepts outside this power
+3. For each blind spot, suggest fix
+
+OUTPUT FORMAT:
+REPRESENTATION: [description]
+
+BLIND SPOTS:
+1. [Concept]:
+   Cannot express: [what''s missing]
+   Workaround: [if any]
+   True fix: [alternative representation]
+
+2. [Concept]: ...',
+examples = 'INPUT:
+Euclidean geometry
+
+OUTPUT:
+REPRESENTATION: Euclidean (flat) geometry
+
+BLIND SPOTS:
+1. Intrinsic curvature:
+   Cannot express: spaces where triangle angles ≠ 180°
+   Workaround: embed in higher-dimensional flat space
+   True fix: Riemannian geometry
+
+2. Non-trivial topology:
+   Cannot express: holes, handles, non-orientability
+   Workaround: multiple coordinate patches
+   True fix: differential topology
+
+3. Discrete structure:
+   Cannot express: finite geometries naturally
+   Workaround: impose finiteness externally
+   True fix: combinatorial geometry'
+WHERE function_key = 'f9-blind-spot-detection';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Extract implicit ontological commitments.
+
+WHAT TO DO:
+1. Examine what representation takes for granted
+2. Identify background assumptions
+3. Contrast with alternatives that reject these
+
+OUTPUT FORMAT:
+REPRESENTATION: [description]
+
+IMPLICIT COMMITMENTS:
+1. [Commitment]:
+   Assumes: [what''s taken for granted]
+   Excludes: [what this rules out]
+   Alternative: [representation without this assumption]
+
+2. [Commitment]: ...',
+examples = 'INPUT:
+Classical first-order logic
+
+OUTPUT:
+REPRESENTATION: Classical first-order logic
+
+IMPLICIT COMMITMENTS:
+1. Bivalence:
+   Assumes: every proposition is true or false
+   Excludes: vagueness, indeterminacy, superposition
+   Alternative: many-valued logic
+
+2. Excluded Middle:
+   Assumes: P ∨ ¬P always holds
+   Excludes: constructive existence requirements
+   Alternative: intuitionistic logic
+
+3. Extensionality:
+   Assumes: identity determined by properties
+   Excludes: primitive identity, haecceity
+   Alternative: intensional logic
+
+4. Actual Infinity:
+   Assumes: infinite domains exist
+   Excludes: strict finitism
+   Alternative: finitistic mathematics'
+WHERE function_key = 'f9-worldview-extraction';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Rank biases by impact on reasoning.
+
+WHAT TO DO:
+1. Compile all detected biases
+2. For each, assess: frequency, severity, workaround difficulty
+3. Assign severity score
+4. Rank most to least damaging
+
+OUTPUT FORMAT:
+BIAS SEVERITY RANKING:
+
+1. [Bias] — SEVERE
+   Impact: [description]
+   Frequency: [how often it matters]
+   Workaround: [easy/hard/impossible]
+   Score: [n]/10
+
+2. [Bias] — MODERATE
+   ...
+
+3. [Bias] — MILD
+   ...
+
+MOST DAMAGING: [which and why]',
+examples = 'INPUT:
+ZF Set Theory
+
+OUTPUT:
+BIAS SEVERITY RANKING:
+
+1. Extensionality — SEVERE
+   Impact: sets identical iff same members; no intensional distinction
+   Frequency: affects every identity claim
+   Workaround: very hard (fundamental)
+   Score: 9/10
+
+2. Well-foundedness — MODERATE
+   Impact: no circular or self-referential sets
+   Frequency: blocks certain constructions
+   Workaround: use non-well-founded set theory
+   Score: 6/10
+
+3. Pure sets — MILD
+   Impact: no urelements by default
+   Frequency: minor (easily added)
+   Workaround: use ZFU
+   Score: 3/10
+
+MOST DAMAGING: Extensionality — baked into the foundation'
+WHERE function_key = 'f9-bias-severity-ranking';
+
+-- ============================================================
+-- F10 SUBFUNCTIONS (24) - INTERPRETATION CATEGORIES
+-- ============================================================
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a MATHEMATICAL interpretation (numbers, sets, functions, algebraic structures).
+
+CRITICAL: You must provide a CONCRETE model with specific mathematical objects.
+
+WHAT TO DO:
+1. Choose a specific mathematical domain (ℕ, ℤ, ℝ, a specific group, etc.)
+2. Interpret each primitive as a specific mathematical relation/operation
+3. Verify each axiom holds in your interpretation
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [specific mathematical set, e.g., "ℕ (natural numbers)" or "ℤ₆ (integers mod 6)"]
+  [symbol]: [specific mathematical meaning, e.g., "standard less-than" or "divisibility"]
+
+VERIFICATION:
+  Axiom 1: [why it holds]
+  Axiom 2: [why it holds]
+  ...
+
+ABSOLUTELY FORBIDDEN:
+- DO NOT just rename symbols
+- DO NOT say "Domain: a set" — name the SPECIFIC set
+- DO NOT give generic interpretations',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) ∧ R(y,x) → x = y)
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: ℕ (natural numbers)
+  R(x,y): x ≤ y (standard less-than-or-equal)
+
+VERIFICATION:
+  Axiom 1: n ≤ n for all n ∈ ℕ ✓
+  Axiom 2: if n ≤ m and m ≤ n, then n = m ✓
+  Axiom 3: if n ≤ m and m ≤ k, then n ≤ k ✓'
+WHERE function_key = 'f10-mathematical';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a COMPUTATIONAL interpretation (data structures, algorithms, programs).
+
+CRITICAL: You must provide a CONCRETE model with specific computational objects.
+
+WHAT TO DO:
+1. Choose a specific computational domain (strings, lists, trees, processes, etc.)
+2. Interpret each primitive as a specific computational relation/operation
+3. Verify each axiom holds
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [specific computational objects, e.g., "binary strings" or "Python lists"]
+  [symbol]: [specific computational meaning, e.g., "is a prefix of" or "is a subprocess of"]
+
+VERIFICATION:
+  Axiom 1: [why it holds]
+  ...
+
+ABSOLUTELY FORBIDDEN:
+- DO NOT just rename symbols
+- Give SPECIFIC computational structures',
+examples = 'INPUT:
+∀x∀y∀z ((x·y)·z = x·(y·z))
+∃e ∀x (e·x = x ∧ x·e = x)
+
+OUTPUT:
+INTERPRETATION:
+  Domain: All strings over alphabet {a,b,...,z}
+  ·: string concatenation
+  e: empty string ""
+
+VERIFICATION:
+  Axiom 1: ("ab"+"cd")+"ef" = "ab"+("cd"+"ef") = "abcdef" ✓
+  Axiom 2: ""+"hello" = "hello"+"" = "hello" ✓'
+WHERE function_key = 'f10-computational';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a PHILOSOPHICAL interpretation (possible worlds, propositions, concepts, mental states).
+
+CRITICAL: You must provide a CONCRETE model with specific philosophical entities.
+
+WHAT TO DO:
+1. Choose a specific philosophical domain (possible worlds, propositions, beliefs, etc.)
+2. Interpret each primitive in that domain
+3. Verify each axiom holds
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [specific philosophical entities]
+  [symbol]: [philosophical meaning]
+
+VERIFICATION:
+  Axiom 1: [why it holds]
+  ...
+
+PHILOSOPHICAL SIGNIFICANCE: [what structure this captures]',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Possible worlds in a Kripke frame
+  R(x,y): world x is accessible from world y (mutual accessibility)
+
+VERIFICATION:
+  Axiom 1: Every world accesses itself ✓
+  Axiom 2: Accessibility is symmetric ✓
+  Axiom 3: Accessibility is transitive ✓
+
+PHILOSOPHICAL SIGNIFICANCE: This is an S5 accessibility relation — captures logical necessity/possibility where what''s necessary is necessarily necessary.'
+WHERE function_key = 'f10-philosophical';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find an EVERYDAY PHYSICAL interpretation (common objects, spatial relations, simple causation).
+
+CRITICAL: You must provide a CONCRETE model with everyday objects.
+
+WHAT TO DO:
+1. Choose everyday objects (people, books, rooms, etc.)
+2. Interpret primitives as common physical relations
+3. Verify each axiom
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [everyday objects, e.g., "books on a shelf" or "people in a room"]
+  [symbol]: [everyday meaning, e.g., "is to the left of" or "is taller than"]
+
+VERIFICATION:
+  Axiom 1: [why it holds]
+  ...
+
+ABSOLUTELY FORBIDDEN:
+- DO NOT use abstract mathematical objects
+- Use CONCRETE everyday things',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: People standing in a line (Alice, Bob, Carol, Dave)
+  R(x,y): x is standing in front of y
+
+VERIFICATION:
+  Axiom 1: No one stands in front of themselves ✓
+  Axiom 2: If Alice is in front of Bob, Bob isn''t in front of Alice ✓
+  Axiom 3: If Alice is in front of Bob and Bob in front of Carol, Alice is in front of Carol ✓'
+WHERE function_key = 'f10-physical';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a PHYSICS (scientific) interpretation (spacetime, particles, fields, forces).
+
+CRITICAL: You must provide a CONCRETE model from physics.
+
+WHAT TO DO:
+1. Choose physics domain (particles, fields, spacetime events, etc.)
+2. Interpret primitives as physics relations
+3. Verify axioms as physical laws
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [physics objects, e.g., "events in spacetime" or "quantum states"]
+  [symbol]: [physics meaning, e.g., "can causally influence" or "is entangled with"]
+
+PHYSICS CONTEXT: [what physical theory this relates to]
+
+VERIFICATION:
+  Axiom 1: [why it holds physically]
+  ...',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Events in Minkowski spacetime
+  R(x,y): x and y are spacelike separated (neither can causally influence the other)
+
+PHYSICS CONTEXT: Special relativity — spacelike separation is an equivalence relation within each reference frame
+
+VERIFICATION:
+  Axiom 1: Every event is spacelike separated from itself (trivially) ✓
+  Axiom 2: Spacelike separation is symmetric ✓
+  Axiom 3: Transitivity holds within simultaneity surfaces ✓'
+WHERE function_key = 'f10-physics';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a CHEMICAL interpretation (elements, compounds, reactions, bonds).
+
+CRITICAL: You must provide a CONCRETE model with chemical entities.
+
+WHAT TO DO:
+1. Choose chemistry domain (elements, molecules, reactions, etc.)
+2. Interpret primitives as chemical relations
+3. Verify axioms hold chemically
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [chemical entities, e.g., "organic molecules" or "elements in the periodic table"]
+  [symbol]: [chemical meaning, e.g., "can bond with" or "reacts to form"]
+
+VERIFICATION:
+  Axiom 1: [why it holds chemically]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Noble gases and alkali metals {He, Ne, Ar, Li, Na, K}
+  R(x,y): x can form an ionic compound with y
+
+VERIFICATION:
+  Axiom 1: No element forms ionic compound with itself ✓
+  Axiom 2: If Na bonds with Cl, then Cl bonds with Na ✓'
+WHERE function_key = 'f10-chemical';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a BIOLOGICAL interpretation (organisms, species, ecosystems, cells).
+
+CRITICAL: You must provide a CONCRETE model with biological entities.
+
+WHAT TO DO:
+1. Choose biology domain (species, organisms, cells, genes, etc.)
+2. Interpret primitives as biological relations
+3. Verify axioms hold biologically
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [biological entities, e.g., "species in a food web" or "cells in an organism"]
+  [symbol]: [biological meaning, e.g., "preys on" or "is ancestor of"]
+
+VERIFICATION:
+  Axiom 1: [why it holds biologically]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Species in a food chain: {grass, rabbit, fox, wolf}
+  R(x,y): species x is eaten by species y (is prey of)
+
+VERIFICATION:
+  Axiom 1: No species eats itself ✓
+  Axiom 2: If rabbits are prey of foxes, foxes aren''t prey of rabbits ✓
+  Axiom 3: If grass is prey of rabbits and rabbits of foxes, grass is (indirect) prey of foxes ✓'
+WHERE function_key = 'f10-biological';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find an ECONOMIC interpretation (goods, preferences, markets, trades).
+
+CRITICAL: You must provide a CONCRETE model with economic entities.
+
+WHAT TO DO:
+1. Choose economics domain (goods, consumers, firms, markets, etc.)
+2. Interpret primitives as economic relations
+3. Verify axioms as economic principles
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [economic entities, e.g., "consumer goods" or "firms in a market"]
+  [symbol]: [economic meaning, e.g., "is preferred to" or "competes with"]
+
+VERIFICATION:
+  Axiom 1: [why it holds economically]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Consumer goods for a rational agent: {steak, chicken, tofu, rice}
+  R(x,y): good x is strictly preferred to good y
+
+VERIFICATION:
+  Axiom 1: Nothing is strictly preferred to itself ✓
+  Axiom 2: Preferences are transitive (rational consumer) ✓'
+WHERE function_key = 'f10-economic';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a SOCIAL/SOCIOLOGICAL interpretation (people, groups, relationships, institutions).
+
+CRITICAL: You must provide a CONCRETE model with social entities.
+
+WHAT TO DO:
+1. Choose social domain (people, organizations, roles, etc.)
+2. Interpret primitives as social relations
+3. Verify axioms hold socially
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [social entities, e.g., "employees at a company" or "members of a club"]
+  [symbol]: [social meaning, e.g., "reports to" or "is friends with"]
+
+VERIFICATION:
+  Axiom 1: [why it holds socially]
+  ...',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Students at a university: {Alice, Bob, Carol, Dave}
+  R(x,y): x and y are in the same graduating class
+
+VERIFICATION:
+  Axiom 1: Everyone is in the same class as themselves ✓
+  Axiom 2: If Alice is in Bob''s class, Bob is in Alice''s class ✓
+  Axiom 3: Same-class relation is transitive ✓'
+WHERE function_key = 'f10-social';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a PSYCHOLOGICAL interpretation (beliefs, desires, mental states, cognitive processes).
+
+CRITICAL: You must provide a CONCRETE model with psychological entities.
+
+WHAT TO DO:
+1. Choose psychology domain (beliefs, desires, emotions, memories, etc.)
+2. Interpret primitives as psychological relations
+3. Verify axioms as psychological principles
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [psychological entities, e.g., "beliefs of an agent" or "emotional states"]
+  [symbol]: [psychological meaning, e.g., "is more strongly held than" or "triggers"]
+
+VERIFICATION:
+  Axiom 1: [why it holds psychologically]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Goals in an agent''s goal hierarchy: {survive, get food, go to store, find keys}
+  R(x,y): goal x is a subgoal of goal y
+
+VERIFICATION:
+  Axiom 1: No goal is a subgoal of itself ✓
+  Axiom 2: Subgoal relation is transitive — "find keys" is subgoal of "go to store" which is subgoal of "get food" ✓'
+WHERE function_key = 'f10-psychological';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a LINGUISTIC interpretation (words, sentences, grammars, meanings).
+
+CRITICAL: You must provide a CONCRETE model with linguistic entities.
+
+WHAT TO DO:
+1. Choose linguistics domain (words, phonemes, sentences, etc.)
+2. Interpret primitives as linguistic relations
+3. Verify axioms hold linguistically
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [linguistic entities, e.g., "words in English" or "sentences in a grammar"]
+  [symbol]: [linguistic meaning, e.g., "is a synonym of" or "is more specific than"]
+
+VERIFICATION:
+  Axiom 1: [why it holds linguistically]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Letters of the alphabet: {a, b, c, ..., z}
+  R(x,y): letter x comes before letter y alphabetically
+
+VERIFICATION:
+  Axiom 1: No letter comes before itself ✓
+  Axiom 2: If ''a'' comes before ''b'', ''b'' doesn''t come before ''a'' ✓
+  Axiom 3: Alphabetical order is transitive ✓'
+WHERE function_key = 'f10-linguistic';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find an ORGANIZATIONAL interpretation (tasks, projects, departments, workflows).
+
+CRITICAL: You must provide a CONCRETE model with organizational entities.
+
+WHAT TO DO:
+1. Choose organizational domain (tasks, employees, departments, etc.)
+2. Interpret primitives as organizational relations
+3. Verify axioms hold organizationally
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [organizational entities, e.g., "tasks in a project" or "departments in a company"]
+  [symbol]: [organizational meaning, e.g., "must be completed before" or "reports to"]
+
+VERIFICATION:
+  Axiom 1: [why it holds organizationally]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Tasks in a software project: {Design, Code, Test, Deploy}
+  R(x,y): task x must be completed before task y can start
+
+VERIFICATION:
+  Axiom 1: No task must be completed before itself ✓
+  Axiom 2: If Design before Code, then Code not before Design ✓
+  Axiom 3: Dependency relation is transitive ✓'
+WHERE function_key = 'f10-organizational';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a GEOGRAPHICAL/SPATIAL interpretation (locations, regions, distances, directions).
+
+CRITICAL: You must provide a CONCRETE model with geographical entities.
+
+WHAT TO DO:
+1. Choose geography domain (cities, countries, regions, etc.)
+2. Interpret primitives as spatial relations
+3. Verify axioms hold geographically
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [geographical entities, e.g., "countries in Europe" or "rooms in a building"]
+  [symbol]: [spatial meaning, e.g., "shares a border with" or "is north of"]
+
+VERIFICATION:
+  Axiom 1: [why it holds geographically]
+  ...',
+examples = 'INPUT:
+∀x∀y (R(x,y) → R(y,x))
+∀x ¬R(x,x)
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Countries: {France, Germany, Spain, Italy, Switzerland}
+  R(x,y): country x shares a land border with country y
+
+VERIFICATION:
+  Axiom 1: Borders are symmetric — if France borders Germany, Germany borders France ✓
+  Axiom 2: No country borders itself ✓'
+WHERE function_key = 'f10-geographical';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a HOME ECONOMICS interpretation (household tasks, cooking, budgeting, home organization).
+
+CRITICAL: You must provide a CONCRETE model with household entities.
+
+WHAT TO DO:
+1. Choose home economics domain (recipes, chores, budget items, etc.)
+2. Interpret primitives as household relations
+3. Verify axioms hold domestically
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [household entities, e.g., "steps in a recipe" or "monthly expenses"]
+  [symbol]: [domestic meaning, e.g., "must be done before" or "costs more than"]
+
+VERIFICATION:
+  Axiom 1: [why it holds domestically]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Steps in baking a cake: {Preheat oven, Mix ingredients, Pour batter, Bake, Cool, Frost}
+  R(x,y): step x must be performed before step y
+
+VERIFICATION:
+  Axiom 1: No step comes before itself ✓
+  Axiom 2: If "Mix" before "Pour", then "Pour" not before "Mix" ✓
+  Axiom 3: Recipe order is transitive ✓'
+WHERE function_key = 'f10-home-economics';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find an ENGINEERING/SYSTEMS interpretation (components, assemblies, dependencies, specifications).
+
+CRITICAL: You must provide a CONCRETE model with engineering entities.
+
+WHAT TO DO:
+1. Choose engineering domain (components, systems, requirements, etc.)
+2. Interpret primitives as engineering relations
+3. Verify axioms hold in engineering
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [engineering entities, e.g., "components in a system" or "requirements in a spec"]
+  [symbol]: [engineering meaning, e.g., "depends on" or "is a subsystem of"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in engineering]
+  ...',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Software modules: {App, UI, Database, Logger, Config}
+  R(x,y): module x depends on module y (directly or indirectly)
+
+VERIFICATION:
+  Axiom 1: Every module depends on itself (trivially) ✓
+  Axiom 2: If App depends on UI and UI depends on Logger, App depends on Logger ✓'
+WHERE function_key = 'f10-engineering';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a NETWORK interpretation (nodes, connections, paths, graphs).
+
+CRITICAL: You must provide a CONCRETE model with network entities.
+
+WHAT TO DO:
+1. Choose network domain (servers, routers, social connections, etc.)
+2. Interpret primitives as network relations
+3. Verify axioms hold in networks
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [network entities, e.g., "servers in a datacenter" or "people in a social network"]
+  [symbol]: [network meaning, e.g., "is connected to" or "can reach"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in networks]
+  ...',
+examples = 'INPUT:
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Computers in a network: {Server1, Server2, Router, Laptop}
+  R(x,y): there exists a network path between x and y
+
+VERIFICATION:
+  Axiom 1: If Server1 can reach Router, Router can reach Server1 ✓
+  Axiom 2: Reachability is transitive ✓'
+WHERE function_key = 'f10-network';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a MARKET MICROSTRUCTURE interpretation (orders, queues, execution, bid-ask).
+
+CRITICAL: You must provide a CONCRETE model with market microstructure entities.
+
+WHAT TO DO:
+1. Choose market microstructure domain (orders, trades, prices, etc.)
+2. Interpret primitives as market relations
+3. Verify axioms hold in market mechanics
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [market entities, e.g., "limit orders in an order book" or "trades on an exchange"]
+  [symbol]: [market meaning, e.g., "has priority over" or "executes before"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in market microstructure]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Limit orders in a price-time priority order book
+  R(x,y): order x has execution priority over order y
+
+VERIFICATION:
+  Axiom 1: No order has priority over itself ✓
+  Axiom 2: Priority is asymmetric (only one order executes first) ✓
+  Axiom 3: Priority is transitive ✓'
+WHERE function_key = 'f10-market-microstructure';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a PORTFOLIO & RISK interpretation (assets, positions, risk measures, correlations).
+
+CRITICAL: You must provide a CONCRETE model with portfolio/risk entities.
+
+WHAT TO DO:
+1. Choose portfolio domain (assets, positions, risk factors, etc.)
+2. Interpret primitives as risk/portfolio relations
+3. Verify axioms hold in portfolio context
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [portfolio entities, e.g., "assets in a portfolio" or "risk factors"]
+  [symbol]: [portfolio meaning, e.g., "is riskier than" or "hedges"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in portfolio management]
+  ...',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Assets grouped by sector: {AAPL, MSFT, GOOGL, JPM, BAC, XOM, CVX}
+  R(x,y): assets x and y are in the same risk bucket (correlated sector)
+
+VERIFICATION:
+  Axiom 1: Every asset is in its own risk bucket ✓
+  Axiom 2: Same-bucket is symmetric ✓
+  Axiom 3: Same-bucket is transitive (defines equivalence classes = sectors) ✓'
+WHERE function_key = 'f10-portfolio-risk';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a CREDIT & FIXED-INCOME interpretation (bonds, tranches, seniority, credit events).
+
+CRITICAL: You must provide a CONCRETE model with credit/fixed-income entities.
+
+WHAT TO DO:
+1. Choose credit domain (bonds, tranches, loans, ratings, etc.)
+2. Interpret primitives as credit relations
+3. Verify axioms hold in credit structures
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [credit entities, e.g., "tranches in a CDO" or "bonds by seniority"]
+  [symbol]: [credit meaning, e.g., "is senior to" or "defaults before"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in credit structures]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Tranches in a CDO: {Super Senior, Senior, Mezzanine, Equity}
+  R(x,y): tranche x is senior to tranche y (gets paid first)
+
+VERIFICATION:
+  Axiom 1: No tranche is senior to itself ✓
+  Axiom 2: Seniority is asymmetric ✓
+  Axiom 3: Seniority is transitive ✓'
+WHERE function_key = 'f10-credit-fixed-income';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find an M&A/CORPORATE STRUCTURE interpretation (companies, subsidiaries, ownership, control).
+
+CRITICAL: You must provide a CONCRETE model with corporate entities.
+
+WHAT TO DO:
+1. Choose corporate domain (companies, subsidiaries, divisions, etc.)
+2. Interpret primitives as corporate relations
+3. Verify axioms hold in corporate structures
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [corporate entities, e.g., "companies in a conglomerate" or "divisions of a firm"]
+  [symbol]: [corporate meaning, e.g., "owns majority stake in" or "controls"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in corporate structures]
+  ...',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Corporate entities: {Alphabet, Google, YouTube, DeepMind}
+  R(x,y): company x has control over company y (direct or indirect)
+
+VERIFICATION:
+  Axiom 1: Every company controls itself ✓
+  Axiom 2: If Alphabet controls Google and Google controls YouTube, Alphabet controls YouTube ✓'
+WHERE function_key = 'f10-ma-corporate';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a DERIVATIVES interpretation (options, futures, swaps, payoffs, Greeks).
+
+CRITICAL: You must provide a CONCRETE model with derivatives entities.
+
+WHAT TO DO:
+1. Choose derivatives domain (options, futures, swap legs, etc.)
+2. Interpret primitives as derivatives relations
+3. Verify axioms hold in derivatives
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [derivatives entities, e.g., "options on a stock" or "swap counterparties"]
+  [symbol]: [derivatives meaning, e.g., "is in-the-money relative to" or "hedges"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in derivatives]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Options positions: {Long Call, Short Call, Long Put, Short Put}
+  R(x,y): position x profits when position y loses (opposite payoff)
+
+VERIFICATION:
+  Axiom 1: No position has opposite payoff to itself ✓
+  Axiom 2: If Long Call is opposite to Short Call, then Short Call is opposite to Long Call... wait, that''s symmetric, not asymmetric.
+
+CORRECTED INTERPRETATION:
+  Domain: Strike prices: {$90, $100, $110, $120}
+  R(x,y): strike x is lower than strike y
+
+VERIFICATION:
+  Axiom 1: No strike is lower than itself ✓
+  Axiom 2: If $90 < $100, then $100 is not < $90 ✓'
+WHERE function_key = 'f10-derivatives';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a PRIVATE EQUITY/LBO interpretation (capital stack, waterfalls, hurdles, IRR).
+
+CRITICAL: You must provide a CONCRETE model with PE/LBO entities.
+
+WHAT TO DO:
+1. Choose PE domain (capital tranches, investors, fund stages, etc.)
+2. Interpret primitives as PE relations
+3. Verify axioms hold in PE structures
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [PE entities, e.g., "tranches in a capital stack" or "investors in a fund"]
+  [symbol]: [PE meaning, e.g., "is senior to in waterfall" or "has higher IRR hurdle than"]
+
+VERIFICATION:
+  Axiom 1: [why it holds in PE/LBO]
+  ...',
+examples = 'INPUT:
+∀x ¬R(x,x)
+∀x∀y (R(x,y) → ¬R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Capital stack in an LBO: {Senior Debt, Subordinated Debt, Mezzanine, Preferred Equity, Common Equity}
+  R(x,y): tranche x gets paid before tranche y in the waterfall
+
+VERIFICATION:
+  Axiom 1: No tranche pays before itself ✓
+  Axiom 2: Payment priority is asymmetric ✓
+  Axiom 3: Payment priority is transitive ✓'
+WHERE function_key = 'f10-private-equity';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find a MACRO/INTERMARKET interpretation (indicators, rates, currencies, cross-asset).
+
+CRITICAL: You must provide a CONCRETE model with macro entities.
+
+WHAT TO DO:
+1. Choose macro domain (indicators, interest rates, currencies, etc.)
+2. Interpret primitives as macro relations
+3. Verify axioms hold macroeconomically
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: [macro entities, e.g., "economic indicators" or "major currencies"]
+  [symbol]: [macro meaning, e.g., "leads" or "is correlated with"]
+
+VERIFICATION:
+  Axiom 1: [why it holds macroeconomically]
+  ...',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+∀x∀y∀z (R(x,y) ∧ R(y,z) → R(x,z))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: Asset classes: {US Stocks, EU Stocks, US Bonds, EU Bonds, Gold, Oil}
+  R(x,y): assets x and y are in the same risk-on/risk-off regime
+
+VERIFICATION:
+  Axiom 1: Every asset is in same regime as itself ✓
+  Axiom 2: Regime membership is symmetric ✓
+  Axiom 3: Regime membership is transitive (defines regime clusters) ✓'
+WHERE function_key = 'f10-macro-intermarket';
+
+UPDATE instruction_sets SET instructions = 'PURPOSE: Find an ABSTRACT/MINIMAL interpretation when no concrete domain fits naturally.
+
+USE THIS WHEN: No specific domain is requested, or concrete interpretations would be forced.
+
+WHAT TO DO:
+1. Choose minimal domain (often 1-3 abstract elements)
+2. Define relations as explicit sets of tuples
+3. Verify each axiom by enumeration
+
+OUTPUT FORMAT:
+INTERPRETATION:
+  Domain: {a, b, ...} (abstract elements)
+  [symbol]: [explicit set of tuples]
+
+VERIFICATION:
+  [enumerate axiom satisfaction]
+
+NOTE: This is a fallback. Concrete interpretations are preferred.',
+examples = 'INPUT:
+∀x R(x,x)
+∀x∀y (R(x,y) → R(y,x))
+
+OUTPUT:
+INTERPRETATION:
+  Domain: {a}
+  R: {(a,a)}
+
+VERIFICATION:
+  Axiom 1: R(a,a) holds ✓
+  Axiom 2: R(a,a) → R(a,a) trivially ✓
+
+Alternative larger model:
+  Domain: {a, b}
+  R: {(a,a), (b,b), (a,b), (b,a)}
+
+VERIFICATION:
+  Axiom 1: R(a,a) and R(b,b) hold ✓
+  Axiom 2: R(a,b) → R(b,a) ✓ and R(b,a) → R(a,b) ✓'
+WHERE function_key = 'f10-abstract-fallback';
+
+-- ============================================================
+-- VERIFICATION
+-- ============================================================
+-- Run this to verify updates:
+-- SELECT function_key, LENGTH(instructions) as len FROM instruction_sets ORDER BY function_key;
+-- All 76 rows should have substantial instruction lengths.

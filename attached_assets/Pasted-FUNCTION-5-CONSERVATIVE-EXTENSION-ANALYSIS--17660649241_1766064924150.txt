@@ -1,0 +1,419 @@
+FUNCTION 5: CONSERVATIVE EXTENSION ANALYSIS
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Determine if theory T₂ is a conservative extension of theory T₁. An extension is conservative if T₂ proves no new theorems in the language of T₁ that T₁ itself cannot prove.
+
+INPUT FORMAT:
+- BOX A: Base theory T₁
+- BOX B: Extended theory T₂
+
+OUTPUT FORMAT:
+1. BASE THEORY T₁:
+   - SIGNATURE: [primitives]
+   - AXIOMS: [axioms]
+2. EXTENDED THEORY T₂:
+   - SIGNATURE: [primitives, possibly expanded]
+   - AXIOMS: [axioms, possibly more]
+3. CONSERVATIVE EXTENSION: YES or NO
+4. IF YES:
+   - JUSTIFICATION: [why no new theorems in L₁]
+5. IF NO:
+   - NEW THEOREM: [a sentence in L₁ provable from T₂ but not T₁]
+   - PROOF: [how T₂ proves it]
+   - COUNTERMODEL: [model of T₁ where the new theorem fails]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+SAMPLE OUTPUT:
+1. BASE THEORY T₁:
+   - SIGNATURE: { ≤/2 }
+   - AXIOMS: Partial order axioms (reflexivity, antisymmetry, transitivity)
+2. EXTENDED THEORY T₂:
+   - SIGNATURE: { ≤/2, </2 }
+   - AXIOMS: Partial order axioms + definition of strict order
+3. CONSERVATIVE EXTENSION: YES
+4. JUSTIFICATION:
+   - The new symbol < is explicitly defined in terms of ≤ and =.
+   - Any sentence φ in the language {≤} that is provable from T₂ can have all occurrences of < eliminated using the definition.
+   - The resulting proof uses only T₁ axioms.
+   - Explicit definitions are always conservative (Beth's theorem).
+
+SAMPLE INPUT (NON-CONSERVATIVE):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x ≤ y ∨ y ≤ x )
+
+SAMPLE OUTPUT (NON-CONSERVATIVE):
+1. BASE THEORY T₁:
+   - SIGNATURE: { ≤/2 }
+   - AXIOMS: Preorder axioms (reflexivity, transitivity) — NO antisymmetry, NO totality
+2. EXTENDED THEORY T₂:
+   - SIGNATURE: { ≤/2 }
+   - AXIOMS: Preorder axioms + totality
+3. CONSERVATIVE EXTENSION: NO
+4. NEW THEOREM: ∀x∀y ( x ≤ y ∨ y ≤ x )
+   - This is a sentence in the language of T₁.
+   - It is provable from T₂ (it's an axiom).
+   - It is NOT provable from T₁.
+5. COUNTERMODEL:
+   - DOMAIN: {a, b}
+   - INTERPRETATION: a ≤ a, b ≤ b (only reflexive pairs)
+   - VERIFICATION: This satisfies T₁ (reflexivity ✓, transitivity ✓ vacuously)
+   - But ¬(a ≤ b) and ¬(b ≤ a), so totality fails.
+
+=======================================================================
+SUBFUNCTION: NEW PRIMITIVES TEST
+=======================================================================
+
+TASK: Analyze whether adding new primitive symbols with definitions changes any theorems in the original vocabulary.
+
+OUTPUT FORMAT:
+1. ORIGINAL SIGNATURE: [T₁ primitives]
+2. NEW PRIMITIVES: [symbols added in T₂]
+3. DEFINITIONS OF NEW PRIMITIVES: [how each new symbol is defined]
+4. CONSERVATIVE: YES or NO
+5. ANALYSIS:
+   - IF YES: Explicit definitions are conservative; new symbols can be eliminated
+   - IF NO: The "definition" is actually an implicit definition or adds constraints
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+
+SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { ≤/2 }
+2. NEW PRIMITIVES: { </2, ≥/2 }
+3. DEFINITIONS OF NEW PRIMITIVES:
+   - x < y ↔ (x ≤ y ∧ x ≠ y)
+   - x ≥ y ↔ y ≤ x
+4. CONSERVATIVE: YES
+5. ANALYSIS:
+   - Both < and ≥ are explicitly defined using only ≤ and logical symbols.
+   - Explicit definitions of the form "P(x) ↔ φ(x)" where φ uses only old vocabulary are always conservative.
+   - Any theorem in {≤} provable from T₂ is provable from T₁ by eliminating < and ≥.
+
+SAMPLE INPUT (NON-CONSERVATIVE NEW PRIMITIVE):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∃m∀x ( x ≤ m )
+∀x ( Max(x) ↔ ∀y(y ≤ x) )
+
+SAMPLE OUTPUT (NON-CONSERVATIVE NEW PRIMITIVE):
+1. ORIGINAL SIGNATURE: { ≤/2 }
+2. NEW PRIMITIVES: { Max/1 }
+3. DEFINITIONS OF NEW PRIMITIVES:
+   - Max(x) ↔ ∀y(y ≤ x)
+   - BUT also added axiom: ∃m∀x ( x ≤ m )
+4. CONSERVATIVE: NO
+5. ANALYSIS:
+   - The definition of Max is explicit and by itself would be conservative.
+   - However, T₂ also adds the axiom ∃m∀x(x ≤ m), which is in the language of T₁.
+   - This axiom asserts existence of a maximum element.
+   - T₁ does not prove this (consider ℕ with standard ≤).
+   - NEW THEOREM: ∃m∀x(x ≤ m)
+   - COUNTERMODEL: (ℕ, ≤) satisfies T₁ but has no maximum.
+
+RULES:
+1. Identify all new primitive symbols in T₂
+2. Check if each new symbol has an explicit definition
+3. Explicit definition: P(x̄) ↔ φ(x̄) where φ uses only T₁ vocabulary
+4. Check if T₂ adds any axioms in T₁'s vocabulary beyond definitions
+5. Pure explicit definitions are always conservative
+6. Additional axioms about old vocabulary make extension non-conservative
+
+=======================================================================
+SUBFUNCTION: NEW AXIOMS TEST
+=======================================================================
+
+TASK: Determine whether adding new axioms (with the same signature) proves any new facts in the original vocabulary.
+
+OUTPUT FORMAT:
+1. SHARED SIGNATURE: [primitives common to both]
+2. T₁ AXIOMS: [base axioms]
+3. T₂ ADDITIONAL AXIOMS: [new axioms added]
+4. CONSERVATIVE: YES or NO
+5. IF NO:
+   - NEW THEOREM: [sentence in shared vocabulary provable from T₂ but not T₁]
+   - PROOF FROM T₂: [how T₂ proves it]
+   - T₁ COUNTERMODEL: [model of T₁ where new theorem fails]
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x ≤ y ∨ y ≤ x )
+
+SAMPLE OUTPUT:
+1. SHARED SIGNATURE: { ≤/2 }
+2. T₁ AXIOMS:
+   - ∀x ( x ≤ x )
+   - ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+   - ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+3. T₂ ADDITIONAL AXIOMS:
+   - ∀x∀y ( x ≤ y ∨ y ≤ x )  [totality/linearity]
+4. CONSERVATIVE: NO
+5. NEW THEOREM: ∀x∀y ( x ≤ y ∨ y ≤ x )
+6. PROOF FROM T₂: It's an axiom of T₂.
+7. T₁ COUNTERMODEL:
+   - DOMAIN: {a, b}
+   - INTERPRETATION: ≤ = {(a,a), (b,b)} (only reflexive pairs)
+   - VERIFICATION:
+     - Reflexivity: a ≤ a ✓, b ≤ b ✓
+     - Antisymmetry: vacuously satisfied (no x ≤ y with y ≤ x for x ≠ y)
+     - Transitivity: vacuously satisfied
+   - Totality fails: ¬(a ≤ b) and ¬(b ≤ a)
+
+SAMPLE INPUT (CONSERVATIVE - REDUNDANT AXIOM):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x ( x ≤ x )  [duplicate]
+∀x∀y∀z∀w ( (x ≤ y ∧ y ≤ z ∧ z ≤ w) → x ≤ w )  [derivable]
+
+SAMPLE OUTPUT (CONSERVATIVE - REDUNDANT AXIOM):
+1. SHARED SIGNATURE: { ≤/2 }
+2. T₁ AXIOMS: Partial order axioms
+3. T₂ ADDITIONAL AXIOMS:
+   - ∀x ( x ≤ x ) — duplicate of T₁ axiom
+   - ∀x∀y∀z∀w ( (x ≤ y ∧ y ≤ z ∧ z ≤ w) → x ≤ w ) — derivable from transitivity
+4. CONSERVATIVE: YES
+5. JUSTIFICATION:
+   - The duplicate axiom adds nothing.
+   - The 4-element transitivity is provable from 3-element transitivity:
+     Given x ≤ y ≤ z ≤ w, by transitivity x ≤ z, then x ≤ w.
+   - Both "new" axioms are theorems of T₁, so T₂ proves nothing new.
+
+RULES:
+1. Compare axiom sets (same signature)
+2. Identify axioms in T₂ that are not in T₁
+3. For each new axiom, check if it's provable from T₁
+4. If all new axioms are T₁-theorems, extension is conservative
+5. If any new axiom is not a T₁-theorem, provide countermodel
+
+=======================================================================
+SUBFUNCTION: WEAK EXTENSION TEST
+=======================================================================
+
+TASK: Check if the extension is conservative when allowing only definitional abbreviations. This is stricter than full conservativity—we require that new symbols serve only as abbreviations.
+
+OUTPUT FORMAT:
+1. T₁ SIGNATURE AND AXIOMS: [base theory]
+2. T₂ EXTENSIONS: [new symbols and axioms]
+3. WEAK EXTENSION: YES or NO
+4. ANALYSIS:
+   - IF YES: All new symbols are pure abbreviations, no new content
+   - IF NO: New symbols carry content beyond abbreviation, or new axioms added
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+SAMPLE OUTPUT:
+1. T₁ SIGNATURE: { ≤/2 }
+   T₁ AXIOMS: Partial order
+2. T₂ EXTENSIONS:
+   - New symbol: </2
+   - New axiom: ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+3. WEAK EXTENSION: YES
+4. ANALYSIS:
+   - < is defined purely as an abbreviation for (x ≤ y ∧ x ≠ y).
+   - The definition is explicit and introduces no new content.
+   - Every occurrence of < can be replaced by its definiens.
+   - This is a pure definitional abbreviation.
+
+SAMPLE INPUT (NOT WEAK):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( Comparable(x,y) ↔ (x ≤ y ∨ y ≤ x) )
+∀x∀y ( Comparable(x,y) )
+
+SAMPLE OUTPUT (NOT WEAK):
+1. T₁ SIGNATURE: { ≤/2 }
+   T₁ AXIOMS: Preorder (reflexivity, transitivity)
+2. T₂ EXTENSIONS:
+   - New symbol: Comparable/2
+   - Definition: Comparable(x,y) ↔ (x ≤ y ∨ y ≤ x)
+   - Additional axiom: ∀x∀y ( Comparable(x,y) )
+3. WEAK EXTENSION: NO
+4. ANALYSIS:
+   - The definition of Comparable is a pure abbreviation.
+   - BUT T₂ also adds the axiom ∀x∀y(Comparable(x,y)).
+   - Unfolding the definition: ∀x∀y(x ≤ y ∨ y ≤ x) — this is totality.
+   - This is a new axiom in T₁'s vocabulary, not provable from T₁.
+   - Therefore, not a weak (purely definitional) extension.
+
+RULES:
+1. Weak extension = only definitional abbreviations, no new content
+2. Check that every new symbol has an explicit definition
+3. Check that no additional axioms are added (beyond definitions)
+4. If the definition itself implies new facts about old vocabulary, it's not weak
+5. Weak extensions are a proper subset of conservative extensions
+
+=======================================================================
+SUBFUNCTION: INDEPENDENCE CHECK
+=======================================================================
+
+TASK: Determine whether an added axiom is independent of the base theory (neither provable nor refutable from T₁).
+
+OUTPUT FORMAT:
+1. BASE THEORY T₁: [axioms]
+2. CANDIDATE AXIOM φ: [the axiom being tested]
+3. INDEPENDENCE STATUS:
+   - PROVABLE: φ is a theorem of T₁
+   - REFUTABLE: ¬φ is a theorem of T₁
+   - INDEPENDENT: Neither φ nor ¬φ is a theorem of T₁
+4. EVIDENCE:
+   - IF PROVABLE: Proof of φ from T₁
+   - IF REFUTABLE: Proof of ¬φ from T₁
+   - IF INDEPENDENT: Two models—one satisfying T₁ + φ, one satisfying T₁ + ¬φ
+
+SAMPLE INPUT:
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x ≤ y ∨ y ≤ x )
+
+SAMPLE OUTPUT:
+1. BASE THEORY T₁: Partial order axioms
+2. CANDIDATE AXIOM φ: ∀x∀y ( x ≤ y ∨ y ≤ x )  [totality]
+3. INDEPENDENCE STATUS: INDEPENDENT
+4. EVIDENCE:
+   - MODEL OF T₁ + φ:
+     - DOMAIN: ℤ (integers)
+     - INTERPRETATION: standard ≤
+     - VERIFICATION: Total order, satisfies all axioms including φ. ✓
+   - MODEL OF T₁ + ¬φ:
+     - DOMAIN: {a, b}
+     - INTERPRETATION: ≤ = {(a,a), (b,b)} (only reflexive pairs)
+     - VERIFICATION: Partial order ✓, but ¬(a ≤ b) and ¬(b ≤ a), so ¬φ holds. ✓
+   - Since both T₁ + φ and T₁ + ¬φ have models, φ is independent of T₁.
+
+SAMPLE INPUT (PROVABLE):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y∀z∀w ( (x ≤ y ∧ y ≤ z ∧ z ≤ w) → x ≤ w )
+
+SAMPLE OUTPUT (PROVABLE):
+1. BASE THEORY T₁: Preorder (reflexivity, transitivity)
+2. CANDIDATE AXIOM φ: ∀x∀y∀z∀w ( (x ≤ y ∧ y ≤ z ∧ z ≤ w) → x ≤ w )
+3. INDEPENDENCE STATUS: PROVABLE
+4. EVIDENCE:
+   - PROOF FROM T₁:
+     1. Assume x ≤ y, y ≤ z, z ≤ w.
+     2. By transitivity on x ≤ y and y ≤ z: x ≤ z.
+     3. By transitivity on x ≤ z and z ≤ w: x ≤ w.
+     4. Therefore, (x ≤ y ∧ y ≤ z ∧ z ≤ w) → x ≤ w. ✓
+   - φ is a theorem of T₁, so adding it does not change the theory.
+
+SAMPLE INPUT (REFUTABLE):
+BOX A (T₁):
+∀x ( x ≤ x )
+∀x∀y ( x ≤ y → ¬(y ≤ x) ∨ x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+BOX B (T₂):
+∀x ( x ≤ x )
+∀x∀y ( x ≤ y → ¬(y ≤ x) ∨ x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∃x∃y ( x ≤ y ∧ y ≤ x ∧ x ≠ y )
+
+SAMPLE OUTPUT (REFUTABLE):
+1. BASE THEORY T₁: Partial order axioms (including antisymmetry)
+2. CANDIDATE AXIOM φ: ∃x∃y ( x ≤ y ∧ y ≤ x ∧ x ≠ y )
+3. INDEPENDENCE STATUS: REFUTABLE
+4. EVIDENCE:
+   - PROOF OF ¬φ FROM T₁:
+     1. Suppose x ≤ y and y ≤ x.
+     2. By antisymmetry: x = y.
+     3. Therefore, ¬(x ≤ y ∧ y ≤ x ∧ x ≠ y) for all x, y.
+     4. Hence ¬∃x∃y(x ≤ y ∧ y ≤ x ∧ x ≠ y). ✓
+   - T₁ proves ¬φ, so φ is refutable (contradicts T₁).
+   - T₁ + φ is inconsistent.
+
+RULES:
+1. Extract the candidate axiom from the difference between T₁ and T₂
+2. Attempt to prove φ from T₁
+3. Attempt to prove ¬φ from T₁
+4. If neither succeeds, construct models for both T₁ + φ and T₁ + ¬φ
+5. Independence means the axiom is a genuine choice, not forced by T₁
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 5 SUBFUNCTIONS
+=======================================================================
+
+1. Conservative extension: T₂ ⊇ T₁ and for all φ in L₁, T₂ ⊢ φ implies T₁ ⊢ φ
+2. Explicit definitions are always conservative (can be eliminated)
+3. Adding axioms in the original language is typically non-conservative
+4. To show non-conservativity: find a countermodel of T₁ that violates the new theorem
+5. To show conservativity: show new symbols are eliminable or new axioms are derivable
+6. Independence requires two models: one for T₁ + φ, one for T₁ + ¬φ
+7. Weak extension = purely abbreviational, stricter than conservative
+8. Always clearly identify which sentences are in which language

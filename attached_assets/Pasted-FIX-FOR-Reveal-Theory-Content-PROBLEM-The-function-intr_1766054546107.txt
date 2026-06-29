@@ -1,0 +1,45 @@
+FIX FOR: Reveal Theory Content
+
+PROBLEM: The function introduces new symbols (U) and rewrites axioms. It's doing vocabulary transformation, not content explanation.
+WHAT IT SHOULD DO: Explain in plain English what the theory IS ABOUT. What structure does it capture? What does it say about reality? No new symbols. No rewriting.
+
+CORRECT BEHAVIOR FOR INPUT:
+∀x∀y ( E(x,y) → E(y,x) )
+∀x ( ¬E(x,x) )
+CORRECT OUTPUT:
+THEORY CONTENT:
+This theory describes a SYMMETRIC IRREFLEXIVE RELATION—a way of expressing mutual distinctness or separation between elements.
+
+What it says:
+- If two things are related, the relation goes both ways (symmetry)
+- Nothing is related to itself (irreflexivity)
+
+Real-world analogues:
+- Physical separation: "x and y are in different locations"
+- Inequality: "x ≠ y" 
+- Incompatibility: "x and y cannot coexist"
+- Adjacency without self-loops: "x and y are neighbors"
+
+This is the structure of an undirected graph without self-loops.
+
+FIX FOR: Identify Intended Domain
+
+PROBLEM: The function introduces new symbols (S) and rewrites axioms. It's doing vocabulary transformation, not domain identification.
+WHAT IT SHOULD DO: Identify what KINDS OF OBJECTS the variables range over. What is the universe of discourse? No new symbols. No rewriting.
+
+CORRECT BEHAVIOR FOR INPUT:
+∀x∀y ( E(x,y) → E(y,x) )
+∀x ( ¬E(x,x) )
+CORRECT OUTPUT:
+INTENDED DOMAIN:
+The variables range over entities that can stand in symmetric, non-self relations. Natural candidates:
+
+- OBJECTS IN SPACE: x, y are physical objects; E means "x and y are spatially separate"
+- PEOPLE: x, y are individuals; E means "x and y are distinct persons" or "x and y are acquaintances"
+- GRAPH NODES: x, y are vertices; E means "x and y are connected by an edge"
+- PROPOSITIONS: x, y are statements; E means "x and y are mutually exclusive"
+- TIME POINTS: x, y are moments; E means "x and y are non-simultaneous"
+
+The domain is any set where symmetric pairwise distinction makes sense.
+
+RULE FOR BOTH: NEVER introduce new symbols. NEVER rewrite axioms. EXPLAIN the given theory as-is.

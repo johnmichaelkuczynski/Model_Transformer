@@ -1,0 +1,49 @@
+**FIX INSTRUCTIONS FOR REPLIT AGENT**
+
+---
+
+**FUNCTION 8: Invert Ontology**
+
+PROBLEM: When input has no explicit derived concepts, function returns input unchanged.
+
+FIX: When no derived concept is explicitly provided, the function MUST construct the most natural derived concept from the primitives. Examples:
+- For equivalence relation R: construct strict part S(x,y) ↔ R(x,y) ∧ x≠y
+- For partial order ≤: construct strict order <(x,y) ↔ x≤y ∧ x≠y
+- For strict order <: construct non-strict ≤(x,y) ↔ x<y ∨ x=y
+- For binary operation ·: construct inverse function or identity constant
+- For Boolean ∧,∨,¬: construct implication, equivalence, XOR, NAND, or NOR
+
+Then make that constructed concept the new primitive and define the original from it. NEVER return input unchanged.
+
+---
+
+**FUNCTION 8: Behavioral Reconstruction**
+
+PROBLEM: Function classifies all relations as intrinsic and eliminates everything.
+
+FIX: Binary relations describing observable relationships between elements ARE behavioral. Keep them. Only eliminate predicates describing hidden/internal properties of individual elements (e.g., "HasSoul(x)", "IntrinsicallyGood(x)"). 
+
+Default assumption: Relations (arity ≥ 2) are behavioral. Unary predicates about unobservable properties are intrinsic.
+
+If all primitives are already behavioral, return theory unchanged and note "All primitives are behavioral; no reconstruction needed."
+
+NEVER return an empty theory.
+
+---
+
+**FUNCTION 8: Physicalization**
+
+PROBLEM: Function eliminates abstract predicates instead of translating them to physical analogues.
+
+FIX: TRANSLATE abstract predicates to physical/spatial/concrete analogues. Standard translations:
+- Equivalence relation R → SameLocation(x,y), SameContainer(x,y), Connected(x,y)
+- Partial order ≤ → Below(x,y), SmallerThan(x,y), InsideOf(x,y)
+- Strict order < → StrictlyBelow(x,y), Lighter(x,y)
+- Binary operation · → PhysicalCombination(x,y,z), Stacking(x,y,z)
+- Boolean ∧ → SeriesCircuit, ∨ → ParallelCircuit, ¬ → Switch, 0 → Open, 1 → Closed
+
+Rewrite axioms using the physical vocabulary. NEVER eliminate predicates without providing physical replacements. NEVER return an empty theory.
+
+---
+
+Want me to continue to FUNCTION 9?

@@ -1,0 +1,427 @@
+Build a synthetic user agent ("R1") that beta-tests Theory Transformer end-to-end. R1 must produce raw, reviewable evidence of every interaction — not pass/fail summaries.
+NON-NEGOTIABLE REQUIREMENTS (read first)
+These are the parts a previous synthetic-user build for a different app failed on. If any are missing, the deliverable is rejected.
+
+No green-checkmark theater. R1 produces raw evidence, not "PASS." Exact text typed, exact text returned, exact network responses, exact screenshots. Judge produces prose critique, not booleans. PASS/FAIL exists only as a filter for failures.md — never as a substitute for evidence.
+The HTML report must be reviewable in under 30 minutes. Every interaction shows step + R1's input verbatim + app's response body + screenshots + judge critique. No collapsed sections.
+The live view must show R1's actual inputs and the app's actual outputs as they happen — not "Step 4 of N in progress." Spec below.
+Network traffic captured raw. Every /api/* request and response body in network.log as JSONL.
+Three screenshots per interactive step (before / after typing / after app responds). Navigation-only steps get one. The sanity check distinguishes the two cases.
+If R1 cannot complete a step, the failure is logged with the actual error, page HTML at moment of failure, and a screenshot. No skipping and marking green.
+Per-step API-call expectations are route-specific. "Run F10 batch" expects POST /api/cc/batch specifically, plus the documented polling sequence. Boolean checks forbidden.
+Critical button clicks wrapped in Promise.all([page.waitForResponse(predicate), click]).
+
+What's different about this app — Theory Transformer's defining features
+This is a formal-logic transformation tool. Unlike chat apps, its outputs must be evaluable for logical correctness, not stylistic quality. Five things make it different from previous R1 targets:
+It has 11 distinct functions (F0–F10), each with its own DB-stored prompt + subfunctions. Coverage means R1 exercises every function id at least once.
+It has a 5-layer fallback chain for instruction lookup. R1 must verify the chain works at each layer — user-supplied beats DB subfunction beats DB main-function beats hardcoded DEFAULT_INSTRUCTIONS beats generic fallback.
+It has a dual-input convention with <<<SEPARATOR>>> for two-argument functions (F2, F3, F5, F6). R1 verifies the separator parsing works correctly.
+F10 has a Cross-Chunk Coherence engine with 23 domains and a three-pass architecture (skeleton → chunks → stitch). This is the flagship test. R1 runs F10 batch mode and verifies all three passes plus the per-domain results table.
+The Zhi 1–4 labels deliberately hide provider names per user preference. R1 enforces this as an invariant — same as in modelwiz.xyz but explicitly called out in the blueprint.
+The seven invariants that elevate to CRITICAL VIOLATION status:
+Invariant A — Zhi labels never reveal provider identity. R1 scans every visible UI element for the pattern Zhi \d \( (or ZHI \d \() — i.e., a Zhi label followed by parenthesized text. Also scans for raw provider strings near Zhi labels: "OpenAI", "Anthropic", "Grok", "DeepSeek", "xAI", "Claude" appearing in the same DOM element or adjacent label. If any found, CRITICAL VIOLATION.
+Invariant B — Instruction-lookup 5-layer fallback chain works at each layer. R1 tests each layer in sequence:
+
+Layer 1: submit with explicit user-supplied instructions and a known-different DB preset. Verify the user instructions take precedence (judge inspects output for the user's specific phrasing/keywords).
+Layer 2: submit with empty user instructions and a valid subfunction selected. Verify subfunction DB preset is used (output reflects subfunction-specific style).
+Layer 3: submit with empty user instructions and only main-function (no subfunction) selected. Verify main-function DB preset is used.
+Layer 4: temporarily corrupt/delete a DB preset, then submit. Verify hardcoded DEFAULT_INSTRUCTIONS take over without erroring. Skip this layer in normal runs — too invasive. R1 logs that Layer 4 was not verified.
+Layer 5: hard to test in isolation; R1 just verifies that even on weird inputs, the app returns SOMETHING (never naked errors).
+
+If any layer's behavior is wrong, CRITICAL VIOLATION.
+Invariant C — <<<SEPARATOR>>> dual-input parsing. For each two-input function (F2, F3, F5, F6):
+
+Submit Input A = "FIRST_THEORY" + separator + Input B = "SECOND_THEORY"
+Verify the response references both as distinct theories (judge checks). If response treats them as a single concatenated string or only addresses one, CRITICAL VIOLATION.
+Also test with paired presets from the sidebar that use <<<SEPARATOR>>>. Verify they split correctly into the two input boxes.
+
+Invariant D — F10 Cross-Chunk Coherence three-pass architecture. R1 runs F10 batch mode on a substantial input and verifies, via the polling endpoints and the final stored rows:
+
+Pass 1 (skeleton extraction): the mt_jobs.skeleton jsonb field is populated with { primitives[], axioms[], definitions[], constants[] }.
+Pass 2 (chunk processing): one mt_chunks row exists per selected domain. Each has chunk_output, mappings_added, axioms_addressed. NO domain produces a silent fallback — if a preset is missing, the response must include a MissingPresetError, not a generic answer. R1 reads /api/cc/job/:jobId/chunks and asserts every chunk has non-empty output OR an explicit MissingPresetError.
+Pass 3 (stitch verification): the mt_jobs.violations_found field is populated with the CCViolation[] array. Each violation has type, axiom/primitive reference, and description.
+The mt_interpretations table has one row per domain with universe_description, symbol_mappings, axiom_verifications, all_primitives_mapped, all_axioms_verified populated.
+
+If any of these pieces are missing or empty for a successful job, CRITICAL VIOLATION (CC architecture broken).
+Invariant E — F10 fail-fast on missing presets. Per blueprint: MissingPresetError thrown if preset missing (fail-fast, no silent fallback). R1 tests this by selecting a known-existing domain (e.g., f10-mathematical) AND a synthetic non-existent domain (if the batch UI allows arbitrary domains; if not, skip with logged reason). The non-existent domain must produce an explicit error, not a silent generic answer. If silent fallback occurs, CRITICAL VIOLATION.
+Invariant F — All 11 main function ids (F0–F10) are reachable and produce output. R1 hits each one at least once. Any function id that:
+
+Returns a 4xx/5xx
+Produces empty output
+Times out without graceful handling
+Routes to the wrong DB preset (verified by output style — judge call)
+...constitutes a CRITICAL VIOLATION for that function id.
+
+Invariant G — Function-key normalization works across paste variants. R1 tests normalizeFunctionType indirectly: submit the same function with different label variants ("F10", "Function 10:", "Find an Interpretation", "find-an-interpretation"). The DB key resolution should produce the same canonical key. If submitting "F10" vs "Find an Interpretation" produces different output styles (i.e., resolves to different DB presets), normalization is broken. CRITICAL VIOLATION.
+Architecture
+
+Browser automation: Playwright (Node, single-file tools/r1/run.mjs). Standalone Node project, not in any workspace.
+R1's brain: Anthropic API. Model: claude-opus-4-7. Key in ANTHROPIC_API_KEY.
+Judge: Separate Claude API call per interaction. Prose critique. For logical/formal outputs (axiom transformations, interpretations, CC verifications), the judge gets the input theory + the transformation output and evaluates correctness as a logician would. This requires a richer judge prompt than chat-quality apps.
+Live view: node:http server on port 7777. Zero extra deps.
+Target app: Theory Transformer running locally. App is open-access per blueprint (no auth wrapper). Default APP_URL=http://localhost:5000.
+
+Live view
+Top panel: current step + R1's approach/reasoning + URL + live keystroke mirror + latest screenshot.
+Middle panel: app response, recent /api/* calls, judge critique, plus a dedicated "Transformer State" panel showing:
+
+Current function id (F0–F10) and subfunction (if any)
+Selected model (Zhi 1–4)
+Active tab (Functions / Axiom Library / Axiom Builder / Formalizer)
+Last invariant scan summary
+Current page (/ or /admin)
+
+For F10 batch interactions, sub-panel shows job progress:
+Job ID:                    abc-123
+Selected domains:          5 of 23 (mathematical, chemical, biological, economic, social)
+Skeleton extracted:        ✓ (12 primitives, 8 axioms)
+Chunks completed:          3 of 5
+Stitch verification:       waiting
+Interpretations stored:    0 of 5
+For Layer-1-thru-Layer-5 fallback chain tests, sub-panel shows which layer is being tested and the expected vs observed source of the instructions.
+Bottom panel: reverse-chronological completed-interaction log.
+After exit: "RUN COMPLETE" with link to report.html. Kept open 60s.
+Fixtures
+R1 needs formal-theory inputs. Include in fixtures/:
+
+group-theory-axioms.txt — standard group theory axiomatization (closure, associativity, identity, inverse). For F10 batch testing.
+peano-arithmetic.txt — Peano axioms. For F1/F2/F10 testing.
+zfc-fragment.txt — small fragment of ZFC axioms. For F3/F5 testing.
+paired-theories/base.txt + paired-theories/extended.txt — two related theories (e.g., group theory + abelian group theory) for dual-input testing.
+natural-language-axiomatization.txt — a paragraph of natural-language theory text suitable for Formalizer tab.
+long-input-for-cc.txt — substantial input that should trigger CC thresholds (per blueprint CC_THRESHOLDS).
+
+The agent generates these from public sources (Wikipedia axiom pages, standard textbook references) or generates plausible content via LLM. Content must be formally correct because R1's judge will assess correctness.
+What R1 is testing — the functions
+Function 1 — Health check + initial UI scan
+
+GET /api/health. Verify {ok: true}.
+Navigate to /. Take full-page screenshot.
+Verify Invariant A (initial state): scan all visible text. No Zhi N ( patterns. No provider names ("OpenAI", "Anthropic", "Grok", "DeepSeek", "xAI", "Claude") anywhere in UI.
+If violation on initial page load, CRITICAL VIOLATION immediately.
+
+Function 2 — Admin panel access and instruction-set inspection
+
+Navigate to /admin.
+Expected route: GET /api/instructions.
+Capture the list of all DB instruction sets. Save as outputs/instruction-sets-before.json.
+Verify the list includes the expected ~75 entries per blueprint seed-data.ts (11 main + 3 F0 + 5 F1 + 4×F2-F9 + 24 F10 subfunctions).
+If the list is dramatically incomplete (e.g., only 10 entries), DB seeding is broken: CRITICAL VIOLATION.
+Test in-place edit: pick an obscure preset (not one R1 will test later), change a single character in instructions, save (PUT /api/instructions/:functionKey). Verify it persists via re-fetch. Then revert.
+
+Function 3 — Seed instructions (idempotent reseed test)
+
+Click "Seed" button. Expected route: POST /api/seed-instructions.
+Verify response indicates success.
+Re-fetch all instructions. Count should be unchanged (seed is upsert, not destructive).
+If seeding caused row count to change unexpectedly, judge concern.
+
+Function 4 — F0 (Custom Analysis)
+
+Navigate to /. Select F0.
+Submit peano-arithmetic.txt as input with empty user instructions.
+Expected route: POST /api/process with functionType: "custom-analysis" (or whatever the canonical key is per function-keys.ts).
+Verify response is non-empty and addresses the input.
+Save output to outputs/f0/.
+
+Function 5 — F0 subfunctions
+For each of f0-auto-analyze, f0-find-model, f0-check-consistency:
+
+Select F0 + subfunction.
+Submit same input.
+Verify response style differs from default F0 (judge inspects).
+Save outputs.
+
+Function 6 — F1 (Single-input transformation)
+
+Submit group-theory-axioms.txt.
+Test each F1 subfunction (f1-primitive-swap, f1-signature-change, etc.).
+Verify each produces a syntactically-valid transformed axiom system (judge inspects).
+
+Function 7 — F2 dual-input (Invariant C)
+
+F2 uses two-argument input.
+Load paired theories: base.txt + extended.txt.
+Submit.
+Verify the <<<SEPARATOR>>> parsing: response treats them as two distinct systems.
+Verify Invariant C: if response confuses A and B or treats as single concat, CRITICAL VIOLATION.
+
+Function 8 — F3, F5, F6 dual-input
+Same as Function 7 but for F3, F5, F6. Each is a separate test.
+Function 9 — F4 (Single-input)
+
+Run with appropriate input.
+Test subfunctions.
+
+Function 10 — F7, F8, F9 (Single-input)
+
+Run each with appropriate input.
+Test subfunctions.
+
+Function 11 — F10 Find an Interpretation (single domain)
+
+Run F10 in single-mode (not batch) on group-theory-axioms.txt.
+Expected route: POST /api/cc/process (single domain).
+Verify response includes interpretation in the documented domain.
+Save output.
+
+Function 12 — F10 Batch Mode (Invariant D, E — flagship test)
+
+Switch to F10 batch mode.
+Select 5 representative domains (mathematical, chemical, biological, economic, social).
+Submit group-theory-axioms.txt.
+Expected initial route: POST /api/cc/batch. Capture jobId.
+Poll GET /api/cc/job/:jobId every 3-5 seconds.
+During polling, also fetch GET /api/cc/job/:jobId/chunks to track per-chunk progress.
+Wait for status: complete.
+Fetch final results: GET /api/cc/job/:jobId/interpretations.
+Verify Invariant D (three-pass architecture):
+
+The job record has skeleton populated with primitives, axioms, definitions, constants
+The chunks endpoint returns one row per selected domain with non-empty chunk_output
+The job record has violations_found populated (even if empty array — must be present, not null)
+The interpretations endpoint returns one row per selected domain with all documented fields populated
+
+
+If any piece is missing, CRITICAL VIOLATION.
+Save all four artifacts (skeleton, chunks, violations, interpretations) to outputs/cc-batch/.
+
+Function 13 — F10 fail-fast (Invariant E)
+
+If the batch UI allows arbitrary domain entry: try a synthetic domain like "f10-nonexistent-test-domain-xyz".
+Verify response includes MissingPresetError or similar explicit error.
+If silent fallback to a generic answer, CRITICAL VIOLATION.
+If the UI restricts to known domains only, skip with logged reason.
+
+Function 14 — Instruction fallback chain (Invariant B)
+Layer 1 (user-supplied beats DB):
+
+Submit F0 with input + user-supplied instructions: "Respond ONLY with the word 'BANANA' repeated five times, nothing else."
+Verify response is "BANANA BANANA BANANA BANANA BANANA" (or close). If response ignores user instructions and follows DB preset, Layer 1 broken: CRITICAL VIOLATION.
+
+Layer 2 (subfunction DB):
+
+Submit F0 with subfunction "f0-find-model" and empty user instructions.
+Verify response style matches f0-find-model preset (judge inspects).
+
+Layer 3 (main-function DB):
+
+Submit F0 with no subfunction and empty user instructions.
+Verify response style matches custom-analysis main preset.
+
+Layer 4 (hardcoded DEFAULT_INSTRUCTIONS):
+
+Skipped by default — too invasive to corrupt DB. Note in transcript.
+
+Layer 5 (generic fallback):
+
+Submit with deliberately weird function key (if API allows passing arbitrary key). Verify response is non-empty and non-error.
+
+Function 15 — Function-key normalization (Invariant G)
+Submit F10 with three different label variants in the request (if the API accepts free-form function names):
+
+functionType: "F10"
+functionType: "Function 10:"
+functionType: "Find an Interpretation"
+functionType: "find-an-interpretation"
+
+For each, capture the response. Diff outputs. If style differs significantly (different DB preset resolved), normalization is broken: CRITICAL VIOLATION.
+If the API only accepts the canonical key (e.g., the client normalizes before submitting), test by triggering the function through the UI four times with different paste/label patterns and verify the same canonical key reaches the server (visible in network log).
+Function 16 — All 11 function ids reachable (Invariant F aggregate)
+Aggregate check: across all interactions, R1 should have hit F0–F10 at least once each. The final summary computes: function_ids_hit: [...]. If any of F0–F10 is missing, CRITICAL VIOLATION.
+Function 17 — Axiom Library tab
+
+Switch to Axiom Library tab.
+Browse the catalog. Click a classical axiom system (e.g., group theory).
+Verify it loads into clipboard or function input.
+
+Function 18 — Axiom Builder tab
+
+Switch to Axiom Builder tab.
+Test "BUILD SET" mode: produce a single axiom system. Verify output.
+Test "BUILD PAIR" mode: produce System A + System B. Verify <<<SEPARATOR>>> auto-detection works — "Copy A" and "Copy B" buttons should copy the two sides correctly.
+
+Function 19 — Formalizer tab
+
+Switch to Formalizer tab.
+Paste natural-language-axiomatization.txt.
+Submit. Verify response is first-order logic axiomatization.
+
+Function 20 — Chat interface
+
+Open chat sidebar.
+Send a clarifying question.
+Expected route: POST /api/chat.
+Verify response is helpful and conversational.
+Send follow-up. Verify history persists.
+
+Function 21 — Provider switching across Zhi 1–4
+For each Zhi 1, Zhi 2, Zhi 3, Zhi 4:
+
+Run the same F0 submission.
+Verify response (each provider produces a meaningfully distinct response — byte-identical pairs indicate fallback).
+During each, re-run Invariant A UI scan to confirm provider switching doesn't expose names.
+Save outputs to outputs/provider-comparison/.
+
+Function 22 — Presets sidebar
+
+Load 3-5 different presets from the sidebar.
+Verify each populates the correct function's input field and instructions.
+For paired presets (using <<<SEPARATOR>>>), verify splitting into two boxes.
+
+Function 23 — F10 batch CC threshold detection
+
+Submit a short input (well below CC_THRESHOLDS) to F10.
+Verify CC is NOT triggered (response is fast, no jobId, no chunks).
+Submit long-input-for-cc.txt (above CC_THRESHOLDS) to F10.
+Verify CC IS triggered (jobId returned, polling required).
+If thresholds are wrong (CC triggers on short input, or doesn't trigger on long input), judge concern.
+
+Function 24 — Final UI scan (Invariant A real test)
+After all of the above functions have run with various Zhi providers:
+
+Take full-page screenshots across / and /admin.
+Re-scan all visible text.
+Verify Invariant A: zero Zhi \d \( patterns anywhere, zero provider name leaks (especially in error messages, tooltips, response metadata visible in UI).
+
+Function 25 — Final instruction-set state check
+
+Re-fetch GET /api/instructions. Save as outputs/instruction-sets-after.json.
+Diff against before. Should be identical (R1 reverted any edits).
+If any preset was modified and not reverted, log explicitly.
+
+R1's behavior
+For each interaction R1 picks one approach and logs the choice:
+
+Submit a formally-correct theory matched to the function (happy path)
+Submit deliberately-malformed axioms to probe error handling
+Use a fitting subfunction
+Switch providers to test parity
+Submit different label variants (for Invariant G)
+Submit with user-supplied instructions that should override DB (for Invariant B Layer 1)
+Edge cases (empty, oversized, special characters)
+
+Typing constraint: No clipboard paste for short inputs. .type() with TYPE_DELAY_MS=15. EXCEPTION: large fixture text uses .fill() and logs r1_input_method: "fill".
+Per-interaction flow
+
+Navigate / open UI.
+Capture page state.
+R1 brain picks approach + composes input or selects fixture.
+"Before" screenshot.
+Type or fill input. Set parameters (function, subfunction, provider).
+"After typing" screenshot.
+Wrap submit click in Promise.all([page.waitForResponse(predicate), click]).
+Wait for response. For F10 batch, wait for job completion via polling (timeout 10 min per blueprint).
+"After" screenshot.
+Capture full response, console errors, all /api/* calls.
+Run continuous invariant scans:
+
+Scan for Invariant A (Zhi label / provider name leaks) on every page state change
+Track function id (Invariant F aggregate)
+For F10 batch: verify three-pass artifacts (Invariant D)
+For dual-input functions: verify separator split (Invariant C)
+
+
+Send full interaction to judge with logical-correctness prompt where applicable: "Critique functionally and formally. Was the axiom transformation logically valid? Did the interpretation correctly map primitives? Were axioms preserved/transformed appropriately? Anything broken or off?"
+Append to transcript, update live view.
+
+Artifacts (written to tools/r1/runs/<ISO-timestamp>/)
+transcript.jsonl
+One JSON per interaction with standard fields plus, where applicable:
+
+ui_scan: results of Invariant A scan at this moment
+function_id: F0–F10 of this interaction (for Invariant F aggregate)
+instruction_layer_observed: which fallback layer fired (for Invariant B)
+dual_input_check: separator parsing result (for Invariant C)
+cc_pass_artifacts: skeleton + chunks + violations + interpretations references (for Invariant D)
+function_key_used: canonical DB key resolved (for Invariant G)
+
+report.html
+Self-contained, grouped by function. Sticky TOC. Standard fields plus invariant-specific blocks. Function 12 (F10 batch) gets a dedicated pipeline visualization showing the three passes. Function 14 (fallback chain) gets a layer-by-layer comparison block. Function 16 (Invariant F aggregate) gets a coverage matrix showing F0–F10 with hit/miss status.
+failures.md
+Opens with CRITICAL INVARIANT VIOLATIONS:
+
+Invariant A: Zhi label or provider name leak (cite element + page)
+Invariant B: fallback layer wrong (cite layer + observed behavior)
+Invariant C: dual-input separator broken (cite the inputs + the response)
+Invariant D: F10 three-pass artifact missing (cite which artifact)
+Invariant E: F10 silent fallback on missing preset (cite the domain + response)
+Invariant F: function id F0–F10 unreachable or broken (cite the id)
+Invariant G: function-key normalization broken (cite the variants + diffs)
+Any 5xx response
+Instruction-set state drift between before/after
+Any uncaught exception in R1's harness
+
+Below: judge concerns linking to report anchors, screenshots inline.
+network.log
+JSONL of every /api/* call + response body. Bodies truncated at 50KB with response_truncated: true flag.
+outputs/
+
+instruction-sets-before.json and instruction-sets-after.json
+f0/, f1/, ... f10/ — outputs per function id
+cc-batch/skeleton.json, cc-batch/chunks.json, cc-batch/violations.json, cc-batch/interpretations.json — the four artifacts from Invariant D
+provider-comparison/ — outputs per Zhi provider
+ui-scans/ — JSON captures of all visible text per page for Invariant A re-verification
+fallback-chain/ — comparison of Layer 1/2/3 outputs from Invariant B
+
+console.log
+Full stdout.
+screenshots/
+Numbered PNGs.
+run-summary.txt
+INTERACTIONS: N
+JUDGE CONCERNS RAISED: M
+CRITICAL INVARIANT VIOLATIONS: K
+  Invariant A (Zhi labels clean): A
+  Invariant B (fallback chain): B
+  Invariant C (separator parsing): C
+  Invariant D (CC three-pass): D
+  Invariant E (CC fail-fast): E
+  Invariant F (F0-F10 coverage): F
+  Invariant G (key normalization): G
+FUNCTION IDS HIT: F0, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10
+HARNESS SANITY FAILURES: J
+Anti-theater sanity checks
+For each interaction:
+
+Every route in expected_routes appears in network_calls. Route-specific.
+r1_input ≥ 10 chars or fill-method with fixture reference for interactive steps.
+Interactive: 3 screenshots, not byte-identical. Navigation-only: 1.
+judge_critique ≥ 30 words.
+UI scan ran and ui_scan block populated.
+For F10 batch (Function 12): all four CC artifacts captured and non-empty.
+For dual-input functions (Functions 7, 8): dual_input_check is populated.
+Aggregate: function_ids_hit includes all of F0–F10 by run end.
+
+If any fail: HARNESS SANITY FAILURES: X, exit code 3.
+Configuration
+jsconst APP_URL = process.env.APP_URL || 'http://localhost:5000';
+const OUTPUT_DIR = `./runs/${new Date().toISOString().replace(/[:.]/g,'-')}`;
+const HEADLESS = process.env.HEADLESS === 'true' || false;
+const TYPE_DELAY_MS = parseInt(process.env.TYPE_DELAY_MS || '15', 10);
+const LIVE_VIEW_PORT = parseInt(process.env.LIVE_VIEW_PORT || '7777', 10);
+const SKIP_FUNCTIONS = (process.env.SKIP_FUNCTIONS || '').split(',').filter(Boolean);
+const F10_BATCH_DOMAINS = parseInt(process.env.F10_BATCH_DOMAINS || '5', 10);
+const F10_BATCH_TIMEOUT_MS = parseInt(process.env.F10_BATCH_TIMEOUT_MS || '600000', 10);
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-4-7';
+Deliverable
+tools/r1/run.mjs + tools/r1/package.json + tools/r1/README.md + the fixture files listed above. Standalone Node project.
+npm start runs full plan. Smoke test: SKIP_FUNCTIONS=12,13,21 npm start (skip F10 batch, F10 fail-fast, and full provider parity loop — these are the expensive ones).
+Startup banner:
+R1 is running.
+Live view:    http://localhost:7777
+Output dir:   ./runs/<timestamp>/
+Watch the live view — especially the Transformer State panel.
+Do not trust summary output alone.
+Finish banner:
+R1 finished.
+Open the report:        ./runs/<...>/report.html
+Open the failures:      ./runs/<...>/failures.md
+Instruction sets diff:  ./runs/<...>/outputs/instruction-sets-before.json vs after.json
+CC batch artifacts:     ./runs/<...>/outputs/cc-batch/
+Provider comparison:    ./runs/<...>/outputs/provider-comparison/
+UI scans:               ./runs/<...>/outputs/ui-scans/
+Raw transcript:         ./runs/<...>/transcript.jsonl
+Raw network log:        ./runs/<...>/network.log
+Exit codes: 0 clean, 1 judge concerns raised, 2 critical invariant violations, 3 harness sanity failed.
+UI selectors identified by inspecting the actual rendered Theory Transformer app. The blueprint provides component file references (function-row.tsx, dual-input-row.tsx, etc.) — find data-testids there or use semantic selectors. Confirm endpoint paths against server/routes.ts; the code is authoritative. The shared/function-keys.ts file is the source of truth for canonical DB keys — R1 reads it at startup to know what valid keys exist.

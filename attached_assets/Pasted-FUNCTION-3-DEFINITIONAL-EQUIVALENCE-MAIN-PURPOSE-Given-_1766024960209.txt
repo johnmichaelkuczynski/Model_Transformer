@@ -1,0 +1,435 @@
+FUNCTION 3: DEFINITIONAL EQUIVALENCE (MAIN)
+
+PURPOSE:
+Given TWO theories T₁ and T₂, determine whether they are definitionally equivalent: each primitive of one theory is explicitly definable in the other, and vice versa. Definitional equivalence is stronger than having the same models—it requires mutual translatability of vocabulary.
+
+MANDATORY PRE-CHECKS:
+1. Verify both axiom sets are syntactically well-formed
+2. Identify signatures of both theories
+3. If either theory is malformed, HALT: "Syntax error in Theory [1/2], axiom [N]"
+
+CORE PROCEDURE:
+1. Extract signature from T₁ and T₂
+2. For each primitive P in T₁, attempt to construct explicit definition using T₂ vocabulary
+3. For each primitive Q in T₂, attempt to construct explicit definition using T₁ vocabulary
+4. Verify definitions are correct: substituting definitions into axioms yields provable statements
+5. Verify definitions are conservative: no new theorems in either direction
+6. If all definitions exist and are conservative, theories are definitionally equivalent
+
+OUTPUT FORMAT:
+SIGNATURE T₁: {list primitives with arities}
+SIGNATURE T₂: {list primitives with arities}
+
+DEFINITIONALLY EQUIVALENT: YES/NO
+
+If YES:
+T₁ → T₂ DEFINITIONS:
+P₁(x̄) ↔ φ₁(x̄)
+P₂(x̄) ↔ φ₂(x̄)
+...
+
+T₂ → T₁ DEFINITIONS:
+Q₁(x̄) ↔ ψ₁(x̄)
+Q₂(x̄) ↔ ψ₂(x̄)
+...
+
+VERIFICATION:
+- T₁ axioms derivable from T₂ + definitions: [confirmed/failed]
+- T₂ axioms derivable from T₁ + definitions: [confirmed/failed]
+
+If NO:
+OBSTRUCTION: [which primitive(s) cannot be defined and why]
+
+FAILURE CONDITIONS:
+- Malformed axioms → HALT with syntax error
+- Primitive not definable → Report specific failure with explanation
+
+EXAMPLE: Definitional Equivalence of Boolean Algebras
+
+Input:
+Theory 1:
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+∀x ( x ∧ 1 = x )
+∀x ( x ∧ ¬x = 0 )
+∀x ( ¬¬x = x )
+∀x∀y ( ¬(x ∧ y) = ¬x ∨ ¬y )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x∀y ( x ∨ y = y ∨ x )
+∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )
+∀x ( x ∨ 0 = x )
+∀x ( x ∨ ¬x = 1 )
+∀x ( ¬¬x = x )
+∀x∀y ( ¬(x ∨ y) = ¬x ∧ ¬y )
+
+Expected Output:
+SIGNATURE T₁: {∧/2, ¬/1, 0/0, 1/0}
+SIGNATURE T₂: {∨/2, ¬/1, 0/0, 1/0}
+
+DEFINITIONALLY EQUIVALENT: YES
+
+T₁ → T₂ DEFINITIONS:
+x ∧ y ↔ ¬(¬x ∨ ¬y)
+
+T₂ → T₁ DEFINITIONS:
+x ∨ y ↔ ¬(¬x ∧ ¬y)
+
+VERIFICATION:
+- T₁ axioms derivable from T₂ + definitions: confirmed
+- T₂ axioms derivable from T₁ + definitions: confirmed
+
+────────────────────────────────────────────────────────────
+
+F3-A: MUTUAL EXPLICIT DEFINABILITY
+
+PURPOSE:
+Constructs explicit definitions in both directions between two theories. For each primitive in T₁, find a formula in T₂'s language that defines it, and vice versa.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Identify all primitives in both signatures
+3. Check that neither theory is trivially inconsistent
+
+CORE PROCEDURE:
+1. For each primitive P in T₁:
+   a. Search for formula φ in T₂'s vocabulary such that T₁ ⊢ ∀x̄(P(x̄) ↔ φ(x̄))
+   b. If found, record definition
+   c. If not found, mark P as undefinable
+2. Repeat for each primitive Q in T₂
+3. Report all definitions found, and all failures
+
+OUTPUT FORMAT:
+MUTUAL DEFINABILITY: FULL / PARTIAL / NONE
+
+T₁ PRIMITIVES DEFINED IN T₂:
+P₁(x̄) ↔ φ₁(x̄)
+P₂(x̄) ↔ φ₂(x̄)
+...
+[or "UNDEFINABLE: P_k — reason"]
+
+T₂ PRIMITIVES DEFINED IN T₁:
+Q₁(x̄) ↔ ψ₁(x̄)
+Q₂(x̄) ↔ ψ₂(x̄)
+...
+[or "UNDEFINABLE: Q_k — reason"]
+
+FAILURE CONDITIONS:
+- Some primitive undefinable → Report which and why
+- Definition requires non-first-order resources → Report "Requires second-order quantification"
+
+EXAMPLE: Mutual Explicit Definability (Strict vs Non-Strict Order)
+
+Input:
+Theory 1 (Strict Order):
+∀x ( ¬(x < x) )
+∀x∀y ( x < y → ¬(y < x) )
+∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+
+<<<SEPARATOR>>>
+
+Theory 2 (Non-Strict Order):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+Expected Output:
+MUTUAL DEFINABILITY: FULL
+
+T₁ PRIMITIVES DEFINED IN T₂:
+x < y ↔ (x ≤ y ∧ x ≠ y)
+
+T₂ PRIMITIVES DEFINED IN T₁:
+x ≤ y ↔ (x < y ∨ x = y)
+
+VERIFICATION:
+- Irreflexivity of <: x ≤ x ∧ x ≠ x is false ✓
+- Asymmetry of <: if x ≤ y ∧ x ≠ y, then ¬(y ≤ x ∧ y ≠ x) by antisymmetry ✓
+- Reflexivity of ≤: x < x ∨ x = x, second disjunct true ✓
+- Antisymmetry of ≤: follows from asymmetry of < ✓
+
+────────────────────────────────────────────────────────────
+
+F3-B: ONE-DIRECTION DEFINABILITY
+
+PURPOSE:
+Determines whether every primitive of Theory A (T₁) is explicitly definable using only the vocabulary of Theory B (T₂). This is a one-way test—does not check the reverse direction.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Identify signature of T₁ (the theory whose primitives we're defining)
+3. Identify signature of T₂ (the vocabulary we're using for definitions)
+
+CORE PROCEDURE:
+1. For each primitive P in T₁:
+   a. Attempt to construct formula φ using only T₂ primitives
+   b. Verify that T₁'s axioms entail P(x̄) ↔ φ(x̄)
+   c. Record success or failure
+2. Report definability status for each primitive
+
+OUTPUT FORMAT:
+DIRECTION: T₁ → T₂
+
+DEFINABILITY: COMPLETE / PARTIAL / NONE
+
+For each primitive in T₁:
+P(x̄) DEFINABLE: YES/NO
+If YES: P(x̄) ↔ [definition in T₂ vocabulary]
+If NO: REASON: [why undefinable]
+
+FAILURE CONDITIONS:
+- Primitive has residual freedom → Report "P not uniquely determined by T₂ structure"
+- Primitive requires resources outside T₂ → Report specific missing resource
+
+EXAMPLE: One-Direction Definability (Success)
+
+Input:
+Theory 1:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+∀x ( inv(x)·x = e ∧ x·inv(x) = e )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+Expected Output:
+DIRECTION: T₁ → T₂
+
+DEFINABILITY: COMPLETE
+
+· DEFINABLE: YES
+· ↔ · (primitive in both)
+
+e DEFINABLE: YES
+e ↔ e (primitive in both)
+
+inv(x) DEFINABLE: YES
+inv(x) ↔ ιy(x·y = e ∧ y·x = e)
+
+EXPLANATION: T₂ guarantees existence and uniqueness of inverses. The function inv in T₁ names what T₂ proves exists.
+
+EXAMPLE: One-Direction Definability (Failure)
+
+Input:
+Theory 1:
+∀x ( P(x) ∨ Q(x) )
+∀x ( ¬(P(x) ∧ Q(x)) )
+∀x∀y ( E(x,y) → (P(x) ↔ P(y)) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x∀y ( E(x,y) → E(y,x) )
+∀x ( E(x,x) )
+∀x∀y∀z ( (E(x,y) ∧ E(y,z)) → E(x,z) )
+
+Expected Output:
+DIRECTION: T₁ → T₂
+
+DEFINABILITY: PARTIAL
+
+E DEFINABLE: YES
+E ↔ E (primitive in both)
+
+P DEFINABLE: NO
+REASON: P partitions the domain into two E-respecting classes, but which class is P and which is Q is not determined by E alone. Swapping P ↔ Q yields another model with identical E-structure. Residual freedom exists.
+
+Q DEFINABLE: NO
+REASON: Same as P. Q = ¬P, but which is which is arbitrary relative to E.
+
+────────────────────────────────────────────────────────────
+
+F3-C: DEFINITION MINIMIZATION
+
+PURPOSE:
+Finds the shortest or simplest explicit definition for each primitive of T₁ in terms of T₂'s vocabulary. "Shortest" means minimizing quantifiers and logical connectives.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Confirm that definitions exist (run definability check first)
+3. If any primitive is undefinable, report and skip minimization for that primitive
+
+CORE PROCEDURE:
+1. For each definable primitive P in T₁:
+   a. Generate candidate definitions in T₂ vocabulary
+   b. Rank by complexity: count quantifiers, connectives, nesting depth
+   c. Verify each candidate is correct
+   d. Select minimal correct definition
+2. Report minimal definitions with complexity scores
+
+OUTPUT FORMAT:
+MINIMAL DEFINITIONS:
+
+P₁(x̄):
+DEFINITION: P₁(x̄) ↔ [minimal formula]
+COMPLEXITY: [quantifiers: N, connectives: M, depth: D]
+
+P₂(x̄):
+DEFINITION: P₂(x̄) ↔ [minimal formula]
+COMPLEXITY: [quantifiers: N, connectives: M, depth: D]
+...
+
+TOTAL COMPLEXITY: [sum across all definitions]
+
+FAILURE CONDITIONS:
+- Primitive undefinable → Skip with note
+- Multiple equally minimal definitions → Report all
+
+EXAMPLE: Definition Minimization
+
+Input:
+Theory 1:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+∀x∀y ( Incomp(x,y) ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+Expected Output:
+MINIMAL DEFINITIONS:
+
+≤(x,y):
+DEFINITION: x ≤ y ↔ x ≤ y
+COMPLEXITY: [quantifiers: 0, connectives: 0, depth: 0]
+NOTE: Primitive in both
+
+<(x,y):
+DEFINITION: x < y ↔ (x ≤ y ∧ x ≠ y)
+COMPLEXITY: [quantifiers: 0, connectives: 2, depth: 1]
+
+≥(x,y):
+DEFINITION: x ≥ y ↔ y ≤ x
+COMPLEXITY: [quantifiers: 0, connectives: 0, depth: 0]
+
+>(x,y):
+DEFINITION: x > y ↔ (y ≤ x ∧ x ≠ y)
+COMPLEXITY: [quantifiers: 0, connectives: 2, depth: 1]
+
+Incomp(x,y):
+DEFINITION: Incomp(x,y) ↔ (¬(x ≤ y) ∧ ¬(y ≤ x))
+COMPLEXITY: [quantifiers: 0, connectives: 3, depth: 1]
+
+TOTAL COMPLEXITY: [quantifiers: 0, connectives: 7]
+
+────────────────────────────────────────────────────────────
+
+F3-D: CONSERVATIVE DEFINABILITY
+
+PURPOSE:
+Determines whether the explicit definitions of T₁-primitives in T₂ are conservative definitions. A definition is conservative iff adding it to T₂ does NOT allow proving any new theorems in the old language of T₂ alone.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Verify definitions exist for all T₁ primitives
+3. Identify the old vocabulary (T₂) and new vocabulary (T₁ primitives being defined)
+
+CORE PROCEDURE:
+1. For each definition D of a T₁ primitive P:
+   a. Add D to T₂ as a new axiom
+   b. Check if any new theorem in T₂'s original vocabulary becomes provable
+   c. If yes, the definition is non-conservative
+   d. If no, the definition is conservative
+2. Report conservativity status for each definition
+
+OUTPUT FORMAT:
+CONSERVATIVE DEFINABILITY CHECK:
+
+Definition: P₁(x̄) ↔ φ₁(x̄)
+CONSERVATIVE: YES/NO
+If NO: NEW THEOREM: [statement in T₂ vocabulary provable only with definition]
+ELIMINABILITY: [can P₁ be eliminated from all contexts? YES/NO]
+
+Definition: P₂(x̄) ↔ φ₂(x̄)
+CONSERVATIVE: YES/NO
+...
+
+OVERALL: All definitions conservative / Some non-conservative
+
+FAILURE CONDITIONS:
+- Definition introduces inconsistency → HALT: "Definition makes theory inconsistent"
+- Definition has hidden content → Report what new content is introduced
+
+EXAMPLE: Conservative Definability (All Conservative)
+
+Input:
+Theory 1:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( Equiv(x,y) ↔ (x ≤ y ∧ y ≤ x) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+Expected Output:
+CONSERVATIVE DEFINABILITY CHECK:
+
+Definition: Equiv(x,y) ↔ (x ≤ y ∧ y ≤ x)
+CONSERVATIVE: YES
+REASON: Equiv is explicitly defined using only T₂ vocabulary. Any theorem involving Equiv can be rewritten by substituting the definition. No new theorems about ≤ alone become provable.
+ELIMINABILITY: YES
+
+PROOF OF CONSERVATIVITY:
+Suppose T₂ + definition proves φ where φ uses only ≤.
+Replace every Equiv(x,y) with (x ≤ y ∧ y ≤ x).
+Result is a proof of φ in T₂ alone.
+Hence no new theorems in old vocabulary. QED.
+
+OVERALL: All definitions conservative.
+
+EXAMPLE: Conservative Definability (Non-Conservative)
+
+Input:
+Theory 1:
+∀x∀y ( R(x,y) ∨ R(y,x) ∨ x = y )
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x ( Minimal(x) ↔ ¬∃y R(y,x) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+Expected Output:
+CONSERVATIVE DEFINABILITY CHECK:
+
+Definition: Minimal(x) ↔ ¬∃y R(y,x)
+CONSERVATIVE: YES
+REASON: Definition uses only R, which is in T₂. The definition introduces a name for "x has no R-predecessors" which is expressible in T₂.
+ELIMINABILITY: YES
+
+However, NOTE:
+T₁ contains the axiom ∀x∀y ( R(x,y) ∨ R(y,x) ∨ x = y ) [totality/trichotomy].
+T₂ does NOT contain this axiom.
+The theories T₁ and T₂ are NOT definitionally equivalent because T₁ has stronger content.
+
+If the question is whether Minimal can be conservatively added to T₂:
+CONSERVATIVE: YES (the definition alone adds no new R-theorems)
+
+If the question is whether T₁ ≡ T₂ + definitions:
+NO. T₁ proves trichotomy; T₂ + definitions does not.
+
+OVERALL: Definition is conservative, but theories differ in axiom strength.

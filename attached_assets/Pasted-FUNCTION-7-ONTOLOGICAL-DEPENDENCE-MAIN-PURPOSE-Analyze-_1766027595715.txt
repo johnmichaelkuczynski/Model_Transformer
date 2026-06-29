@@ -1,0 +1,588 @@
+FUNCTION 7: ONTOLOGICAL DEPENDENCE (MAIN)
+
+PURPOSE:
+Analyze the primitive dependencies in a given theory: which primitives are truly fundamental, which could be eliminated, and the dependency structure among concepts.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify signature: list all primitives with arities
+3. If axioms are malformed, HALT: "Syntax error in axiom [N]: [description]"
+
+CORE PROCEDURE:
+1. Identify all primitives in the signature
+2. For each primitive P, determine:
+   a. Is P definable from other primitives?
+   b. What concepts depend on P?
+   c. What happens if P is removed?
+3. Build dependency graph
+4. Identify fundamental (irreducible) primitives
+5. Identify eliminable primitives
+6. Rank primitives by load-bearing significance
+
+OUTPUT FORMAT:
+SIGNATURE: {list all primitives with arities}
+
+FUNDAMENTAL PRIMITIVES: {list of irreducible concepts}
+
+ELIMINABLE PRIMITIVES: {list with their definitions}
+
+DEPENDENCY GRAPH:
+concept1 → concept2 (concept2 depends on concept1)
+...
+
+LOAD-BEARING RANKING:
+1. [most critical primitive]
+2. [second most critical]
+...
+
+FAILURE CONDITIONS:
+- Malformed axioms → HALT with syntax error
+- Circular dependencies → Report "Circular dependency detected: [cycle]"
+
+**EXAMPLE:** Ontological Dependence (Partial Order with Derived Concepts)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+
+**Expected Output:**
+SIGNATURE: {≤/2, </2, ≥/2, >/2}
+
+FUNDAMENTAL PRIMITIVES: {≤}
+
+ELIMINABLE PRIMITIVES:
+- <: defined as (x ≤ y ∧ x ≠ y)
+- ≥: defined as y ≤ x
+- >: defined as y < x, which reduces to (y ≤ x ∧ y ≠ x)
+
+DEPENDENCY GRAPH:
+≤ → 
+≤ → ≥
+< → >
+
+LOAD-BEARING RANKING:
+1. ≤ (all other concepts depend on it)
+2. < (> depends on it)
+3. ≥ (no dependents)
+4. > (no dependents)
+
+**EXAMPLE:** Ontological Dependence (Group Theory)
+
+**Input:**
+Box A (Theory T):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+**Expected Output:**
+SIGNATURE: {·/2, e/0}
+
+FUNDAMENTAL PRIMITIVES: {·}
+
+ELIMINABLE PRIMITIVES:
+- e: definable as the unique element satisfying ∀x(e·x = x ∧ x·e = x)
+
+DEPENDENCY GRAPH:
+· → e (identity is defined via the operation)
+
+LOAD-BEARING RANKING:
+1. · (the binary operation is the core; everything else derives from it)
+2. e (identity; eliminable but convenient)
+
+NOTE: The inverse operation is implicit (existentially quantified) but could be added as a defined function inv(x) = ιy(x·y = e ∧ y·x = e).
+
+────────────────────────────────────────────────────────────
+
+F7-A: REMOVE ONE PRIMITIVE
+
+PURPOSE:
+For each primitive in the theory, determine what happens if it is removed from the language. Which concepts become undefined? Which axioms become unstatable?
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all primitives
+3. For each primitive, identify all axioms that mention it
+
+CORE PROCEDURE:
+1. For each primitive P:
+   a. Identify axioms containing P
+   b. Identify derived concepts defined using P
+   c. Determine if P is definable from remaining primitives
+   d. Report consequences of removing P
+
+OUTPUT FORMAT:
+For each primitive P:
+
+PRIMITIVE: P
+AXIOMS MENTIONING P: [list]
+DERIVED CONCEPTS USING P: [list]
+DEFINABLE FROM REMAINING: YES/NO
+If YES: DEFINITION: P(x̄) ↔ φ(x̄)
+
+REMOVAL CONSEQUENCES:
+- Axioms lost: [list]
+- Concepts lost: [list]
+- Theory collapses: YES/NO
+
+FAILURE CONDITIONS:
+- Single primitive theory → Report "Cannot remove sole primitive"
+
+**EXAMPLE:** Remove One Primitive (Order Theory)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+**Expected Output:**
+PRIMITIVE: ≤
+AXIOMS MENTIONING ≤: all four axioms
+DERIVED CONCEPTS USING ≤: 
+DEFINABLE FROM REMAINING: NO (< is the only other primitive, and ≤ cannot be recovered from < alone without the definition already present)
+
+REMOVAL CONSEQUENCES:
+- Axioms lost: all four
+- Concepts lost: ≤, and < becomes uninterpretable
+- Theory collapses: YES
+
+PRIMITIVE: 
+AXIOMS MENTIONING <: axiom 4 only
+DERIVED CONCEPTS USING <: none
+DEFINABLE FROM REMAINING: YES
+DEFINITION: x < y ↔ (x ≤ y ∧ x ≠ y)
+
+REMOVAL CONSEQUENCES:
+- Axioms lost: axiom 4
+- Concepts lost: < (but recoverable by definition)
+- Theory collapses: NO (core partial order structure preserved)
+
+**EXAMPLE:** Remove One Primitive (Boolean Algebra)
+
+**Input:**
+Box A (Theory T):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y ( x ∨ y = y ∨ x )
+∀x ( x ∧ 1 = x )
+∀x ( x ∨ 0 = x )
+∀x ( x ∧ ¬x = 0 )
+∀x ( x ∨ ¬x = 1 )
+∀x∀y ( ¬(x ∧ y) = ¬x ∨ ¬y )
+∀x∀y ( ¬(x ∨ y) = ¬x ∧ ¬y )
+
+**Expected Output:**
+PRIMITIVE: ∧
+AXIOMS MENTIONING ∧: axioms 1, 3, 5, 7, 8
+DEFINABLE FROM REMAINING: YES
+DEFINITION: x ∧ y ↔ ¬(¬x ∨ ¬y)
+
+REMOVAL CONSEQUENCES:
+- Axioms lost: those mentioning ∧ (but recoverable via definition)
+- Theory collapses: NO
+
+PRIMITIVE: ∨
+AXIOMS MENTIONING ∨: axioms 2, 4, 6, 7, 8
+DEFINABLE FROM REMAINING: YES
+DEFINITION: x ∨ y ↔ ¬(¬x ∧ ¬y)
+
+REMOVAL CONSEQUENCES:
+- Axioms lost: those mentioning ∨ (but recoverable via definition)
+- Theory collapses: NO
+
+PRIMITIVE: ¬
+AXIOMS MENTIONING ¬: axioms 5, 6, 7, 8
+DEFINABLE FROM REMAINING: NO (negation cannot be defined from ∧, ∨, 0, 1 alone in general)
+
+REMOVAL CONSEQUENCES:
+- Axioms lost: complement and De Morgan laws
+- Theory collapses: PARTIAL (reduces to distributive lattice)
+
+────────────────────────────────────────────────────────────
+
+F7-B: MINIMAL PRIMITIVE SET
+
+PURPOSE:
+Find the smallest set of primitives from which all other concepts in the theory can be defined. This is the minimal generating set for the conceptual scheme.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all primitives
+3. Build definability relationships
+
+CORE PROCEDURE:
+1. List all primitives P₁, P₂, ..., Pₙ
+2. For each subset S of primitives:
+   a. Check if all primitives not in S are definable from S
+   b. If yes, S is a generating set
+3. Find minimal generating sets (smallest cardinality)
+4. Report all minimal sets if multiple exist
+
+OUTPUT FORMAT:
+ALL PRIMITIVES: {list}
+
+MINIMAL PRIMITIVE SET(S):
+Option 1: {P₁, P₂, ...}
+Definitions of eliminated primitives:
+- Pₖ ↔ [formula in terms of Option 1 primitives]
+...
+
+Option 2 (if exists): {Q₁, Q₂, ...}
+...
+
+MINIMUM SIZE: N primitives
+
+FAILURE CONDITIONS:
+- No reduction possible → Report "All primitives are independent"
+- Multiple incomparable minimal sets → Report all
+
+**EXAMPLE:** Minimal Primitive Set (Order Relations)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+
+**Expected Output:**
+ALL PRIMITIVES: {≤, <, ≥, >}
+
+MINIMAL PRIMITIVE SET(S):
+
+Option 1: {≤}
+Definitions of eliminated primitives:
+- x < y ↔ (x ≤ y ∧ x ≠ y)
+- x ≥ y ↔ y ≤ x
+- x > y ↔ (y ≤ x ∧ x ≠ y)
+
+Option 2: {<}
+Definitions of eliminated primitives:
+- x ≤ y ↔ (x < y ∨ x = y)
+- x ≥ y ↔ (y < x ∨ x = y)
+- x > y ↔ y < x
+
+MINIMUM SIZE: 1 primitive
+
+**EXAMPLE:** Minimal Primitive Set (Boolean Algebra)
+
+**Input:**
+Box A (Theory T):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y ( x ∨ y = y ∨ x )
+∀x ( x ∧ 1 = x )
+∀x ( x ∨ 0 = x )
+∀x ( x ∧ ¬x = 0 )
+∀x ( x ∨ ¬x = 1 )
+
+**Expected Output:**
+ALL PRIMITIVES: {∧, ∨, ¬, 0, 1}
+
+MINIMAL PRIMITIVE SET(S):
+
+Option 1: {∧, ¬, 1}
+Definitions:
+- x ∨ y ↔ ¬(¬x ∧ ¬y)
+- 0 ↔ ¬1
+
+Option 2: {∨, ¬, 0}
+Definitions:
+- x ∧ y ↔ ¬(¬x ∨ ¬y)
+- 1 ↔ ¬0
+
+Option 3: {NAND} (Sheffer stroke)
+Definitions:
+- ¬x ↔ x NAND x
+- x ∧ y ↔ (x NAND y) NAND (x NAND y)
+- x ∨ y ↔ (x NAND x) NAND (y NAND y)
+- 0 ↔ x NAND ¬x for any x... [requires care]
+
+MINIMUM SIZE: 1 primitive (using NAND or NOR), or 3 primitives (using standard operations)
+
+────────────────────────────────────────────────────────────
+
+F7-C: REPLACEMENT TEST
+
+PURPOSE:
+For each primitive, find an alternative concept that could REPLACE it as a primitive while keeping the same expressive power.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all primitives
+3. Identify potential replacement candidates (derived concepts or alternative formulations)
+
+CORE PROCEDURE:
+1. For each primitive P:
+   a. Identify candidate replacements R (concepts definable from P, or alternative primitives)
+   b. Check if P is definable from R + remaining primitives
+   c. If yes, R can replace P
+   d. Report all valid replacements
+
+OUTPUT FORMAT:
+For each primitive P:
+
+PRIMITIVE: P
+CANDIDATE REPLACEMENTS:
+- R₁: P definable as [formula]
+- R₂: P definable as [formula]
+...
+
+VALID REPLACEMENTS: [list]
+INVALID CANDIDATES: [list with reasons]
+
+FAILURE CONDITIONS:
+- No replacement exists → Report "P is irreplaceable"
+
+**EXAMPLE:** Replacement Test (Order Theory)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+**Expected Output:**
+PRIMITIVE: ≤
+
+CANDIDATE REPLACEMENTS:
+- < (strict order): ≤ definable as (x < y ∨ x = y)
+- ≥ (converse): ≤ definable as y ≥ x
+- ∦ (comparability): ≤ NOT directly definable
+
+VALID REPLACEMENTS: <, ≥
+INVALID CANDIDATES: ∦ (comparability alone doesn't determine direction)
+
+REPLACEMENT DETAILS:
+
+Using < instead of ≤:
+NEW AXIOMS:
+∀x ( ¬(x < x) )
+∀x∀y ( x < y → ¬(y < x) )
+∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+DEFINITION: x ≤ y ↔ (x < y ∨ x = y)
+
+Using ≥ instead of ≤:
+NEW AXIOMS:
+∀x ( x ≥ x )
+∀x∀y ( (x ≥ y ∧ y ≥ x) → x = y )
+∀x∀y∀z ( (x ≥ y ∧ y ≥ z) → x ≥ z )
+DEFINITION: x ≤ y ↔ y ≥ x
+
+**EXAMPLE:** Replacement Test (Set Theory Fragment)
+
+**Input:**
+Box A (Theory T):
+∀x∀y ( x = y ↔ ∀z(z ∈ x ↔ z ∈ y) )
+∀x∀y ( x ⊆ y ↔ ∀z(z ∈ x → z ∈ y) )
+
+**Expected Output:**
+PRIMITIVE: ∈
+
+CANDIDATE REPLACEMENTS:
+- ⊆ (subset): Can ∈ be defined from ⊆?
+  Test: x ∈ y ↔ {x} ⊆ y
+  Problem: {x} requires ∈ to define
+  Result: NOT directly replaceable without additional structure
+
+VALID REPLACEMENTS: none without additional axioms
+INVALID CANDIDATES: ⊆ (circular dependency on ∈)
+
+PRIMITIVE: ⊆
+
+CANDIDATE REPLACEMENTS:
+- ∈: ⊆ definable as ∀z(z ∈ x → z ∈ y)
+
+VALID REPLACEMENTS: not applicable (⊆ is already derived from ∈)
+
+────────────────────────────────────────────────────────────
+
+F7-D: LOAD-BEARING ANALYSIS
+
+PURPOSE:
+Identify which primitives are "LOAD-BEARING" (removing them collapses large parts of the theory) vs. "PERIPHERAL" (removing them affects little).
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all primitives
+3. Build complete dependency graph
+
+CORE PROCEDURE:
+1. For each primitive P:
+   a. Count axioms that mention P
+   b. Count derived concepts that depend on P
+   c. Compute load score = (axioms using P) + (concepts depending on P)
+   d. Determine if theory survives P's removal
+2. Classify primitives:
+   - LOAD-BEARING: high load score, theory collapses without it
+   - SUPPORTING: medium load score, theory weakened without it
+   - PERIPHERAL: low load score, theory largely intact without it
+
+OUTPUT FORMAT:
+LOAD-BEARING ANALYSIS:
+
+PRIMITIVE: P₁
+AXIOMS USING: N
+CONCEPTS DEPENDING: M
+LOAD SCORE: N + M
+REMOVAL IMPACT: [collapses / weakens / minimal]
+CLASSIFICATION: LOAD-BEARING / SUPPORTING / PERIPHERAL
+
+PRIMITIVE: P₂
+...
+
+SUMMARY:
+LOAD-BEARING: [list]
+SUPPORTING: [list]
+PERIPHERAL: [list]
+
+FAILURE CONDITIONS:
+- All primitives equally critical → Report "Uniformly load-bearing theory"
+
+**EXAMPLE:** Load-Bearing Analysis (Extended Order Theory)
+
+**Input:**
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+∀x∀y ( x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+∀x ( Max(x) ↔ ∀y(y ≤ x ∨ y ∥ x) )
+∀x ( Min(x) ↔ ∀y(x ≤ y ∨ x ∥ y) )
+
+**Expected Output:**
+LOAD-BEARING ANALYSIS:
+
+PRIMITIVE: ≤
+AXIOMS USING: 3 core axioms + appears in 6 definitions
+CONCEPTS DEPENDING: <, ≥, >, ∥, Max, Min (all 6)
+LOAD SCORE: 9
+REMOVAL IMPACT: collapses (entire theory depends on ≤)
+CLASSIFICATION: LOAD-BEARING
+
+PRIMITIVE: 
+AXIOMS USING: 1 (its definition)
+CONCEPTS DEPENDING: > (1)
+LOAD SCORE: 2
+REMOVAL IMPACT: minimal (recoverable from ≤)
+CLASSIFICATION: PERIPHERAL
+
+PRIMITIVE: ≥
+AXIOMS USING: 1 (its definition)
+CONCEPTS DEPENDING: 0
+LOAD SCORE: 1
+REMOVAL IMPACT: minimal (recoverable from ≤)
+CLASSIFICATION: PERIPHERAL
+
+PRIMITIVE: >
+AXIOMS USING: 1 (its definition)
+CONCEPTS DEPENDING: 0
+LOAD SCORE: 1
+REMOVAL IMPACT: minimal (recoverable from <, which is recoverable from ≤)
+CLASSIFICATION: PERIPHERAL
+
+PRIMITIVE: ∥
+AXIOMS USING: 1 (its definition) + appears in Max, Min
+CONCEPTS DEPENDING: Max, Min (2)
+LOAD SCORE: 3
+REMOVAL IMPACT: weakens (Max and Min become harder to state)
+CLASSIFICATION: SUPPORTING
+
+PRIMITIVE: Max
+AXIOMS USING: 1 (its definition)
+CONCEPTS DEPENDING: 0
+LOAD SCORE: 1
+REMOVAL IMPACT: minimal
+CLASSIFICATION: PERIPHERAL
+
+PRIMITIVE: Min
+AXIOMS USING: 1 (its definition)
+CONCEPTS DEPENDING: 0
+LOAD SCORE: 1
+REMOVAL IMPACT: minimal
+CLASSIFICATION: PERIPHERAL
+
+SUMMARY:
+LOAD-BEARING: ≤
+SUPPORTING: ∥
+PERIPHERAL: <, ≥, >, Max, Min
+
+**EXAMPLE:** Load-Bearing Analysis (Ring Theory)
+
+**Input:**
+Box A (Theory T):
+∀x∀y∀z ( (x + y) + z = x + (y + z) )
+∀x ( x + 0 = x )
+∀x ( x + (−x) = 0 )
+∀x∀y ( x + y = y + x )
+∀x∀y∀z ( (x · y) · z = x · (y · z) )
+∀x ( x · 1 = x ∧ 1 · x = x )
+∀x∀y∀z ( x · (y + z) = x · y + x · z )
+∀x∀y∀z ( (x + y) · z = x · z + y · z )
+
+**Expected Output:**
+LOAD-BEARING ANALYSIS:
+
+PRIMITIVE: +
+AXIOMS USING: 6 (add. assoc, identity, inverse, commut., both distrib.)
+CONCEPTS DEPENDING: − (implicitly)
+LOAD SCORE: 7
+REMOVAL IMPACT: collapses (additive structure lost)
+CLASSIFICATION: LOAD-BEARING
+
+PRIMITIVE: ·
+AXIOMS USING: 4 (mult. assoc, identity, both distrib.)
+CONCEPTS DEPENDING: none explicit
+LOAD SCORE: 4
+REMOVAL IMPACT: collapses (multiplicative structure lost)
+CLASSIFICATION: LOAD-BEARING
+
+PRIMITIVE: 0
+AXIOMS USING: 2 (add. identity, inverse)
+CONCEPTS DEPENDING: none
+LOAD SCORE: 2
+REMOVAL IMPACT: weakens (but 0 is definable as x + (−x) for any x)
+CLASSIFICATION: SUPPORTING
+
+PRIMITIVE: 1
+AXIOMS USING: 1 (mult. identity)
+CONCEPTS DEPENDING: none
+LOAD SCORE: 1
+REMOVAL IMPACT: weakens (lose multiplicative identity; get rng not ring)
+CLASSIFICATION: SUPPORTING
+
+PRIMITIVE: − (negation)
+AXIOMS USING: 1 (inverse axiom)
+CONCEPTS DEPENDING: none
+LOAD SCORE: 1
+REMOVAL IMPACT: weakens (but − is definable as the unique inverse)
+CLASSIFICATION: PERIPHERAL
+
+SUMMARY:
+LOAD-BEARING: +, ·
+SUPPORTING: 0, 1
+PERIPHERAL: −

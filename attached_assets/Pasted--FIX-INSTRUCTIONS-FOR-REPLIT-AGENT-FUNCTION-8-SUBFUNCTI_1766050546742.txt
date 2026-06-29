@@ -1,0 +1,82 @@
+**FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 8 SUBFUNCTIONS**
+
+---
+
+## INVERT ONTOLOGY
+
+**PROBLEM:** When input has no explicit derived concept, function returns input unchanged. This defeats the purpose.
+
+**WHAT THE FUNCTION SHOULD DO:** 
+1. If no derived concept is explicit, CONSTRUCT one from the primitive (complement, closure, strict/non-strict dual, etc.)
+2. Make that constructed concept the NEW primitive
+3. Define the ORIGINAL primitive from the new one
+4. Rewrite axioms using the new primitive
+
+**EXAMPLE OF CORRECT BEHAVIOR:**
+- Input has primitive R (equivalence relation)
+- Function constructs derived concept: S(x,y) ↔ R(x,y) ∧ x≠y (strict part)
+- Output: S is new primitive, R(x,y) ↔ S(x,y) ∨ x=y, axioms rewritten for S
+
+**RULE:** Never return input unchanged. Always produce an inversion.
+
+**TESTS (output the answers):**
+
+TEST 1:
+```
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+```
+
+TEST 2:
+```
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+```
+
+TEST 3:
+```
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+```
+
+---
+
+## BEHAVIORAL RECONSTRUCTION
+
+**PROBLEM:** Function treats all relations as intrinsic and eliminates everything, returning empty theory.
+
+**WHAT THE FUNCTION SHOULD DO:**
+1. Binary/n-ary relations (arity ≥ 2) are BEHAVIORAL by default—they describe observable relationships
+2. Unary predicates about hidden internal states are INTRINSIC (e.g., HasSoul, IsConscious)
+3. Operations and relations between objects are testable/observable = behavioral
+4. If all primitives are behavioral, return theory unchanged with note: "All primitives are behavioral."
+
+**RULE:** Never return empty theory. Never eliminate relations just because no classification was given.
+
+**TESTS (output the answers):**
+
+TEST 1:
+```
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+```
+
+TEST 2:
+```
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+```
+
+TEST 3:
+```
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+```
+
+---

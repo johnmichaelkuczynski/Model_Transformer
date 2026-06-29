@@ -1,0 +1,455 @@
+FUNCTION 7: ONTOLOGICAL DEPENDENCE
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Analyze the primitive dependencies within a theory. Determine how the primitives relate to each other and which are most fundamental.
+
+OUTPUT FORMAT:
+1. SIGNATURE: [all primitives with arities]
+2. DEPENDENCY ANALYSIS:
+   - INDEPENDENT PRIMITIVES: [primitives that don't depend on others]
+   - DEPENDENT PRIMITIVES: [primitives that require others]
+   - DEPENDENCY STRUCTURE: [how primitives interrelate]
+3. ONTOLOGICAL RANKING: [primitives ordered by fundamentality]
+4. MINIMAL GENERATING SET: [smallest set from which all can be derived]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. SIGNATURE: { ≤/2 }
+2. DEPENDENCY ANALYSIS:
+   - INDEPENDENT PRIMITIVES: { ≤ }
+   - DEPENDENT PRIMITIVES: (none)
+   - DEPENDENCY STRUCTURE: Single primitive, no internal dependencies
+3. ONTOLOGICAL RANKING:
+   1. ≤ (sole primitive, maximally fundamental)
+4. MINIMAL GENERATING SET: { ≤ }
+   - Already minimal; single primitive theory
+
+SAMPLE INPUT (MULTIPLE PRIMITIVES):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT (MULTIPLE PRIMITIVES):
+1. SIGNATURE: { ·/2, e/0 }
+2. DEPENDENCY ANALYSIS:
+   - INDEPENDENT PRIMITIVES: { · }
+   - DEPENDENT PRIMITIVES: { e } — e is characterized in terms of ·
+   - DEPENDENCY STRUCTURE:
+     - · is primitive operation
+     - e is defined implicitly as the identity for ·
+     - Inverse function (implicit) depends on both · and e
+3. ONTOLOGICAL RANKING:
+   1. · (most fundamental: operation itself)
+   2. e (depends on ·: identity element for the operation)
+   3. ⁻¹ (implicit, depends on · and e)
+4. MINIMAL GENERATING SET: { · }
+   - e is definable as the unique identity
+   - However, e is often kept as primitive for convenience
+
+=======================================================================
+SUBFUNCTION: REMOVE ONE PRIMITIVE
+=======================================================================
+
+TASK: Remove the first/main primitive and analyze what collapses. Report which axioms become unstatable and which theorems are lost.
+
+OUTPUT FORMAT:
+1. PRIMITIVE TO REMOVE: [which primitive]
+2. ORIGINAL THEORY:
+   - SIGNATURE: [all primitives]
+   - AXIOMS: [all axioms]
+3. AFTER REMOVAL:
+   - REMAINING SIGNATURE: [primitives left]
+   - UNSTATABLE AXIOMS: [axioms that can no longer be expressed]
+   - SURVIVING AXIOMS: [axioms still expressible]
+4. LOST THEOREMS: [important consequences that vanish]
+5. RECOVERABILITY: [can the removed primitive be reconstructed?]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. PRIMITIVE TO REMOVE: ≤
+2. ORIGINAL THEORY:
+   - SIGNATURE: { ≤/2 }
+   - AXIOMS:
+     1. ∀x ( x ≤ x )
+     2. ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+     3. ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+3. AFTER REMOVAL:
+   - REMAINING SIGNATURE: { } (empty, only logical symbols remain)
+   - UNSTATABLE AXIOMS:
+     1. ∀x ( x ≤ x ) — cannot state, ≤ undefined
+     2. ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y ) — cannot state
+     3. ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z ) — cannot state
+   - SURVIVING AXIOMS: (none)
+4. LOST THEOREMS:
+   - All theorems about ordering are lost
+   - No non-trivial consequences remain (only pure logic)
+5. RECOVERABILITY: NO
+   - ≤ is the only primitive
+   - Cannot reconstruct any order structure from empty signature
+   - Theory collapses completely
+
+SAMPLE INPUT (MULTIPLE PRIMITIVES):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT (MULTIPLE PRIMITIVES):
+1. PRIMITIVE TO REMOVE: · (the binary operation)
+2. ORIGINAL THEORY:
+   - SIGNATURE: { ·/2, e/0 }
+   - AXIOMS: Group axioms
+3. AFTER REMOVAL:
+   - REMAINING SIGNATURE: { e/0 }
+   - UNSTATABLE AXIOMS:
+     1. ∀x∀y∀z ( (x·y)·z = x·(y·z) ) — uses ·
+     2. ∃e∀x ( e·x = x ∧ x·e = x ) — uses ·
+     3. ∀x∃y ( x·y = e ∧ y·x = e ) — uses ·
+   - SURVIVING AXIOMS: (none that mention only e)
+4. LOST THEOREMS:
+   - All group-theoretic theorems
+   - Uniqueness of identity
+   - Uniqueness of inverses
+   - Cancellation laws
+5. RECOVERABILITY: NO
+   - · is essential; e alone is just a constant
+   - Cannot define multiplication from a bare constant
+   - Theory collapses to trivial theory of a single named element
+
+SAMPLE INPUT (PARTIAL COLLAPSE):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+SAMPLE OUTPUT (PARTIAL COLLAPSE):
+1. PRIMITIVE TO REMOVE: ≤
+2. ORIGINAL THEORY:
+   - SIGNATURE: { ≤/2, </2 }
+   - AXIOMS: Partial order + strict order definition
+3. AFTER REMOVAL:
+   - REMAINING SIGNATURE: { </2 }
+   - UNSTATABLE AXIOMS:
+     1. ∀x ( x ≤ x ) — uses ≤
+     2. ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y ) — uses ≤
+     3. ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z ) — uses ≤
+     4. ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) ) — uses ≤
+   - SURVIVING AXIOMS: (none directly, but < remains available)
+4. LOST THEOREMS:
+   - Reflexivity of ≤
+   - Antisymmetry
+   - Transitivity of ≤
+5. RECOVERABILITY: PARTIAL
+   - Can define ≤ from <: x ≤ y ↔ (x < y ∨ x = y)
+   - Would need to add axioms for < (irreflexivity, asymmetry, transitivity)
+   - Theory is recoverable if < is properly axiomatized
+
+RULES:
+1. Identify the main/first primitive
+2. Remove it from the signature
+3. Analyze which axioms become ill-formed
+4. Identify lost theorems
+5. Assess whether the primitive is recoverable from what remains
+
+=======================================================================
+SUBFUNCTION: MINIMAL PRIMITIVE SET
+=======================================================================
+
+TASK: Find the smallest subset of primitives that keeps the theory functional. All other primitives must be definable from this set.
+
+OUTPUT FORMAT:
+1. ORIGINAL SIGNATURE: [all primitives]
+2. MINIMAL PRIMITIVE SET: [smallest sufficient subset]
+3. DEFINITIONS OF REMOVED PRIMITIVES: [how each is defined]
+4. PROOF OF MINIMALITY: [why no smaller set works]
+5. ALTERNATIVE MINIMAL SETS: [other equally small options, if any]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+∀x∀y ( x > y ↔ y < x )
+
+SAMPLE OUTPUT:
+1. ORIGINAL SIGNATURE: { ≤/2, </2, ≥/2, >/2 }
+2. MINIMAL PRIMITIVE SET: { ≤/2 }
+3. DEFINITIONS OF REMOVED PRIMITIVES:
+   - x < y ↔ (x ≤ y ∧ x ≠ y)
+   - x ≥ y ↔ y ≤ x
+   - x > y ↔ (y ≤ x ∧ x ≠ y)  [or: y < x]
+4. PROOF OF MINIMALITY:
+   - Need at least one primitive to express any order relation
+   - ≤ alone suffices to define all others
+   - Cannot reduce to zero primitives (need something to state axioms about)
+   - Therefore { ≤ } is minimal
+5. ALTERNATIVE MINIMAL SETS:
+   - { < } also works: x ≤ y ↔ (x < y ∨ x = y), etc.
+   - { ≥ } also works: x ≤ y ↔ y ≥ x, etc.
+   - { > } also works: x ≤ y ↔ (y > x ∨ x = y), etc.
+   - All four singleton sets are minimal alternatives
+
+SAMPLE INPUT (BOOLEAN):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y ( x ∨ y = y ∨ x )
+∀x ( x ∧ 1 = x )
+∀x ( x ∨ 0 = x )
+∀x ( x ∧ ¬x = 0 )
+∀x ( x ∨ ¬x = 1 )
+∀x∀y ( x → y ↔ ¬x ∨ y )
+∀x∀y ( x ↔ y ↔ (x → y) ∧ (y → x) )
+
+SAMPLE OUTPUT (BOOLEAN):
+1. ORIGINAL SIGNATURE: { ∧/2, ∨/2, ¬/1, 0/0, 1/0, →/2, ↔/2 }
+2. MINIMAL PRIMITIVE SET: { ↑/2 } (NAND)
+   - Or equivalently: { ↓/2 } (NOR)
+3. DEFINITIONS OF REMOVED PRIMITIVES:
+   - ¬x = x ↑ x
+   - x ∧ y = (x ↑ y) ↑ (x ↑ y)
+   - x ∨ y = (x ↑ x) ↑ (y ↑ y)
+   - x → y = x ↑ (y ↑ y)
+   - x ↔ y = ((x ↑ y) ↑ (x ↑ y)) ↑ ((x ↑ x) ↑ (y ↑ y)) [complex]
+   - 0 = x ∧ ¬x for any x
+   - 1 = x ∨ ¬x for any x
+4. PROOF OF MINIMALITY:
+   - Single binary connective NAND is functionally complete
+   - Cannot reduce to zero primitives
+   - Unary connectives alone are not complete
+   - Therefore one binary connective is minimal
+5. ALTERNATIVE MINIMAL SETS:
+   - { ↓ } (NOR): equally minimal, dual to NAND
+   - { ∧, ¬ }: minimal 2-element set
+   - { ∨, ¬ }: minimal 2-element set
+   - { →, ⊥ }: minimal 2-element set
+
+SAMPLE INPUT (ALREADY MINIMAL):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT (ALREADY MINIMAL):
+1. ORIGINAL SIGNATURE: { R/2 }
+2. MINIMAL PRIMITIVE SET: { R/2 }
+3. DEFINITIONS OF REMOVED PRIMITIVES: (none removed)
+4. PROOF OF MINIMALITY:
+   - Single primitive already
+   - Cannot express equivalence relation with zero primitives
+   - R is essential and irreducible
+5. ALTERNATIVE MINIMAL SETS: (none — only one primitive exists)
+
+RULES:
+1. List all primitives in the original signature
+2. Identify which primitives are definable from others
+3. Find the smallest set from which all others are definable
+4. Prove that no smaller set suffices
+5. List alternative minimal sets if they exist
+
+=======================================================================
+SUBFUNCTION: REPLACEMENT TEST
+=======================================================================
+
+TASK: For the main/first primitive, attempt to replace it with a definable surrogate constructed from other primitives. Show the replacement or prove it impossible.
+
+OUTPUT FORMAT:
+1. PRIMITIVE TO REPLACE: [which primitive]
+2. AVAILABLE RESOURCES: [other primitives/concepts available]
+3. REPLACEMENT POSSIBLE: YES or NO
+4. IF YES:
+   - SURROGATE DEFINITION: [how to define the primitive from others]
+   - VERIFICATION: [proof that surrogate works]
+5. IF NO:
+   - IMPOSSIBILITY PROOF: [why no surrogate exists]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+SAMPLE OUTPUT:
+1. PRIMITIVE TO REPLACE: ≤
+2. AVAILABLE RESOURCES: { < } (defined, but could be taken as primitive)
+3. REPLACEMENT POSSIBLE: YES
+4. SURROGATE DEFINITION:
+   - x ≤ y ↔ (x < y ∨ x = y)
+5. VERIFICATION:
+   - Reflexivity: x ≤ x ↔ (x < x ∨ x = x) ↔ (⊥ ∨ ⊤) ↔ ⊤ ✓
+   - Antisymmetry: If x ≤ y and y ≤ x with x ≠ y, then x < y and y < x.
+     But < is asymmetric, so this is impossible. ✓
+   - Transitivity: If x ≤ y and y ≤ z, case analysis:
+     - x < y and y < z: then x < z, so x ≤ z ✓
+     - x = y: then x ≤ z = y ≤ z ✓
+     - y = z: then x ≤ z = x ≤ y ✓
+   - Surrogate definition is valid
+
+SAMPLE INPUT (IMPOSSIBLE REPLACEMENT):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT (IMPOSSIBLE REPLACEMENT):
+1. PRIMITIVE TO REPLACE: R
+2. AVAILABLE RESOURCES: { } (no other primitives)
+3. REPLACEMENT POSSIBLE: NO
+4. IMPOSSIBILITY PROOF:
+   - R is the only primitive in the signature
+   - No other symbols are available to construct a surrogate
+   - Cannot define R from the empty set
+   - Logical symbols alone (=, ∧, ∨, etc.) cannot create a non-trivial equivalence relation
+   - R is irreplaceable in this theory
+
+SAMPLE INPUT (PARTIAL REPLACEMENT):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT (PARTIAL REPLACEMENT):
+1. PRIMITIVE TO REPLACE: · (binary operation)
+2. AVAILABLE RESOURCES: { e } (identity constant)
+3. REPLACEMENT POSSIBLE: NO
+4. IMPOSSIBILITY PROOF:
+   - e is a constant (0-ary)
+   - Cannot define a binary operation from a constant alone
+   - Need at least one function or relation symbol
+   - · is essential and irreplaceable from {e}
+   - However, if we had inverse function ⁻¹, we could potentially express · differently
+
+RULES:
+1. Identify the primitive to be replaced
+2. List all other available primitives and defined concepts
+3. Attempt to construct an equivalent definition
+4. If successful, verify the definition preserves all axioms
+5. If impossible, explain why no surrogate can work
+
+=======================================================================
+SUBFUNCTION: LOAD-BEARING RANKING
+=======================================================================
+
+TASK: Rank all primitives from most to least ontologically important. Score by how many axioms and theorems depend on each.
+
+OUTPUT FORMAT:
+1. PRIMITIVES: [list all primitives]
+2. RANKING CRITERIA:
+   - Axiom count: [how many axioms mention each primitive]
+   - Theorem dependency: [how many key theorems require each]
+   - Definability: [how many concepts are defined from each]
+3. RANKED LIST: [primitives ordered by importance]
+4. LOAD-BEARING ANALYSIS: [which are essential vs. eliminable]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ≥ y ↔ y ≤ x )
+
+SAMPLE OUTPUT:
+1. PRIMITIVES: { ≤, <, ≥ }
+2. RANKING CRITERIA:
+   - Axiom count:
+     - ≤: appears in 5 axioms (all of them)
+     - <: appears in 1 axiom (its definition)
+     - ≥: appears in 1 axiom (its definition)
+   - Theorem dependency:
+     - ≤: all theorems about order depend on it
+     - <: theorems about strict order depend on it (but derivable from ≤)
+     - ≥: theorems about converse order (but derivable from ≤)
+   - Definability:
+     - ≤: defines <, ≥, and implicitly >
+     - <: defines > (if taken as primitive)
+     - ≥: defines ≤ (if taken as primitive)
+3. RANKED LIST:
+   1. ≤ — Score: HIGH (5 axioms, all theorems, defines 3 concepts)
+   2. < — Score: LOW (1 axiom, derived concept)
+   3. ≥ — Score: LOW (1 axiom, derived concept)
+4. LOAD-BEARING ANALYSIS:
+   - ≤ is ESSENTIAL: removing it collapses the theory
+   - < is ELIMINABLE: purely defined, can be removed
+   - ≥ is ELIMINABLE: purely defined, can be removed
+   - Minimal theory needs only ≤
+
+SAMPLE INPUT (MULTIPLE ESSENTIAL):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y ( x ∨ y = y ∨ x )
+∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )
+∀x∀y ( x ∧ (x ∨ y) = x )
+∀x∀y ( x ∨ (x ∧ y) = x )
+∀x ( x ∧ ¬x = 0 )
+∀x ( x ∨ ¬x = 1 )
+
+SAMPLE OUTPUT (MULTIPLE ESSENTIAL):
+1. PRIMITIVES: { ∧, ∨, ¬, 0, 1 }
+2. RANKING CRITERIA:
+   - Axiom count:
+     - ∧: 4 axioms
+     - ∨: 4 axioms
+     - ¬: 2 axioms
+     - 0: 1 axiom
+     - 1: 1 axiom
+   - Definability:
+     - { ∧, ¬ } can define everything else
+     - { ∨, ¬ } can define everything else
+     - ¬ alone cannot define ∧ or ∨
+     - 0, 1 are definable from ∧, ∨, ¬
+3. RANKED LIST:
+   1. ∧ — Score: HIGH (4 axioms, can co-generate with ¬)
+   2. ∨ — Score: HIGH (4 axioms, can co-generate with ¬)
+   3. ¬ — Score: MEDIUM-HIGH (2 axioms, essential for completeness)
+   4. 0 — Score: LOW (1 axiom, definable as x ∧ ¬x)
+   5. 1 — Score: LOW (1 axiom, definable as x ∨ ¬x)
+4. LOAD-BEARING ANALYSIS:
+   - ∧ is ESSENTIAL (with ¬): needed for functional completeness
+   - ∨ is ELIMINABLE if ∧ and ¬ present
+   - ¬ is ESSENTIAL: no way to express negation without it
+   - 0 is ELIMINABLE: x ∧ ¬x
+   - 1 is ELIMINABLE: x ∨ ¬x
+   - Minimal sets: {∧, ¬} or {∨, ¬}
+
+SAMPLE INPUT (SINGLE PRIMITIVE):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT (SINGLE PRIMITIVE):
+1. PRIMITIVES: { R }
+2. RANKING CRITERIA:
+   - Axiom count: R appears in all 3 axioms
+   - Theorem dependency: all theorems depend on R
+   - Definability: no other concepts defined
+3. RANKED LIST:
+   1. R — Score: MAXIMAL (sole primitive, everything depends on it)
+4. LOAD-BEARING ANALYSIS:
+   - R is the ONLY primitive
+   - R is trivially ESSENTIAL
+   - No ranking possible with single element
+
+RULES:
+1. Count axiom occurrences for each primitive
+2. Assess theorem dependencies
+3. Evaluate definability (what can be defined from what)
+4. Rank by combined load-bearing score
+5. Classify as ESSENTIAL (cannot be removed) or ELIMINABLE (can be defined away)
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 7 SUBFUNCTIONS
+=======================================================================
+
+1. Ontological dependence is about which concepts are more fundamental
+2. A primitive is load-bearing if many axioms/theorems mention it
+3. A primitive is eliminable if it can be defined from others
+4. Minimal primitive sets are not unique—there may be alternatives
+5. Removing an essential primitive collapses the theory
+6. Rankings should consider both axiom count and definability
+7. Always assess recoverability when removing primitives

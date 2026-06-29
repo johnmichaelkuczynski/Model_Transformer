@@ -1,0 +1,238 @@
+FUNCTION 0: CUSTOM ANALYSIS
+
+=======================================================================
+MAIN FUNCTION (AUTO-ANALYZE)
+=======================================================================
+
+TASK: Perform comprehensive automatic analysis of the input axiom set.
+
+OUTPUT FORMAT:
+1. STRUCTURE IDENTIFIED: [what kind of mathematical structure the axioms define]
+2. SIGNATURE: [list of primitives with arities]
+3. CONSISTENCY CHECK: [consistent or inconsistent, with justification]
+4. MODEL FOUND: [concrete domain and interpretation that satisfies the axioms]
+5. VERIFICATION: [check each axiom holds in the model]
+6. CLASSIFICATION: [standard name for this structure if applicable]
+7. SIGNIFICANCE: [why this structure matters]
+
+SAMPLE INPUT:
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. STRUCTURE IDENTIFIED: Equivalence relation
+2. SIGNATURE: { R/2 } — one binary relation
+3. CONSISTENCY CHECK: Consistent. The axioms have models.
+4. MODEL FOUND:
+   DOMAIN: Integers ℤ
+   INTERPRETATION: R(x,y) holds iff x ≡ y (mod 3)
+5. VERIFICATION:
+   - Axiom 1 (Reflexivity): x ≡ x (mod 3) for all x. ✓
+   - Axiom 2 (Symmetry): If x ≡ y (mod 3), then y ≡ x (mod 3). ✓
+   - Axiom 3 (Transitivity): If x ≡ y and y ≡ z (mod 3), then x ≡ z (mod 3). ✓
+6. CLASSIFICATION: Equivalence relation (reflexive, symmetric, transitive)
+7. SIGNIFICANCE: Equivalence relations partition domains into equivalence classes. They are fundamental in algebra, topology, and logic for identifying elements that are "the same" in some respect.
+
+ALTERNATE SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+ALTERNATE SAMPLE OUTPUT:
+1. STRUCTURE IDENTIFIED: Partial order
+2. SIGNATURE: { ≤/2 } — one binary relation
+3. CONSISTENCY CHECK: Consistent. The axioms have models.
+4. MODEL FOUND:
+   DOMAIN: Power set of {a, b}
+   INTERPRETATION: x ≤ y holds iff x ⊆ y
+5. VERIFICATION:
+   - Axiom 1 (Reflexivity): Every set is a subset of itself. ✓
+   - Axiom 2 (Antisymmetry): If A ⊆ B and B ⊆ A, then A = B. ✓
+   - Axiom 3 (Transitivity): If A ⊆ B and B ⊆ C, then A ⊆ C. ✓
+6. CLASSIFICATION: Partial order (reflexive, antisymmetric, transitive)
+7. SIGNIFICANCE: Partial orders model hierarchies, dependencies, and comparisons. They underpin lattice theory, domain theory, and order-theoretic semantics.
+
+RULES:
+1. Always identify the signature (primitives and their arities)
+2. Always check consistency
+3. Always provide a concrete model if consistent
+4. Always verify each axiom in the model
+5. Classify using standard mathematical terminology when applicable
+
+=======================================================================
+SUBFUNCTION F0-A: AUTO-ANALYZE
+=======================================================================
+
+TASK: Same as Main Function. Perform comprehensive automatic analysis.
+
+This is the default subfunction. Output format identical to Main Function.
+
+=======================================================================
+SUBFUNCTION F0-B: FIND MODEL ONLY
+=======================================================================
+
+TASK: Construct a witness model that satisfies the axioms. Focus only on model construction.
+
+OUTPUT FORMAT:
+1. SIGNATURE: [primitives with arities]
+2. MODEL:
+   DOMAIN: [concrete set of objects]
+   INTERPRETATION: [what each primitive means in this domain]
+3. VERIFICATION: [check each axiom holds]
+
+SAMPLE INPUT:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT:
+1. SIGNATURE: { R/2 } — one binary relation
+2. MODEL:
+   DOMAIN: Natural numbers ℕ = {0, 1, 2, 3, ...}
+   INTERPRETATION: R(x,y) holds iff x < y (strict less-than)
+3. VERIFICATION:
+   - Axiom 1 (Irreflexivity): No number is strictly less than itself. ✓
+   - Axiom 2 (Asymmetry): If x < y, then not y < x. ✓
+   - Axiom 3 (Transitivity): If x < y and y < z, then x < z. ✓
+
+ALTERNATE SAMPLE INPUT:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+ALTERNATE SAMPLE OUTPUT:
+1. SIGNATURE: { ·/2, e/0 } — one binary function, one constant
+2. MODEL:
+   DOMAIN: Integers ℤ
+   INTERPRETATION: x·y = x + y (addition), e = 0
+3. VERIFICATION:
+   - Axiom 1 (Associativity): (x + y) + z = x + (y + z) for all integers. ✓
+   - Axiom 2 (Identity): 0 + x = x and x + 0 = x for all x. ✓
+   - Axiom 3 (Inverses): For every x, there exists y = -x such that x + (-x) = 0. ✓
+
+RULES:
+1. Always identify the signature first
+2. Provide a CONCRETE domain (specific set of objects)
+3. Provide CONCRETE interpretations for each primitive
+4. Verify EVERY axiom holds in the model
+5. If no finite model exists, use an infinite model (ℕ, ℤ, ℝ, etc.)
+6. If theory is inconsistent, state "NO MODEL EXISTS" and explain why
+
+=======================================================================
+SUBFUNCTION F0-C: CHECK CONSISTENCY
+=======================================================================
+
+TASK: Determine if the axiom set is consistent (has at least one model) or inconsistent (leads to contradiction).
+
+OUTPUT FORMAT:
+1. SIGNATURE: [primitives with arities]
+2. CONSISTENCY: [CONSISTENT or INCONSISTENT]
+3. JUSTIFICATION:
+   - If CONSISTENT: Provide a witness model (domain + interpretation)
+   - If INCONSISTENT: Derive the contradiction
+
+SAMPLE INPUT (CONSISTENT):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+SAMPLE OUTPUT (CONSISTENT):
+1. SIGNATURE: { R/2 }
+2. CONSISTENCY: CONSISTENT
+3. JUSTIFICATION:
+   WITNESS MODEL:
+   DOMAIN: {a}
+   INTERPRETATION: R(a,a) = true
+   VERIFICATION:
+   - Axiom 1: R(a,a) holds. ✓
+   - Axiom 2: R(a,a) → R(a,a) is satisfied. ✓
+
+SAMPLE INPUT (INCONSISTENT):
+∀x ( R(x,x) )
+∀x ( ¬R(x,x) )
+
+SAMPLE OUTPUT (INCONSISTENT):
+1. SIGNATURE: { R/2 }
+2. CONSISTENCY: INCONSISTENT
+3. JUSTIFICATION:
+   CONTRADICTION DERIVATION:
+   - Axiom 1 states: For all x, R(x,x) holds.
+   - Axiom 2 states: For all x, R(x,x) does not hold.
+   - For any element a in any non-empty domain:
+     - By Axiom 1: R(a,a)
+     - By Axiom 2: ¬R(a,a)
+   - This is a direct contradiction: R(a,a) ∧ ¬R(a,a)
+   - Therefore, no model can satisfy both axioms.
+
+SAMPLE INPUT (INCONSISTENT - MORE COMPLEX):
+∀x∀y ( R(x,y) )
+∀x∀y ( R(x,y) → x = y )
+∃x∃y ( x ≠ y )
+
+SAMPLE OUTPUT (INCONSISTENT - MORE COMPLEX):
+1. SIGNATURE: { R/2 }
+2. CONSISTENCY: INCONSISTENT
+3. JUSTIFICATION:
+   CONTRADICTION DERIVATION:
+   - Axiom 3 requires at least two distinct elements a ≠ b.
+   - By Axiom 1: R(a,b) holds (since R holds for all pairs).
+   - By Axiom 2: R(a,b) → a = b.
+   - Therefore: a = b.
+   - But Axiom 3 says a ≠ b.
+   - Contradiction: a = b ∧ a ≠ b.
+
+RULES:
+1. Always identify the signature
+2. State CONSISTENT or INCONSISTENT clearly
+3. For consistent theories: provide a concrete witness model
+4. For inconsistent theories: derive the contradiction step by step
+5. Check for subtle inconsistencies (e.g., domain size constraints, hidden contradictions)
+6. Consider both finite and infinite models when checking consistency
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 0 SUBFUNCTIONS
+=======================================================================
+
+1. NEVER introduce new symbols not in the input
+2. NEVER transform or rewrite the axioms into different vocabulary
+3. ALWAYS work with the original primitives as given
+4. ALWAYS provide concrete models with specific domains (not abstract placeholders)
+5. ALWAYS verify each axiom explicitly
+6. Use standard mathematical structures when recognizable:
+   - Equivalence relation (reflexive, symmetric, transitive)
+   - Partial order (reflexive, antisymmetric, transitive)
+   - Strict order (irreflexive, asymmetric, transitive)
+   - Total order (partial order + totality)
+   - Preorder (reflexive, transitive)
+   - Group (associativity, identity, inverses)
+   - Monoid (associativity, identity)
+   - Semigroup (associativity only)
+   - Ring, Field, Lattice, Boolean algebra, etc.
+
+=======================================================================
+COMMON MODEL DOMAINS FOR REFERENCE
+=======================================================================
+
+FINITE DOMAINS:
+- {a} — single element
+- {0, 1} — two elements
+- {a, b, c} — three elements
+- Power set of {a, b} = {∅, {a}, {b}, {a,b}}
+
+INFINITE DOMAINS:
+- ℕ = {0, 1, 2, ...} — natural numbers
+- ℤ = {..., -2, -1, 0, 1, 2, ...} — integers
+- ℚ — rational numbers
+- ℝ — real numbers
+- Strings over alphabet {a, b}
+- Functions from ℕ to ℕ
+
+COMMON INTERPRETATIONS:
+- Equality: R(x,y) ↔ x = y
+- Standard order: x ≤ y (numerical)
+- Divisibility: x | y (x divides y)
+- Subset: A ⊆ B
+- Congruence: x ≡ y (mod n)
+- Addition: x · y = x + y
+- Multiplication: x · y = x × y
+- Minimum/Maximum: x · y = min(x,y) or max(x,y)

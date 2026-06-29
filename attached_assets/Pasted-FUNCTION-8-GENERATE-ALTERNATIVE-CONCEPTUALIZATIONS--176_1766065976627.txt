@@ -1,0 +1,481 @@
+FUNCTION 8: GENERATE ALTERNATIVE CONCEPTUALIZATIONS
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Generate alternative ways to conceptualize the same theory. Produce structurally different but logically equivalent formulations.
+
+OUTPUT FORMAT:
+1. ORIGINAL THEORY:
+   - SIGNATURE: [primitives]
+   - AXIOMS: [axioms]
+   - CONCEPTUAL ORIENTATION: [what the theory takes as basic]
+2. ALTERNATIVE CONCEPTUALIZATION:
+   - NEW SIGNATURE: [different primitives]
+   - NEW AXIOMS: [axioms in new vocabulary]
+   - CONCEPTUAL ORIENTATION: [what the alternative takes as basic]
+3. BRIDGE: [definitions connecting the two]
+4. EQUIVALENCE VERIFICATION: [proof that theories have same models]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL THEORY:
+   - SIGNATURE: { ≤/2 }
+   - AXIOMS: Partial order (reflexivity, antisymmetry, transitivity)
+   - CONCEPTUAL ORIENTATION: Non-strict comparison; "at most as great as"
+
+2. ALTERNATIVE CONCEPTUALIZATION:
+   - NEW SIGNATURE: { </2 }
+   - NEW AXIOMS:
+     ∀x ( ¬(x < x) )
+     ∀x∀y ( x < y → ¬(y < x) )
+     ∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+   - CONCEPTUAL ORIENTATION: Strict comparison; "strictly less than"
+
+3. BRIDGE:
+   - ≤ → <: x < y ↔ (x ≤ y ∧ x ≠ y)
+   - < → ≤: x ≤ y ↔ (x < y ∨ x = y)
+
+4. EQUIVALENCE VERIFICATION:
+   - Every partial order (A, ≤) induces a strict order (A, <) via the definition
+   - Every strict order (A, <) induces a partial order (A, ≤) via the definition
+   - These constructions are inverse: ≤ → < → ≤' gives ≤' = ≤
+   - Same class of models, different primitive choice
+
+=======================================================================
+SUBFUNCTION: STRUCTURAL RECONSTRUCTION
+=======================================================================
+
+TASK: Reconstruct the theory using structurally different axioms that capture the same content.
+
+OUTPUT FORMAT:
+1. ORIGINAL AXIOMS: [input axioms]
+2. STRUCTURAL ANALYSIS: [what structure the axioms describe]
+3. RECONSTRUCTED AXIOMS: [different axiom set, same structure]
+4. EQUIVALENCE PROOF: [both axiom sets prove each other]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL AXIOMS:
+   A1: ∀x ( x ≤ x )  [reflexivity]
+   A2: ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )  [antisymmetry]
+   A3: ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )  [transitivity]
+
+2. STRUCTURAL ANALYSIS:
+   - These axioms define a partial order
+   - Key features: reflexive, antisymmetric, transitive relation
+
+3. RECONSTRUCTED AXIOMS (using strict part):
+   Define: x < y ↔ (x ≤ y ∧ x ≠ y)
+   B1: ∀x ( x ≤ x )  [reflexivity, same]
+   B2: ∀x ( ¬(x < x) )  [irreflexivity of strict part]
+   B3: ∀x∀y ( x < y → ¬(y ≤ x) )  [strict below implies not above]
+   B4: ∀x∀y∀z ( (x ≤ y ∧ y < z) → x < z )  [mixed transitivity]
+   B5: ∀x∀y∀z ( (x < y ∧ y ≤ z) → x < z )  [mixed transitivity]
+
+4. EQUIVALENCE PROOF:
+   - Original → Reconstructed:
+     - B1 = A1
+     - B2 follows from definition of < and A2
+     - B3 follows from A2
+     - B4, B5 follow from A3 and definition of 
+   - Reconstructed → Original:
+     - A1 = B1
+     - A2: If x ≤ y and y ≤ x with x ≠ y, then x < y by def, contradicting B3
+     - A3: Case analysis using B4, B5, and reflexivity
+
+SAMPLE INPUT (GROUP):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT (GROUP):
+1. ORIGINAL AXIOMS:
+   A1: ∀x∀y∀z ( (x·y)·z = x·(y·z) )  [associativity]
+   A2: ∃e∀x ( e·x = x ∧ x·e = x )  [identity exists]
+   A3: ∀x∃y ( x·y = e ∧ y·x = e )  [inverses exist]
+
+2. STRUCTURAL ANALYSIS:
+   - These axioms define a group
+   - Uses existential quantifiers for identity and inverses
+
+3. RECONSTRUCTED AXIOMS (explicit identity and inverse):
+   Signature: { ·/2, e/0, ⁻¹/1 }
+   B1: ∀x∀y∀z ( (x·y)·z = x·(y·z) )  [associativity]
+   B2: ∀x ( e·x = x )  [left identity]
+   B3: ∀x ( x·e = x )  [right identity]
+   B4: ∀x ( x⁻¹·x = e )  [left inverse]
+   B5: ∀x ( x·x⁻¹ = e )  [right inverse]
+
+4. EQUIVALENCE PROOF:
+   - Original → Reconstructed: Existentially quantified e becomes constant; existentially quantified inverse becomes function ⁻¹
+   - Reconstructed → Original: e witnesses identity; x⁻¹ witnesses inverse of x
+   - Same class of models (groups), different axiomatization style
+
+RULES:
+1. Preserve the mathematical structure being described
+2. Change the form of axioms (not just variable names)
+3. May change between existential and explicit function symbols
+4. May combine or split axioms
+5. Prove equivalence in both directions
+
+=======================================================================
+SUBFUNCTION: INVERT ONTOLOGY
+=======================================================================
+
+TASK: Take a derived concept and make it primitive; take the original primitive and define it from the new primitive.
+
+OUTPUT FORMAT:
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVE: [original primitive]
+   - DERIVED: [concept to promote]
+   - DEFINITION: [how derived was defined]
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVE: [formerly derived concept]
+   - NOW DERIVED: [formerly primitive concept]
+   - NEW DEFINITION: [how old primitive is defined from new]
+3. INVERTED AXIOMS: [axioms in new vocabulary]
+4. VERIFICATION: [both formulations describe same structures]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVE: ≤ (non-strict order)
+   - DERIVED: < (strict order)
+   - DEFINITION: x < y ↔ (x ≤ y ∧ x ≠ y)
+
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVE: < (strict order)
+   - NOW DERIVED: ≤ (non-strict order)
+   - NEW DEFINITION: x ≤ y ↔ (x < y ∨ x = y)
+
+3. INVERTED AXIOMS:
+   ∀x ( ¬(x < x) )  [irreflexivity]
+   ∀x∀y ( x < y → ¬(y < x) )  [asymmetry]
+   ∀x∀y∀z ( (x < y ∧ y < z) → x < z )  [transitivity]
+
+4. VERIFICATION:
+   - Original with ≤ primitive: partial orders
+   - Inverted with < primitive: strict partial orders
+   - Bijective correspondence via definitions
+   - Same mathematical structures, inverted ontological priority
+
+SAMPLE INPUT (BOOLEAN):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+∀x ( x ∧ 1 = x )
+∀x ( x ∧ ¬x = 0 )
+
+SAMPLE OUTPUT (BOOLEAN):
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVES: { ∧, ¬, 0, 1 }
+   - DERIVED: ∨ (disjunction)
+   - DEFINITION: x ∨ y ↔ ¬(¬x ∧ ¬y)
+
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVES: { ∨, ¬, 0, 1 }
+   - NOW DERIVED: ∧ (conjunction)
+   - NEW DEFINITION: x ∧ y ↔ ¬(¬x ∨ ¬y)
+
+3. INVERTED AXIOMS:
+   ∀x∀y ( x ∨ y = y ∨ x )  [commutativity]
+   ∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )  [associativity]
+   ∀x ( x ∨ 0 = x )  [identity]
+   ∀x ( x ∨ ¬x = 1 )  [excluded middle]
+
+4. VERIFICATION:
+   - De Morgan duality: ∧ and ∨ are interdefinable via ¬
+   - Same Boolean algebras, different primitive choice
+   - Dual axiomatization
+
+SAMPLE INPUT (REQUIRING CONSTRUCTION):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT (REQUIRING CONSTRUCTION):
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVE: R (equivalence relation)
+   - DERIVED: [none explicitly given, but can construct]
+   - IMPLICIT DERIVED CONCEPT: S (strict part) where S(x,y) ↔ (R(x,y) ∧ x ≠ y)
+     - Note: For equivalence relations, S is just "distinct but equivalent"
+
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVE: [R,x] (equivalence class of x)
+   - NOW DERIVED: R defined via class membership
+   - NEW DEFINITION: R(x,y) ↔ [R,x] = [R,y] (same equivalence class)
+
+   ALTERNATIVE INVERSION using partition:
+   - NEW PRIMITIVE: P (partition predicate: P(C) means C is an equivalence class)
+   - NEW PRIMITIVE: ∈ (membership in classes)
+   - NOW DERIVED: R(x,y) ↔ ∃C(P(C) ∧ x ∈ C ∧ y ∈ C)
+
+3. INVERTED AXIOMS (partition version):
+   ∀x∃!C ( P(C) ∧ x ∈ C )  [every element in exactly one class]
+   ∀C ( P(C) → ∃x(x ∈ C) )  [classes are nonempty]
+
+4. VERIFICATION:
+   - Equivalence relations ↔ partitions (fundamental theorem)
+   - R-equivalence classes form partition
+   - Partition induces equivalence: x R y iff same cell
+   - Same mathematical content, different ontological basis
+
+RULES:
+1. Identify a derived concept (or construct one if none explicit)
+2. Promote it to primitive status
+3. Define the original primitive in terms of the new one
+4. Rewrite all axioms in the new vocabulary
+5. Verify that the inverted theory describes the same structures
+6. Never return the input unchanged—always produce an inversion
+
+=======================================================================
+SUBFUNCTION: BEHAVIORAL RECONSTRUCTION
+=======================================================================
+
+TASK: Reconstruct the theory using only behavioral/observable predicates, eliminating intrinsic properties.
+
+OUTPUT FORMAT:
+1. ORIGINAL THEORY:
+   - INTRINSIC PREDICATES: [properties of objects themselves]
+   - BEHAVIORAL PREDICATES: [relations describing interactions]
+2. BEHAVIORAL RECONSTRUCTION:
+   - ELIMINATED: [intrinsic predicates removed]
+   - BEHAVIORAL BASIS: [relational predicates retained/added]
+   - RECONSTRUCTED AXIOMS: [axioms using only behavioral predicates]
+3. BRIDGE: [how intrinsic properties relate to behavior]
+4. EQUIVALENCE: [what is preserved, what is lost]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL THEORY:
+   - INTRINSIC PREDICATES: (none—≤ is already relational)
+   - BEHAVIORAL PREDICATES: { ≤ } (comparison relation)
+   - Note: Theory is already behavioral (purely relational)
+
+2. BEHAVIORAL RECONSTRUCTION:
+   - ELIMINATED: (nothing to eliminate)
+   - BEHAVIORAL BASIS: { ≤ }
+   - RECONSTRUCTED AXIOMS: (same as original)
+     ∀x ( x ≤ x )
+     ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+     ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+3. BRIDGE: Identity (theory was already behavioral)
+
+4. EQUIVALENCE:
+   - All primitives are behavioral (relational)
+   - No intrinsic properties to eliminate
+   - Theory describes pure comparison behavior
+
+SAMPLE INPUT (WITH INTRINSIC PROPERTIES):
+∀x ( Value(x) ≥ 0 )
+∀x∀y ( x ≤ y ↔ Value(x) ≤ Value(y) )
+∀x∀y ( Value(x + y) = Value(x) + Value(y) )
+
+SAMPLE OUTPUT (WITH INTRINSIC PROPERTIES):
+1. ORIGINAL THEORY:
+   - INTRINSIC PREDICATES: { Value/1 } (intrinsic property of each object)
+   - BEHAVIORAL PREDICATES: { ≤/2, +/2 } (relations/operations between objects)
+
+2. BEHAVIORAL RECONSTRUCTION:
+   - ELIMINATED: { Value }
+   - BEHAVIORAL BASIS: { ≤/2, +/2 }
+   - RECONSTRUCTED AXIOMS:
+     ∀x ( x ≤ x )  [reflexivity of comparison]
+     ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )  [antisymmetry]
+     ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )  [transitivity]
+     ∀x∀y ( x ≤ y ∨ y ≤ x )  [totality—if Value was total order]
+     ∀x∀y∀z∀w ( (x ≤ z ∧ y ≤ w) → (x + y) ≤ (z + w) )  [monotonicity]
+
+3. BRIDGE:
+   - Value was used to define ≤: x ≤ y ↔ Value(x) ≤ Value(y)
+   - Behavioral reconstruction keeps ≤ as primitive
+   - Value becomes implicit/recoverable from ≤-behavior
+
+4. EQUIVALENCE:
+   - Behavioral version captures observable comparisons
+   - Loses explicit Value function (but can reconstruct up to isomorphism)
+   - Behaviorally indistinguishable structures are identified
+
+SAMPLE INPUT (GROUP WITH ELEMENTS):
+∀x ( Type(x) = element )
+∀x∀y ( Type(x·y) = element )
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e ( Type(e) = identity ∧ ∀x(e·x = x) )
+
+SAMPLE OUTPUT (GROUP WITH ELEMENTS):
+1. ORIGINAL THEORY:
+   - INTRINSIC PREDICATES: { Type/1 } (classifies objects)
+   - BEHAVIORAL PREDICATES: { ·/2 } (group operation)
+
+2. BEHAVIORAL RECONSTRUCTION:
+   - ELIMINATED: { Type }
+   - BEHAVIORAL BASIS: { ·/2 }
+   - RECONSTRUCTED AXIOMS:
+     ∀x∀y∀z ( (x·y)·z = x·(y·z) )  [associativity]
+     ∃e∀x ( e·x = x ∧ x·e = x )  [identity]
+     ∀x∃y ( x·y = e ∧ y·x = e )  [inverses]
+
+3. BRIDGE:
+   - Type predicate distinguished "elements" from "identity"
+   - Behavioral version: identity is characterized by its behavior (e·x = x)
+   - No need for explicit type predicate
+
+4. EQUIVALENCE:
+   - Same group structures
+   - Type information was redundant (recoverable from behavior)
+   - Pure behavioral axiomatization
+
+RULES:
+1. Identify intrinsic predicates (properties of individual objects)
+2. Identify behavioral predicates (relations between objects)
+3. Eliminate intrinsic predicates by encoding them behaviorally
+4. Rewrite axioms using only behavioral predicates
+5. Note: Binary and higher-arity relations are behavioral by default
+6. Unary predicates about internal states are intrinsic
+7. The goal is a purely relational/operational characterization
+
+=======================================================================
+SUBFUNCTION: PHYSICALIZATION
+=======================================================================
+
+TASK: Translate abstract predicates into physical/spatial/causal analogues.
+
+OUTPUT FORMAT:
+1. ABSTRACT THEORY:
+   - SIGNATURE: [abstract predicates]
+   - AXIOMS: [abstract axioms]
+2. PHYSICALIZED THEORY:
+   - SIGNATURE: [physical predicates]
+   - INTERPRETATION: [physical meaning of each predicate]
+   - AXIOMS: [axioms with physical interpretation]
+3. TRANSLATION: [abstract → physical mapping]
+4. PHYSICAL MODEL: [concrete physical scenario satisfying axioms]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ABSTRACT THEORY:
+   - SIGNATURE: { ≤/2 }
+   - AXIOMS: Partial order axioms
+
+2. PHYSICALIZED THEORY:
+   - SIGNATURE: { Below/2 }
+   - INTERPRETATION: Below(x,y) means "x is spatially below or at the same level as y"
+   - AXIOMS:
+     ∀x ( Below(x,x) )  [everything is below-or-equal to itself]
+     ∀x∀y ( (Below(x,y) ∧ Below(y,x)) → x = y )  [mutual below implies same level]
+     ∀x∀y∀z ( (Below(x,y) ∧ Below(y,z)) → Below(x,z) )  [transitivity of height]
+
+3. TRANSLATION:
+   - ≤ → Below (abstract order becomes spatial order)
+   - x ≤ y → "x is at or below y's height"
+
+4. PHYSICAL MODEL:
+   - DOMAIN: Floors in a building {Floor1, Floor2, Floor3, ...}
+   - INTERPRETATION: Below(FloorA, FloorB) iff A ≤ B in floor numbering
+   - VERIFICATION:
+     - Below(Floor2, Floor2) ✓
+     - Below(Floor1, Floor2) and Below(Floor2, Floor1) only if Floor1 = Floor2 ✓
+     - Below(Floor1, Floor2) and Below(Floor2, Floor3) implies Below(Floor1, Floor3) ✓
+
+SAMPLE INPUT (EQUIVALENCE RELATION):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT (EQUIVALENCE RELATION):
+1. ABSTRACT THEORY:
+   - SIGNATURE: { R/2 }
+   - AXIOMS: Equivalence relation axioms
+
+2. PHYSICALIZED THEORY:
+   - SIGNATURE: { SameContainer/2 }
+   - INTERPRETATION: SameContainer(x,y) means "x and y are in the same physical container"
+   - AXIOMS:
+     ∀x ( SameContainer(x,x) )  [everything is in its own container]
+     ∀x∀y ( SameContainer(x,y) → SameContainer(y,x) )  [symmetric]
+     ∀x∀y∀z ( (SameContainer(x,y) ∧ SameContainer(y,z)) → SameContainer(x,z) )  [transitive]
+
+3. TRANSLATION:
+   - R → SameContainer
+   - Equivalence classes → physical containers
+
+4. PHYSICAL MODEL:
+   - DOMAIN: Balls in boxes
+   - INTERPRETATION: SameContainer(ball_a, ball_b) iff both in same box
+   - VERIFICATION: Balls partition into boxes; same-box relation is equivalence ✓
+
+SAMPLE INPUT (GROUP):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT (GROUP):
+1. ABSTRACT THEORY:
+   - SIGNATURE: { ·/2 }
+   - AXIOMS: Group axioms
+
+2. PHYSICALIZED THEORY:
+   - SIGNATURE: { Compose/3 }
+   - INTERPRETATION: Compose(x,y,z) means "performing motion x then motion y results in motion z"
+   - AXIOMS:
+     ∀x∀y∃!z ( Compose(x,y,z) )  [composition always exists and is unique]
+     ∀x∀y∀z∀u∀v∀w ( (Compose(x,y,u) ∧ Compose(u,z,w) ∧ Compose(y,z,v)) → Compose(x,v,w) )  [associativity]
+     ∃e∀x ( Compose(e,x,x) ∧ Compose(x,e,x) )  [identity motion: staying still]
+     ∀x∃y ( Compose(x,y,e) ∧ Compose(y,x,e) )  [inverse motion: returning]
+
+3. TRANSLATION:
+   - x·y → Compose(x,y,z) where z is the result
+   - e → identity motion (no movement)
+   - x⁻¹ → reverse motion
+
+4. PHYSICAL MODEL:
+   - DOMAIN: Rigid motions of a physical object (rotations, translations)
+   - INTERPRETATION: Compose(rotate90, rotate90, rotate180)
+   - e = identity (no motion)
+   - VERIFICATION: Rigid motions form a group under composition ✓
+
+RULES:
+1. Identify abstract predicates and their formal properties
+2. Find physical analogues that naturally satisfy those properties
+3. Translate axioms into physical language
+4. Provide a concrete physical scenario as a model
+5. Common physical analogues:
+   - Order → spatial height, temporal sequence, containment
+   - Equivalence → same container, same color, same location
+   - Operations → physical composition, concatenation, mixing
+6. Never eliminate predicates—translate them to physical terms
+
+=======================================================================
+GENERAL RULES FOR ALL FUNCTION 8 SUBFUNCTIONS
+=======================================================================
+
+1. Alternative conceptualizations preserve logical content but change presentation
+2. Structural reconstruction changes axiom form, not primitive choice
+3. Ontological inversion swaps what is primitive vs. derived
+4. Behavioral reconstruction eliminates intrinsic properties in favor of relations
+5. Physicalization maps abstract concepts to physical/spatial/causal analogues
+6. All transformations should preserve the class of models (up to appropriate equivalence)
+7. Always provide bridge definitions connecting original and alternative
+8. Verify equivalence explicitly

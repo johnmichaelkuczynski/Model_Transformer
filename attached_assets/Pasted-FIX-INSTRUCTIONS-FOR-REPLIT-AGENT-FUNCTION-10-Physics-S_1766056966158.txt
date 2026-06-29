@@ -1,0 +1,68 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Physics (Science) Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE PHYSICS MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (particles, fields, spacetime points, reference frames, thermodynamic systems, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in physics terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a physics domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Events in special relativity
+INTERPRETATION: R(x,y) holds iff x and y are simultaneous in some inertial reference frame — that is, x and y are spacelike separated or identical.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every event is simultaneous with itself. ✓
+- Axiom 2 (Symmetry): If x is simultaneous with y, then y is simultaneous with x. ✓
+- Axiom 3 (Transitivity): Within a single frame, simultaneity is transitive. ✓
+
+Note: This models simultaneity within a fixed frame; across frames, transitivity fails.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Particles in a quantum system
+INTERPRETATION: R(x,y) holds iff x and y are in the same energy eigenstate.
+
+VERIFICATION:
+- Axiom 1: Every particle shares its eigenstate with itself. ✓
+- Axiom 2: If x is in the same state as y, then y is in the same state as x. ✓
+- Axiom 3: Same-eigenstate relation is transitive. ✓
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Thermodynamic systems
+INTERPRETATION: R(x,y) holds iff x and y are in thermal equilibrium.
+
+VERIFICATION:
+- Axiom 1: Every system is in thermal equilibrium with itself. ✓
+- Axiom 2: If x is in equilibrium with y, then y is in equilibrium with x. ✓
+- Axiom 3: Zeroth Law of Thermodynamics — thermal equilibrium is transitive. ✓
+
+EXAMPLE: R(gas_A, gas_B) is true if they have the same temperature.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete physical entities]
+INTERPRETATION: R(x,y) means [specific physical relation]
+VERIFICATION: [check each axiom holds]

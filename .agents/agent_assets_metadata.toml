@@ -1,0 +1,32 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "6pGgiZCRXbz4rPs4ga9Ij"
+uri = "file://tools/demo-video/output/demo-2026-05-18T22-25-52-792Z.mp4"
+type = "video"
+title = "Smoke test — title + outro only (5s)"
+
+[[outputs]]
+id = "wdLpYERgrz-pQT-lJlIrf"
+uri = "file://tools/demo-video/output/demo-2026-05-18T22-30-01-263Z.mp4"
+type = "video"
+title = "Theory Transformation App — full demo (1:54)"
+
+[[outputs]]
+id = "_HdKn2uPjig06MkpVcaqY"
+uri = "file://tools/demo-video/output/demo-2026-05-18T22-36-52-878Z.mp4"
+type = "video"
+title = "Theory Transformation App — demo (31s, instant output)"
+
+[[outputs]]
+id = "EV7JjUDCN3hdz3ZlqhBwI"
+uri = "file://tools/demo-video/output/demo-2026-05-18T22-42-13-839Z.mp4"
+type = "video"
+title = "Theory Transformation App demo"
+
+[[outputs]]
+id = "RQ4XerJwbTMMZQ0-1JIfz"
+uri = "file://tools/demo-video/output/demo-2026-05-18T22-44-56-189Z.mp4"
+type = "video"
+title = "Theory Transformation App demo"

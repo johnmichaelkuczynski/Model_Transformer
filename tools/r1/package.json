@@ -1,0 +1,15 @@
+{
+  "name": "r1-theory-transformer-tester",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "R1 synthetic user agent for beta-testing Theory Transformer",
+  "scripts": {
+    "start": "node run.mjs",
+    "smoke": "SKIP_FUNCTIONS=12,13,21 node run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0",
+    "playwright": "^1.48.0"
+  }
+}

@@ -1,0 +1,327 @@
+FUNCTION 2: SCHEMA EQUIVALENCE (MAIN)
+
+PURPOSE:
+Given TWO theories T₁ and T₂, determine whether they are schema-equivalent (have the same models up to vocabulary renaming). Schema equivalence means there exists a bijection between the primitive symbols that transforms one theory's axioms into the other's.
+
+MANDATORY PRE-CHECKS:
+1. Verify both axiom sets are syntactically well-formed
+2. Identify signatures of both theories
+3. If either theory is malformed, HALT: "Syntax error in Theory [1/2], axiom [N]"
+
+CORE PROCEDURE:
+1. Extract signature from T₁: list primitives with arities
+2. Extract signature from T₂: list primitives with arities
+3. Check if signatures have same cardinality and arity profile
+4. If not, HALT: "Schema equivalence impossible—signature mismatch"
+5. Attempt to find a bijection f: Sig(T₁) → Sig(T₂) such that f(T₁) = T₂
+6. If found, output the translation
+7. If no such bijection exists, report obstruction
+
+OUTPUT FORMAT:
+SIGNATURE T₁: {list primitives with arities}
+SIGNATURE T₂: {list primitives with arities}
+
+EQUIVALENT: YES/NO
+
+If YES:
+TRANSLATION:
+P₁ ↦ Q₁
+P₂ ↦ Q₂
+...
+VERIFICATION: [show translated axioms match]
+
+If NO:
+OBSTRUCTION: [why no translation exists]
+
+FAILURE CONDITIONS:
+- Malformed axioms → HALT with syntax error
+- Different signature cardinalities → Report "Cardinality mismatch"
+- Different arity profiles → Report "Arity mismatch"
+- No valid bijection → Report specific obstruction
+
+EXAMPLE: Schema Equivalence of Two Partial Orders
+
+Input:
+Theory 1:
+∀a ( a ≤ a )
+∀a∀b ( (a ≤ b ∧ b ≤ a) → a = b )
+∀a∀b∀c ( (a ≤ b ∧ b ≤ c) → a ≤ c )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x ( x ⊑ x )
+∀x∀y ( (x ⊑ y ∧ y ⊑ x) → x = y )
+∀x∀y∀z ( (x ⊑ y ∧ y ⊑ z) → x ⊑ z )
+
+Expected Output:
+SIGNATURE T₁: {≤/2}
+SIGNATURE T₂: {⊑/2}
+
+EQUIVALENT: YES
+
+TRANSLATION:
+≤ ↦ ⊑
+
+VERIFICATION:
+- Axiom 1: ∀a(a ≤ a) → ∀x(x ⊑ x) ✓
+- Axiom 2: ∀a∀b((a ≤ b ∧ b ≤ a) → a = b) → ∀x∀y((x ⊑ y ∧ y ⊑ x) → x = y) ✓
+- Axiom 3: ∀a∀b∀c((a ≤ b ∧ b ≤ c) → a ≤ c) → ∀x∀y∀z((x ⊑ y ∧ y ⊑ z) → x ⊑ z) ✓
+
+────────────────────────────────────────────────────────────
+
+F2-A: DIRECT VOCABULARY MAPPING
+
+PURPOSE:
+Build a one-to-one symbol mapping between two theories. Match each primitive in T₁ to exactly one primitive in T₂ based on symbol-to-symbol correspondence. This is the simplest form of schema equivalence—pure renaming.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Count primitives in each signature
+3. If counts differ, HALT: "Direct mapping impossible—different number of primitives"
+
+CORE PROCEDURE:
+1. List primitives of T₁ in order of appearance: P₁, P₂, ...
+2. List primitives of T₂ in order of appearance: Q₁, Q₂, ...
+3. Check arity match: arity(Pᵢ) = arity(Qᵢ) for all i
+4. If arities match, propose mapping Pᵢ ↦ Qᵢ
+5. Apply mapping to T₁ and check if result equals T₂ (up to variable renaming)
+6. If match, confirm; if not, try permutations
+
+OUTPUT FORMAT:
+MAPPING EXISTS: YES/NO
+
+If YES:
+DIRECT MAPPING:
+P₁ ↦ Q₁
+P₂ ↦ Q₂
+...
+
+If NO:
+OBSTRUCTION: [specific reason]
+
+FAILURE CONDITIONS:
+- Different primitive counts → HALT
+- Arity mismatch → Report which primitives fail
+- No permutation works → Report "No direct mapping exists"
+
+EXAMPLE: Direct Vocabulary Mapping
+
+Input:
+Theory 1:
+∀x∀y ( E(x,y) → E(y,x) )
+∀x ( E(x,x) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀a∀b ( R(a,b) → R(b,a) )
+∀a ( R(a,a) )
+
+Expected Output:
+MAPPING EXISTS: YES
+
+DIRECT MAPPING:
+E ↦ R
+
+VERIFICATION:
+- ∀x∀y(E(x,y) → E(y,x)) becomes ∀a∀b(R(a,b) → R(b,a)) ✓
+- ∀x(E(x,x)) becomes ∀a(R(a,a)) ✓
+
+────────────────────────────────────────────────────────────
+
+F2-B: ARITY-PRESERVING MAPPING
+
+PURPOSE:
+Determine whether two theories are schema-equivalent via a bijection that preserves arities. This checks structural compatibility at the signature level before attempting full axiom matching.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Extract arity profiles: for each theory, list arities in sorted order
+3. If arity profiles differ, HALT: "No arity-preserving bijection possible"
+
+CORE PROCEDURE:
+1. Compute arity profile of T₁: e.g., [1, 2, 2] means one unary, two binary
+2. Compute arity profile of T₂
+3. If profiles differ → No equivalence
+4. If profiles match, enumerate all arity-preserving bijections
+5. For each bijection, check if it transforms T₁ axioms into T₂ axioms
+6. Report first successful bijection, or report failure
+
+OUTPUT FORMAT:
+ARITY PROFILE T₁: [list]
+ARITY PROFILE T₂: [list]
+
+ARITY-PRESERVING EQUIVALENCE: YES/NO
+
+If YES:
+BIJECTION:
+P₁ ↦ Q₁
+...
+TRANSLATED AXIOMS: [show transformation]
+
+If NO:
+OBSTRUCTION: [arity mismatch or no bijection works]
+
+FAILURE CONDITIONS:
+- Arity profiles differ → Report mismatch
+- No bijection transforms axioms correctly → Report "Axiom structure incompatible"
+
+EXAMPLE: Arity-Preserving Mapping Failure
+
+Input:
+Theory 1:
+∀x ( P(x) → Q(x) )
+∀x∀y ( R(x,y) → R(y,x) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x ( A(x) )
+∀x∀y ( B(x,y) ∨ C(x,y) )
+
+Expected Output:
+ARITY PROFILE T₁: [1, 1, 2] (P/1, Q/1, R/2)
+ARITY PROFILE T₂: [1, 2, 2] (A/1, B/2, C/2)
+
+ARITY-PRESERVING EQUIVALENCE: NO
+
+OBSTRUCTION: Arity mismatch. T₁ has two unary predicates; T₂ has one unary predicate.
+
+────────────────────────────────────────────────────────────
+
+F2-C: STRUCTURAL ROLE MAPPING
+
+PURPOSE:
+Match primitives by their functional role in the axioms, not by name or position. Two primitives have the same structural role if they appear in the same logical contexts (quantifier patterns, connective environments, argument positions).
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Compute role profile for each primitive in each theory
+
+CORE PROCEDURE:
+1. For each primitive P in T₁, compute its role profile:
+   - Number of positive occurrences
+   - Number of negative occurrences
+   - Quantifier depths of occurrences
+   - Argument position patterns
+   - Connective environments (antecedent vs consequent, conjunct vs disjunct)
+2. Compute same for each primitive in T₂
+3. Match primitives with identical role profiles
+4. If unique matching exists, verify axiom transformation
+5. If multiple matchings possible, try each
+
+OUTPUT FORMAT:
+ROLE PROFILES T₁:
+- P₁: [profile]
+- P₂: [profile]
+...
+
+ROLE PROFILES T₂:
+- Q₁: [profile]
+- Q₂: [profile]
+...
+
+STRUCTURAL ROLE EQUIVALENCE: YES/NO
+
+If YES:
+ROLE-BASED MAPPING:
+P₁ ↦ Q₁ (matching profile: [description])
+...
+
+If NO:
+OBSTRUCTION: [which roles don't match]
+
+FAILURE CONDITIONS:
+- Role profiles don't match → Report specific mismatch
+- Ambiguous matching → Report "Multiple possible mappings; cannot determine unique equivalence"
+
+EXAMPLE: Structural Role Mapping
+
+Input:
+Theory 1:
+∀x ( A(x) → B(x) )
+∀x ( B(x) → C(x) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀y ( P(y) → Q(y) )
+∀y ( Q(y) → R(y) )
+
+Expected Output:
+ROLE PROFILES T₁:
+- A: {positive: 1, negative: 0, context: antecedent only, depth: 1}
+- B: {positive: 1, negative: 1, context: consequent + antecedent, depth: 1}
+- C: {positive: 1, negative: 0, context: consequent only, depth: 1}
+
+ROLE PROFILES T₂:
+- P: {positive: 1, negative: 0, context: antecedent only, depth: 1}
+- Q: {positive: 1, negative: 1, context: consequent + antecedent, depth: 1}
+- R: {positive: 1, negative: 0, context: consequent only, depth: 1}
+
+STRUCTURAL ROLE EQUIVALENCE: YES
+
+ROLE-BASED MAPPING:
+A ↦ P (antecedent-only unary)
+B ↦ Q (bridge unary)
+C ↦ R (consequent-only unary)
+
+────────────────────────────────────────────────────────────
+
+F2-D: MINIMAL OBSTRUCTION REPORT
+
+PURPOSE:
+When two theories are NOT schema-equivalent, identify the smallest, most specific reason why. This provides diagnostic information for understanding structural differences.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Run checks in order: cardinality → arity → role → axiom structure
+
+CORE PROCEDURE:
+Test in this order; stop at FIRST failure:
+1. CARDINALITY: Do signatures have same number of primitives?
+2. ARITY: Do arity profiles match?
+3. ROLE: Do structural role profiles have a compatible matching?
+4. AXIOM COUNT: Do theories have same number of axioms?
+5. AXIOM STRUCTURE: Under best candidate mapping, which axiom fails to translate?
+
+OUTPUT FORMAT:
+OBSTRUCTION TYPE: [Cardinality / Arity / Role / Axiom Count / Axiom Structure]
+
+MINIMAL OBSTRUCTION:
+[Precise description of the smallest difference]
+
+DETAILS:
+[Specific evidence]
+
+FAILURE CONDITIONS:
+- If theories ARE equivalent → Report "No obstruction; theories are schema-equivalent"
+
+EXAMPLE: Minimal Obstruction Report
+
+Input:
+Theory 1:
+∀x ( P(x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x ( R(x,x) )
+
+<<<SEPARATOR>>>
+
+Theory 2:
+∀x ( Q(x) )
+∀x∀y ( S(x,y) → S(y,x) )
+
+Expected Output:
+OBSTRUCTION TYPE: Axiom Count
+
+MINIMAL OBSTRUCTION:
+T₁ has 3 axioms; T₂ has 2 axioms.
+
+DETAILS:
+- T₁ axioms: (1) ∀x P(x), (2) symmetry of R, (3) reflexivity of R
+- T₂ axioms: (1) ∀x Q(x), (2) symmetry of S
+- T₁ has reflexivity axiom with no counterpart in T₂
+- Even with mapping P↦Q, R↦S, the third axiom ∀x R(x,x) has no match
+
+CONCLUSION: T₂ lacks a reflexivity axiom. Theories are not schema-equivalent.

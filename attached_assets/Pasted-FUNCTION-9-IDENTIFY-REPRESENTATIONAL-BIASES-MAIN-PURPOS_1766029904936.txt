@@ -1,0 +1,637 @@
+FUNCTION 9: IDENTIFY REPRESENTATIONAL BIASES (MAIN)
+
+PURPOSE:
+Detect distortions, privileges, and blind spots caused by the chosen representation in a theory. Every axiomatization makes certain concepts central and others peripheral—this function identifies those biases.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify signature: list all primitives with arities
+3. If axioms are malformed, HALT: "Syntax error in axiom [N]: [description]"
+
+CORE PROCEDURE:
+1. Identify what the representation privileges:
+   a. Which concepts are primitive (treated as basic)?
+   b. Which concepts are derived (treated as secondary)?
+   c. What questions are easy vs. hard to ask in this vocabulary?
+2. Identify blind spots:
+   a. What concepts are difficult or impossible to express?
+   b. What distinctions are collapsed or ignored?
+3. Extract implicit worldview:
+   a. What ontological commitments does the axiomatization make?
+   b. What assumptions are baked into the primitives?
+4. Rank biases by severity
+
+OUTPUT FORMAT:
+REPRESENTATION ANALYSIS:
+PRIMITIVES: {list}
+DERIVED: {list}
+
+PRIVILEGES:
+- [concept₁] is privileged because [reason]
+- [concept₂] is privileged because [reason]
+...
+
+BLIND SPOTS:
+- [concept₁] is hard/impossible to express because [reason]
+- [distinction₁] is collapsed because [reason]
+...
+
+IMPLICIT WORLDVIEW:
+- Assumes: [assumption₁]
+- Assumes: [assumption₂]
+...
+
+BIAS SEVERITY RANKING:
+1. [most severe bias]: [description]
+2. [second most severe]: [description]
+...
+
+FAILURE CONDITIONS:
+- Theory is maximally neutral → Report "No significant representational biases detected"
+
+==================================================
+EXAMPLE 1: Identify Representational Biases (Set Theory)
+==================================================
+
+INPUT:
+Box A (Theory T):
+∀x∀y ( x = y ↔ ∀z(z ∈ x ↔ z ∈ y) )
+∀x∀y∃z∀w ( w ∈ z ↔ (w = x ∨ w = y) )
+∃x∀y ( ¬(y ∈ x) )
+∀x∃y∀z ( z ∈ y ↔ z ⊆ x )
+
+OUTPUT:
+REPRESENTATION ANALYSIS:
+PRIMITIVES: {∈/2}
+DERIVED: {⊆, =, ∅, etc.}
+
+PRIVILEGES:
+- Membership (∈) is privileged as the sole primitive
+- Extensionality is privileged: sets are determined entirely by their members
+- The "element-of" direction is privileged over "contains"
+
+BLIND SPOTS:
+- Intensional properties (how a set is defined) are invisible
+- Proper classes are difficult to handle
+- Multisets cannot be represented
+
+IMPLICIT WORLDVIEW:
+- Assumes: Sets are bags of elements with no internal structure
+- Assumes: Identity is purely extensional
+- Assumes: Everything mathematical is ultimately a set
+
+BIAS SEVERITY RANKING:
+1. Extensionality bias: Ignores how sets are constructed
+2. Element-first bias: "x ∈ y" is primitive but "y contains x" requires reversal
+3. Well-foundedness bias: Prohibits self-membership
+
+==================================================
+EXAMPLE 2: Identify Representational Biases (Coordinate Geometry)
+==================================================
+
+INPUT:
+Box A (Theory T):
+Points are pairs (x, y) ∈ ℝ²
+Distance: d((x₁,y₁), (x₂,y₂)) = √((x₂-x₁)² + (y₂-y₁)²)
+Lines: ax + by + c = 0
+
+OUTPUT:
+REPRESENTATION ANALYSIS:
+PRIMITIVES: {ℝ, +, ·, √, coordinates}
+DERIVED: {point, line, distance, angle}
+
+PRIVILEGES:
+- Origin (0,0) is privileged as the coordinate center
+- Horizontal and vertical directions are privileged
+- Algebraic methods are privileged over synthetic reasoning
+
+BLIND SPOTS:
+- Coordinate-free properties are obscured
+- Projective properties are hard to express
+- Intrinsic curvature concepts don't arise naturally
+
+IMPLICIT WORLDVIEW:
+- Assumes: Space is fundamentally numerical
+- Assumes: There is a preferred zero point and preferred directions
+- Assumes: Geometry is a branch of algebra
+
+BIAS SEVERITY RANKING:
+1. Algebraization bias: Geometry reduced to calculation
+2. Origin bias: One point treated as special
+3. Axis bias: Horizontal/vertical are privileged directions
+4. Euclidean metric bias: Flatness baked into distance formula
+
+────────────────────────────────────────────────────────────
+
+F9-A: PRIVILEGE DETECTION
+
+PURPOSE:
+Identify which concepts, distinctions, or structures are PRIVILEGED by the current axiomatization—made central, easy to express, or treated as fundamental when alternatives exist.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all primitives and their roles
+
+CORE PROCEDURE:
+1. For each primitive P:
+   a. Why was P chosen as primitive rather than alternatives?
+   b. What does P make easy to express?
+   c. What perspective does P encode?
+2. For the overall axiom structure:
+   a. What questions are "natural" to ask?
+   b. What theorems are easy to state and prove?
+3. Identify alternatives that would shift privileges
+
+OUTPUT FORMAT:
+PRIVILEGE ANALYSIS:
+
+PRIMITIVE: P₁
+PRIVILEGE: [what P₁ makes central]
+ALTERNATIVE: [what could replace P₁]
+SHIFT: [how the alternative would change focus]
+
+PRIMITIVE: P₂
+...
+
+STRUCTURAL PRIVILEGES:
+- [axiom structure privilege₁]
+...
+
+QUESTIONS MADE EASY:
+- [question₁]
+...
+
+QUESTIONS MADE HARD:
+- [question₁]
+...
+
+FAILURE CONDITIONS:
+- All primitives equally natural → Report "No significant privilege asymmetry"
+
+==================================================
+EXAMPLE 1: Privilege Detection (Order Theory via ≤)
+==================================================
+
+INPUT:
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+OUTPUT:
+PRIVILEGE ANALYSIS:
+
+PRIMITIVE: ≤
+PRIVILEGE: Non-strict ordering; equality is built into the primitive
+ALTERNATIVE: < (strict order)
+SHIFT: Using < would make "strictly less" primary and "less-or-equal" derived
+
+STRUCTURAL PRIVILEGES:
+- Reflexivity is axiomatic
+- Bottom-up perspective: ≤ reads as "less than or equal"
+
+QUESTIONS MADE EASY:
+- Is x ≤ y?
+- Is x = y? (check both directions)
+
+QUESTIONS MADE HARD:
+- Is x strictly less than y? (requires x ≤ y ∧ x ≠ y)
+- Are x and y incomparable? (requires ¬(x ≤ y) ∧ ¬(y ≤ x))
+
+==================================================
+EXAMPLE 2: Privilege Detection (Propositional Logic)
+==================================================
+
+INPUT:
+Box A (Theory T):
+Standard propositional logic with ∧, ∨, ¬
+
+OUTPUT:
+PRIVILEGE ANALYSIS:
+
+PRIMITIVE: ∧
+PRIVILEGE: "And" is basic; joint truth is fundamental
+ALTERNATIVE: NAND
+SHIFT: NAND makes "incompatibility" fundamental
+
+PRIMITIVE: ∨
+PRIVILEGE: "Or" is basic; alternative truth is fundamental
+ALTERNATIVE: NOR
+SHIFT: NOR makes "joint falsity" fundamental
+
+PRIMITIVE: ¬
+PRIVILEGE: Negation is separate from binary connectives
+ALTERNATIVE: → with ⊥
+SHIFT: Negation becomes derived: ¬p ≡ p → ⊥
+
+STRUCTURAL PRIVILEGES:
+- Symmetric treatment of ∧ and ∨ (De Morgan duality)
+- Classical bivalence assumed
+
+QUESTIONS MADE EASY:
+- Is p ∧ q true?
+- What is ¬p?
+
+QUESTIONS MADE HARD:
+- Is p relevant to q? (relevance not captured)
+- What is the "degree" of truth? (bivalence assumed)
+
+────────────────────────────────────────────────────────────
+
+F9-B: BLIND-SPOT DETECTION
+
+PURPOSE:
+Identify what the current representation CANNOT express, or can only express awkwardly. These are the conceptual blind spots created by the choice of primitives.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify primitives and their expressive scope
+
+CORE PROCEDURE:
+1. Identify concepts that:
+   a. Cannot be defined in the current vocabulary
+   b. Require complex/awkward formulations
+   c. Are systematically ignored by the axioms
+2. Identify distinctions that are collapsed:
+   a. Things treated as identical that could be distinguished
+   b. Differences that the representation cannot see
+3. Identify questions that cannot be asked
+
+OUTPUT FORMAT:
+BLIND-SPOT ANALYSIS:
+
+INEXPRESSIBLE CONCEPTS:
+- [concept₁]: Cannot express because [reason]
+...
+
+AWKWARDLY EXPRESSIBLE:
+- [concept₁]: Requires [complex formula] instead of primitive
+...
+
+COLLAPSED DISTINCTIONS:
+- [distinction₁]: [A] and [B] are indistinguishable because [reason]
+...
+
+UNASKABLE QUESTIONS:
+- [question₁]: Cannot formulate because [reason]
+...
+
+FAILURE CONDITIONS:
+- Representation is maximally expressive → Report "No significant blind spots for this domain"
+
+==================================================
+EXAMPLE 1: Blind-Spot Detection (First-Order Peano Arithmetic)
+==================================================
+
+INPUT:
+Box A (Theory T):
+0 ∈ ℕ
+∀n ( S(n) ∈ ℕ )
+∀n ( S(n) ≠ 0 )
+∀m∀n ( S(m) = S(n) → m = n )
+[First-order induction schema]
+
+OUTPUT:
+BLIND-SPOT ANALYSIS:
+
+INEXPRESSIBLE CONCEPTS:
+- "Finite": Cannot express "x is finite" as first-order property
+- "Standard natural number": Cannot distinguish standard from nonstandard elements
+- "True arithmetic": The set of all true sentences is not definable within PA
+
+AWKWARDLY EXPRESSIBLE:
+- Exponentiation: Requires Gödel coding
+- Primality: Requires quantifying over divisibility
+
+COLLAPSED DISTINCTIONS:
+- Standard vs. nonstandard models: PA cannot tell them apart
+- Provable vs. true: This distinction is invisible from within
+
+UNASKABLE QUESTIONS:
+- "Is this model the standard natural numbers?"
+- "Is this sentence true but unprovable?"
+- "How many natural numbers are there?"
+
+==================================================
+EXAMPLE 2: Blind-Spot Detection (Partial Order)
+==================================================
+
+INPUT:
+Box A (Theory T):
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+OUTPUT:
+BLIND-SPOT ANALYSIS:
+
+INEXPRESSIBLE CONCEPTS:
+- "Distance" between elements: No metric
+- "Density": Can't express "between any two there is another"
+- "Completeness": Can't express "every bounded set has supremum"
+
+AWKWARDLY EXPRESSIBLE:
+- Covering relation: x ⋖ y requires x < y ∧ ¬∃z(x < z ∧ z < y)
+- Atoms: Requires minimum element plus covering
+
+COLLAPSED DISTINCTIONS:
+- All partial orders with same ordering are identical
+- Finite vs. infinite: Both satisfy same axioms
+
+UNASKABLE QUESTIONS:
+- "How long is the longest chain?"
+- "Is this order a lattice?"
+- "Is x 'close to' y?"
+
+────────────────────────────────────────────────────────────
+
+F9-C: WORLDVIEW EXTRACTION
+
+PURPOSE:
+Identify the implicit WORLDVIEW, ontological commitments, and philosophical assumptions encoded in the axiomatization.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify primitives and axiom structure
+
+CORE PROCEDURE:
+1. Identify ontological commitments:
+   a. What kinds of entities does the theory assume exist?
+   b. What is the theory ultimately "about"?
+2. Identify metaphysical assumptions:
+   a. What is treated as fundamental vs. derived?
+   b. What cannot be questioned within the theory?
+3. Identify epistemological assumptions:
+   a. What counts as knowledge in this framework?
+   b. What methods of reasoning are privileged?
+4. Extract the "picture of reality" implicit in the axioms
+
+OUTPUT FORMAT:
+WORLDVIEW EXTRACTION:
+
+ONTOLOGICAL COMMITMENTS:
+- Exists: [type of entity₁]
+- Exists: [type of entity₂]
+...
+
+METAPHYSICAL ASSUMPTIONS:
+- [assumption₁]: Treated as fundamental because [reason]
+...
+
+EPISTEMOLOGICAL ASSUMPTIONS:
+- [assumption₁]: [what counts as knowledge/proof]
+...
+
+IMPLICIT PICTURE OF REALITY:
+[Description of the worldview encoded in the axioms]
+
+PHILOSOPHICAL PARALLELS:
+- Similar to: [philosophical position]
+- Contrasts with: [alternative position]
+
+FAILURE CONDITIONS:
+- Theory is purely formal with no interpretive content → Report "No substantive worldview extractable"
+
+==================================================
+EXAMPLE 1: Worldview Extraction (ZFC Set Theory)
+==================================================
+
+INPUT:
+Box A (Theory T):
+ZFC axioms (Extensionality, Pairing, Union, Power Set, Infinity, Replacement, Foundation, Choice)
+
+OUTPUT:
+WORLDVIEW EXTRACTION:
+
+ONTOLOGICAL COMMITMENTS:
+- Exists: Sets (the only fundamental objects)
+- Exists: The membership relation (primitive and unanalyzable)
+- Exists: The empty set
+- Exists: Infinite sets
+- Exists: Arbitrary choice functions
+
+METAPHYSICAL ASSUMPTIONS:
+- Extensionalism: Sets are nothing more than their members
+- Well-foundedness: No infinite descending membership chains
+- Platonism: Sets exist independently of construction
+- Reductionism: All mathematical objects are ultimately sets
+
+EPISTEMOLOGICAL ASSUMPTIONS:
+- Classical logic: Bivalence, excluded middle
+- Deductive method: Knowledge comes from axioms + proof
+- Impredicativity: Sets can be defined by quantifying over all sets
+
+IMPLICIT PICTURE OF REALITY:
+Reality consists of a cumulative hierarchy of sets, starting from ∅ and building up through power set iteration. Everything mathematical is a set. The universe is well-founded with an absolute bottom.
+
+PHILOSOPHICAL PARALLELS:
+- Similar to: Platonic realism, foundationalism
+- Contrasts with: Constructivism, nominalism
+
+==================================================
+EXAMPLE 2: Worldview Extraction (Intuitionistic Logic)
+==================================================
+
+INPUT:
+Box A (Theory T):
+Intuitionistic propositional logic (no law of excluded middle)
+
+OUTPUT:
+WORLDVIEW EXTRACTION:
+
+ONTOLOGICAL COMMITMENTS:
+- Exists: Propositions (as types of constructions/proofs)
+- Exists: Proofs (as fundamental objects)
+- Does NOT assume: Truth independent of provability
+
+METAPHYSICAL ASSUMPTIONS:
+- Anti-realism: Truth = provability
+- Constructivism: Existence requires construction
+- Rejection of bivalence: Propositions may be neither proved nor refuted
+
+EPISTEMOLOGICAL ASSUMPTIONS:
+- Verificationism: Meaning is given by proof conditions
+- Constructive method: Knowledge requires explicit construction
+- Rejection of excluded middle: Cannot assume p ∨ ¬p without proof
+
+IMPLICIT PICTURE OF REALITY:
+Reality is constructed, not discovered. Mathematical objects exist only when constructed. Truth is epistemic. The universe is open and incomplete.
+
+PHILOSOPHICAL PARALLELS:
+- Similar to: Brouwer's intuitionism, Dummett's anti-realism
+- Contrasts with: Platonism, classical logic
+
+────────────────────────────────────────────────────────────
+
+F9-D: BIAS SEVERITY RANKING
+
+PURPOSE:
+Rank the identified biases by how severely they distort inference, limit expressiveness, or skew understanding.
+
+INPUT:
+Box A = Theory T
+(Plus output from previous F9 subfunctions)
+
+MANDATORY PRE-CHECKS:
+1. Run privilege detection, blind-spot detection, and worldview extraction first
+2. Compile list of all identified biases
+
+CORE PROCEDURE:
+1. For each identified bias, assess:
+   a. Scope: How much of the theory is affected?
+   b. Depth: How fundamental is the distortion?
+   c. Alternatives: How easy is it to reformulate without this bias?
+   d. Consequences: What errors or limitations result?
+2. Assign severity score (1-10) based on criteria
+3. Rank biases from most to least severe
+4. Identify critical biases that fundamentally shape the theory
+
+OUTPUT FORMAT:
+BIAS SEVERITY RANKING:
+
+RANK 1 (MOST SEVERE):
+BIAS: [name]
+DESCRIPTION: [what it is]
+SCOPE: [how much affected]
+DEPTH: [how fundamental]
+ALTERNATIVES: [how fixable]
+CONSEQUENCES: [what goes wrong]
+SEVERITY SCORE: X/10
+
+RANK 2:
+...
+
+CRITICAL BIASES: [list]
+MODERATE BIASES: [list]
+MINOR BIASES: [list]
+
+RECOMMENDATIONS:
+- To reduce bias₁: [suggestion]
+...
+
+FAILURE CONDITIONS:
+- No biases identified → Report "No biases to rank"
+
+==================================================
+EXAMPLE 1: Bias Severity Ranking (Coordinate Geometry)
+==================================================
+
+INPUT:
+Box A (Theory T):
+Euclidean geometry via Cartesian coordinates
+
+OUTPUT:
+BIAS SEVERITY RANKING:
+
+RANK 1 (MOST SEVERE):
+BIAS: Algebraization bias
+DESCRIPTION: Geometry reduced to algebra; spatial intuition replaced by calculation
+SCOPE: Affects entire theory
+DEPTH: Fundamental—changes what geometry "is"
+ALTERNATIVES: Synthetic geometry avoids coordinates entirely
+CONSEQUENCES: Geometric insight obscured; proofs become computations
+SEVERITY SCORE: 9/10
+
+RANK 2:
+BIAS: Origin privilege
+DESCRIPTION: Point (0,0) treated as special
+SCOPE: Affects all position-based reasoning
+DEPTH: Moderate—mitigated by translation invariance
+ALTERNATIVES: Affine geometry has no privileged point
+CONSEQUENCES: Translations require explicit handling
+SEVERITY SCORE: 7/10
+
+RANK 3:
+BIAS: Axis privilege
+DESCRIPTION: x and y directions treated as special
+SCOPE: Affects direction-based reasoning
+DEPTH: Moderate—mitigated by rotation invariance
+ALTERNATIVES: Basis-free linear algebra
+CONSEQUENCES: Rotations require trigonometry
+SEVERITY SCORE: 6/10
+
+RANK 4:
+BIAS: Euclidean metric privilege
+DESCRIPTION: Distance formula baked in
+SCOPE: Affects distance/angle calculations
+DEPTH: Deep—defines what "distance" means
+ALTERNATIVES: General Riemannian metrics
+CONSEQUENCES: Non-Euclidean geometries require reformulation
+SEVERITY SCORE: 5/10
+
+CRITICAL BIASES: Algebraization bias
+MODERATE BIASES: Origin privilege, Axis privilege
+MINOR BIASES: Euclidean metric privilege
+
+RECOMMENDATIONS:
+- To reduce algebraization: Use synthetic axioms alongside coordinates
+- To reduce origin privilege: Work with vectors rather than positions
+- To reduce axis privilege: Use coordinate-free methods where possible
+
+==================================================
+EXAMPLE 2: Bias Severity Ranking (First-Order Logic)
+==================================================
+
+INPUT:
+Box A (Theory T):
+Classical first-order predicate logic
+
+OUTPUT:
+BIAS SEVERITY RANKING:
+
+RANK 1 (MOST SEVERE):
+BIAS: Bivalence assumption
+DESCRIPTION: Every proposition is true or false
+SCOPE: Affects all reasoning
+DEPTH: Fundamental—defines what "logic" means
+ALTERNATIVES: Intuitionistic, many-valued, fuzzy logics
+CONSEQUENCES: Vagueness and indeterminacy cannot be modeled
+SEVERITY SCORE: 9/10
+
+RANK 2:
+BIAS: Extensionality of predicates
+DESCRIPTION: Predicates identified with extensions
+SCOPE: Affects all predicate reasoning
+DEPTH: Deep—built into semantics
+ALTERNATIVES: Intensional logics, hyperintensional logics
+CONSEQUENCES: "Hesperus = Phosphorus" puzzles; belief contexts fail
+SEVERITY SCORE: 8/10
+
+RANK 3:
+BIAS: Individual-first ontology
+DESCRIPTION: Domain consists of individuals; properties are second-class
+SCOPE: Affects quantification and ontology
+DEPTH: Moderate—second-order logic exists
+ALTERNATIVES: Second-order logic, type theory
+CONSEQUENCES: Cannot quantify over properties
+SEVERITY SCORE: 7/10
+
+RANK 4:
+BIAS: Excluded middle
+DESCRIPTION: p ∨ ¬p is a theorem
+SCOPE: Affects disjunctive reasoning
+DEPTH: Deep but removable
+ALTERNATIVES: Intuitionistic logic
+CONSEQUENCES: Non-constructive proofs
+SEVERITY SCORE: 6/10
+
+CRITICAL BIASES: Bivalence assumption, Extensionality
+MODERATE BIASES: Individual-first ontology, Excluded middle
+MINOR BIASES: Classical negation
+
+RECOMMENDATIONS:
+- To reduce bivalence: Use many-valued framework for appropriate domains
+- To reduce extensionality: Use intensional logic for belief contexts
+- To reduce individual-first: Use second-order logic when quantifying over properties

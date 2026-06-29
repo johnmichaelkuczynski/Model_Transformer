@@ -1,0 +1,157 @@
+Track: variables introduced, causal relationships stated, explanatory level (physical/institutional/behavioral), feedback loops that must remain live.
+Fail condition: causal claim made without mechanism, level shifts without bridging, feedback loop introduced then dropped, mechanism replaced by slogan.
+THEMATIC / PSYCHOLOGICAL
+json{
+  "mode": "thematic_psychological",
+  "dominant_affect": "",
+  "tempo": "",
+  "stance": ""
+}
+Track: emotional register, pacing, analytic vs rhetorical stance.
+Fail condition: abrupt unannounced affect shift, tempo reversal without transition.
+INSTRUCTIONAL
+json{
+  "mode": "instructional",
+  "goal": "",
+  "steps_done": [],
+  "prereqs": [],
+  "open_loops": []
+}
+Track: target outcome, steps already given, assumed prerequisites, promised steps not yet delivered.
+Fail condition: step requires prereq not yet established, steps out of logical order, open loops never closed.
+MOTIVATIONAL
+json{
+  "mode": "motivational",
+  "direction": "",
+  "intensity": 0,
+  "target": ""
+}
+Track: encourage/warn/pressure/reassure, intensity 1-5, who is addressed.
+Fail condition: direction reversal without justification, intensity swing >2 without transition.
+MATHEMATICAL (PROOF VALIDITY)
+json{
+  "mode": "mathematical",
+  "givens": [],
+  "proved": [],
+  "goal": "",
+  "proof_method": "",
+  "dependencies": []
+}
+Track: axioms/assumptions, lemmas established, theorem target, proof strategy, what each step relies on.
+Fail condition: uses unproved lemma, circular dependency, method switches without restart.
+PHILOSOPHICAL (CONCEPTUAL RIGOR)
+json{
+  "mode": "philosophical",
+  "core_concepts": {},
+  "distinctions": [],
+  "dialectic": {"objections_raised": [], "replies_pending": []},
+  "no_equivocation": []
+}
+```
+Track: key terms with their roles, distinctions drawn, dialectical position, terms that must not change meaning.
+Fail condition: term changes meaning silently, distinction collapsed, objection raised but never addressed.
+
+AUTO-DETECT
+- Analyze first chunk to determine dominant mode
+- Select ONE mode
+- Apply that mode's template for entire document
+- Do not blend modes
+
+PROMPT STRUCTURE FOR CHUNK EVALUATION
+
+When evaluating chunk N, the prompt must contain:
+```
+COHERENCE MODE: [selected mode]
+
+CURRENT STATE:
+[JSON state retrieved from coherence_documents]
+
+CHUNK TEXT:
+[chunk N text]
+
+TASK:
+1. Evaluate whether this chunk continues, refines, or breaks the coherence state
+2. Identify any state violations with specific locations
+3. Propose minimal repairs if violations found
+4. Return updated state reflecting this chunk's contributions
+
+OUTPUT FORMAT:
+{
+  "status": "preserved" | "weakened" | "broken",
+  "violations": [{"location": "...", "type": "...", "description": "..."}],
+  "repairs": [{"location": "...", "suggestion": "..."}],
+  "state_update": {[fields to update in STATE]}
+}
+EVALUATION CRITERIA BY MODE
+Logical Consistency
+
+PASS: no contradiction with prior assertions
+FAIL: asserts X when ¬X already asserted
+
+Logical Cohesiveness
+
+PASS: advances argument, discharges support obligations, maintains stage progression
+FAIL: restates without advancing, skips required bridges, regresses stage
+
+Scientific / Explanatory
+
+PASS: extends causal graph, maintains level or bridges explicitly, keeps feedback loops active
+FAIL: resets to slogan, drops mechanism, changes level without link
+
+Thematic / Psychological
+
+PASS: continues affect or signals transition
+FAIL: abrupt mood break, unexplained tempo shift
+
+Instructional
+
+PASS: follows logical step order, respects prereqs
+FAIL: assumes unestablished prereqs, skips steps, leaves loops open
+
+Motivational
+
+PASS: maintains direction or escalates/de-escalates smoothly
+FAIL: reverses direction, jumps >2 intensity levels
+
+Mathematical
+
+PASS: uses only established lemmas, maintains proof method
+FAIL: uses unproved results, circular reasoning
+
+Philosophical
+
+PASS: concepts stable, distinctions maintained, dialectic progressed
+FAIL: equivocation, collapsed distinction, unanswered objection
+
+OUTPUT RULES (MANDATORY)
+
+Never return "error", "cannot evaluate", or null
+Always return status + violations + repairs + state_update
+If no violations, return empty arrays, not nulls
+Repairs must be minimal and local — do not rewrite chunks
+
+DATABASE OPERATIONS (EXACT)
+Initialize run:
+sqlINSERT INTO coherence_documents (document_id, coherence_mode, global_state)
+VALUES ($1, $2, $3)
+ON CONFLICT (document_id, coherence_mode) 
+DO UPDATE SET global_state = $3, updated_at = NOW();
+Read state before chunk N:
+sqlSELECT global_state FROM coherence_documents
+WHERE document_id = $1 AND coherence_mode = $2;
+Update state after chunk N:
+sqlUPDATE coherence_documents
+SET global_state = $1, updated_at = NOW()
+WHERE document_id = $2 AND coherence_mode = $3;
+Write chunk evaluation:
+sqlINSERT INTO coherence_chunks (document_id, coherence_mode, chunk_index, chunk_text, evaluation_result, state_after)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (document_id, coherence_mode, chunk_index)
+DO UPDATE SET evaluation_result = $5, state_after = $6;
+ENFORCEMENT
+
+Chunks must be processed in order: 0, 1, 2, ...
+Each chunk must wait for previous chunk's state update before processing
+No parallel chunk processing
+State must round-trip through database between every chunk
+If database read fails, halt and report — do not proceed with stale state

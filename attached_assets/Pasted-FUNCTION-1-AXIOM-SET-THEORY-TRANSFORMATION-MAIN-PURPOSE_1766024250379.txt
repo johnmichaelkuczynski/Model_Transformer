@@ -1,0 +1,423 @@
+FUNCTION 1: AXIOM-SET / THEORY TRANSFORMATION (MAIN)
+
+PURPOSE:
+Takes a theory T and rewrites it by altering its primitive vocabulary or structure while preserving (or intentionally altering) logical content. This is the core transformation function for changing how a theory is expressed without changing what it says.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify signature: list all primitives with arities
+3. If axioms are malformed, HALT: "Syntax error in axiom [N]: [description]"
+4. Identify transformation type requested
+
+CORE PROCEDURE:
+1. Parse the input axiom set and extract signature
+2. Determine which transformation subfunction applies
+3. Execute transformation
+4. Verify output preserves logical content (unless intentional alteration)
+5. Confirm output is syntactically well-formed
+
+OUTPUT FORMAT:
+ORIGINAL SIGNATURE: {list primitives with arities}
+TRANSFORMATION TYPE: [name of transformation]
+NEW SIGNATURE: {list new primitives with arities}
+
+RESULT:
+[transformed axiom set]
+
+VERIFICATION:
+- Syntactic well-formedness: [confirmed/failed]
+- Logical equivalence: [confirmed/modified—specify how]
+
+FAILURE CONDITIONS:
+- Malformed input → HALT with syntax error
+- Transformation impossible → HALT with explanation
+- Output fails verification → HALT with discrepancy report
+
+EXAMPLE: Basic Theory Transformation
+
+Input:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+Instructions: Rewrite using a ternary relation M(x,y,z) meaning "x·y = z" instead of the binary operation.
+
+Expected Output:
+ORIGINAL SIGNATURE: {·/2, e/0}
+TRANSFORMATION TYPE: Relational reconstruction
+NEW SIGNATURE: {M/3, e/0}
+
+RESULT:
+∀x∀y∃z ( M(x,y,z) )
+∀x∀y∀z∀w ( M(x,y,z) ∧ M(x,y,w) → z = w )
+∀x∀y∀z∀u∀v∀w ( M(x,y,u) ∧ M(y,z,v) ∧ M(u,z,w) → M(x,v,w) )
+∀x ( M(e,x,x) ∧ M(x,e,x) )
+∀x∃y ( M(x,y,e) ∧ M(y,x,e) )
+
+VERIFICATION:
+- Syntactic well-formedness: confirmed
+- Logical equivalence: confirmed (M(x,y,z) ↔ x·y = z)
+
+────────────────────────────────────────────────────────────
+
+F1-A: PRIMITIVE SWAP
+
+PURPOSE:
+Replaces one primitive symbol with another across all axioms. Pure renaming operation—no structural change, just symbol substitution.
+
+MANDATORY PRE-CHECKS:
+1. Verify the primitive to be replaced exists in the signature
+2. Verify the new primitive name does not conflict with existing symbols
+3. Verify arities match (new symbol must have same arity as old)
+
+CORE PROCEDURE:
+1. Identify primitive P to be replaced
+2. Identify replacement primitive Q
+3. Substitute Q for P in every axiom
+4. Update signature
+
+OUTPUT FORMAT:
+PRIMITIVE SWAP: P ↦ Q
+
+ORIGINAL SIGNATURE: {list}
+NEW SIGNATURE: {list with P replaced by Q}
+
+AXIOMS:
+1. [axiom with Q replacing P]
+2. ...
+
+FAILURE CONDITIONS:
+- P not in signature → HALT: "Primitive [P] not found"
+- Q already in signature → HALT: "Symbol conflict: [Q] already exists"
+- Arity mismatch → HALT: "Cannot swap: arity mismatch"
+
+EXAMPLE: Primitive Swap
+
+Input:
+∀a ( a ≤ a )
+∀a∀b ( (a ≤ b ∧ b ≤ a) → a = b )
+∀a∀b∀c ( (a ≤ b ∧ b ≤ c) → a ≤ c )
+
+Instructions: Replace ≤ with ⊑
+
+Expected Output:
+PRIMITIVE SWAP: ≤ ↦ ⊑
+
+ORIGINAL SIGNATURE: {≤/2}
+NEW SIGNATURE: {⊑/2}
+
+AXIOMS:
+1. ∀a ( a ⊑ a )
+2. ∀a∀b ( (a ⊑ b ∧ b ⊑ a) → a = b )
+3. ∀a∀b∀c ( (a ⊑ b ∧ b ⊑ c) → a ⊑ c )
+
+────────────────────────────────────────────────────────────
+
+F1-B: SIGNATURE CHANGE
+
+PURPOSE:
+Changes the theory's signature by adding, removing, or retyping symbols. This includes changing arities, converting functions to relations, or restructuring the primitive base.
+
+MANDATORY PRE-CHECKS:
+1. Verify original signature
+2. Verify requested signature change is coherent
+3. If removing a primitive, verify it is definable from remaining primitives or explicitly eliminated
+
+CORE PROCEDURE:
+1. Parse signature change request
+2. For arity changes: rewrite all occurrences with new argument structure
+3. For function-to-relation conversion: introduce relational encoding
+4. For primitive removal: substitute definitions
+5. For primitive addition: incorporate new symbol with defining axiom if needed
+6. Rewrite all axioms in new signature
+
+OUTPUT FORMAT:
+SIGNATURE CHANGE:
+OLD: {original primitives with arities}
+NEW: {new primitives with arities}
+
+CHANGES:
+- [description of each change]
+
+AXIOMS:
+1. [rewritten axiom]
+2. ...
+
+DEFINITIONS (if any):
+[old primitive] ↔ [expression in new primitives]
+
+FAILURE CONDITIONS:
+- Incoherent signature change → HALT with explanation
+- Removed primitive not definable → HALT: "Cannot eliminate [P]: not definable from remaining primitives"
+
+EXAMPLE: Signature Change (Function to Ternary Relation)
+
+Input:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+Instructions: Convert binary operation · into ternary relation M(x,y,z) meaning "the product of x and y is z"
+
+Expected Output:
+SIGNATURE CHANGE:
+OLD: {·/2, e/0}
+NEW: {M/3, e/0}
+
+CHANGES:
+- Binary operation ·(x,y) converted to ternary relation M(x,y,z)
+- Each equation x·y = t becomes M(x,y,t)
+
+AXIOMS:
+1. ∀x∀y∃!z ( M(x,y,z) )                                          [functionality]
+2. ∀x∀y∀z∀u∀v∀w ( M(x,y,u) ∧ M(u,z,v) ∧ M(y,z,w) → M(x,w,v) )   [associativity]
+3. ∀x ( M(e,x,x) ∧ M(x,e,x) )                                     [identity]
+4. ∀x∃y ( M(x,y,e) ∧ M(y,x,e) )                                   [inverses]
+
+DEFINITIONS:
+x·y = z ↔ M(x,y,z)
+
+────────────────────────────────────────────────────────────
+
+F1-C: VOCABULARY COMPRESSION
+
+PURPOSE:
+Reduces multiple primitives into fewer by providing explicit definitions of eliminated primitives in terms of retained primitives. The compression must be conservative: no new theorems in retained vocabulary, model class preserved.
+
+MANDATORY PRE-CHECKS:
+1. Verify source theory is syntactically well-formed
+2. For each primitive to be eliminated, verify it is definable in terms of retained primitives
+3. Verify the definition is conservative (does not impose new constraints)
+4. If any primitive is not definable, HALT and report which one and why
+
+CORE PROCEDURE:
+1. Identify retained primitives R and eliminated primitives E
+2. For each primitive X in E:
+   a. Construct candidate definition D(X) in terms of R
+   b. Verify D(X) is forced by the axioms (not merely compatible)
+   c. If not forced, HALT with definability failure
+3. Substitute definitions into all axioms
+4. Simplify resulting axioms
+5. Remove redundant axioms (those that become tautologies after substitution)
+6. Verify: every model of new theory expands to model of old theory, and vice versa
+
+OUTPUT FORMAT:
+LANGUAGE: {retained primitives}
+
+DEFINITIONS:
+[each eliminated primitive with its definition]
+
+AXIOMS:
+[numbered list of compressed axioms]
+
+VERIFICATION:
+- Source consistency: [confirmed/failed]
+- Definability: [confirmed for each eliminated primitive / failed—specify which]
+- Model preservation: [confirmed / failed—specify how]
+
+FAILURE CONDITIONS:
+- Source theory inconsistent → HALT before compression
+- Any eliminated primitive not uniquely determined → HALT with definability report
+- Compression changes model class → HALT with model preservation failure
+
+EXAMPLE: Vocabulary Compression (Boolean Algebra)
+
+Input:
+∀x∀y ( x ∨ y = y ∨ x )
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )
+∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+∀x∀y ( x ∨ (x ∧ y) = x )
+∀x∀y ( x ∧ (x ∨ y) = x )
+∀x∀y∀z ( x ∨ (y ∧ z) = (x ∨ y) ∧ (x ∨ z) )
+∀x∀y∀z ( x ∧ (y ∨ z) = (x ∧ y) ∨ (x ∧ z) )
+∀x ( x ∨ ¬x = 1 )
+∀x ( x ∧ ¬x = 0 )
+
+Instructions: Eliminate disjunction (∨). Compress to {∧, ¬, 0, 1}.
+
+Expected Output:
+LANGUAGE: {∧, ¬, 0, 1}
+
+DEFINITIONS:
+x ∨ y ↔ ¬(¬x ∧ ¬y)
+
+AXIOMS:
+1. ∀x∀y ( ¬(¬x ∧ ¬y) = ¬(¬y ∧ ¬x) )
+2. ∀x∀y ( x ∧ y = y ∧ x )
+3. ∀x∀y∀z ( ¬(¬x ∧ ¬(¬(¬y ∧ ¬z))) = ¬(¬(¬(¬x ∧ ¬y)) ∧ ¬z) )
+4. ∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+5. ∀x∀y ( ¬(¬x ∧ ¬(x ∧ y)) = x )
+6. ∀x∀y ( x ∧ ¬(¬x ∧ ¬y) = x )
+7. ∀x∀y∀z ( ¬(¬x ∧ ¬(y ∧ z)) = ¬(¬(¬(¬x ∧ ¬y)) ∧ ¬(¬(¬x ∧ ¬z))) )
+8. ∀x∀y∀z ( x ∧ ¬(¬y ∧ ¬z) = ¬(¬(x ∧ y) ∧ ¬(x ∧ z)) )
+9. ∀x ( ¬(¬x ∧ ¬(¬x)) = 1 )
+10. ∀x ( x ∧ ¬x = 0 )
+
+VERIFICATION:
+- Source consistency: confirmed
+- Definability: confirmed (∨ is De Morgan dual of ∧)
+- Model preservation: confirmed
+
+────────────────────────────────────────────────────────────
+
+F1-D: VOCABULARY EXPANSION
+
+PURPOSE:
+Adds new primitives to simplify axioms or make implicit structure explicit. The expansion must be conservative: the new primitive is explicitly defined, adding no new theorems in the old vocabulary.
+
+MANDATORY PRE-CHECKS:
+1. Verify source theory is syntactically well-formed
+2. Verify new primitive does not conflict with existing signature
+3. Verify the defining axiom for new primitive is conservative
+
+CORE PROCEDURE:
+1. Identify the pattern to be abbreviated by new primitive H
+2. Formulate explicit definition: H(x̄) ↔ φ(x̄)
+3. Add H to signature
+4. Replace occurrences of φ with H in axioms (optional simplification)
+5. Verify conservativity: no new theorems in old language
+
+OUTPUT FORMAT:
+ORIGINAL SIGNATURE: {list}
+EXPANDED SIGNATURE: {list with new primitive}
+
+DEFINITION:
+H(x̄) ↔ [defining formula]
+
+ORIGINAL AXIOMS:
+[list]
+
+SIMPLIFIED AXIOMS (using H):
+[list with abbreviations]
+
+VERIFICATION:
+- Conservative extension: [confirmed/failed]
+
+FAILURE CONDITIONS:
+- Symbol conflict → HALT: "Symbol [H] already in signature"
+- Non-conservative definition → HALT: "Definition introduces new theorems"
+
+EXAMPLE: Vocabulary Expansion (Adding Strict Order)
+
+Input:
+∀a ( a ≤ a )
+∀a∀b ( (a ≤ b ∧ b ≤ a) → a = b )
+∀a∀b∀c ( (a ≤ b ∧ b ≤ c) → a ≤ c )
+
+Instructions: Add strict order primitive 
+
+Expected Output:
+ORIGINAL SIGNATURE: {≤/2}
+EXPANDED SIGNATURE: {≤/2, </2}
+
+DEFINITION:
+a < b ↔ (a ≤ b ∧ a ≠ b)
+
+ORIGINAL AXIOMS:
+1. ∀a ( a ≤ a )
+2. ∀a∀b ( (a ≤ b ∧ b ≤ a) → a = b )
+3. ∀a∀b∀c ( (a ≤ b ∧ b ≤ c) → a ≤ c )
+
+EXPANDED AXIOMS:
+1. ∀a ( a ≤ a )
+2. ∀a∀b ( (a ≤ b ∧ b ≤ a) → a = b )
+3. ∀a∀b∀c ( (a ≤ b ∧ b ≤ c) → a ≤ c )
+4. ∀a∀b ( a < b ↔ (a ≤ b ∧ a ≠ b) )
+
+DERIVED PROPERTIES OF <:
+- ∀a ( ¬(a < a) )                           [irreflexivity]
+- ∀a∀b ( a < b → ¬(b < a) )                 [asymmetry]
+- ∀a∀b∀c ( (a < b ∧ b < c) → a < c )        [transitivity]
+
+VERIFICATION:
+- Conservative extension: confirmed
+
+────────────────────────────────────────────────────────────
+
+F1-E: NON-ISOMORPHIC EQUIVALENT
+
+PURPOSE:
+Produces a different axiomatization that proves exactly the same theorems but is NOT structurally isomorphic to the original. The new theory has a genuinely different form while being logically equivalent.
+
+MANDATORY PRE-CHECKS:
+1. Verify source theory is syntactically well-formed
+2. Identify signature
+
+CORE PROCEDURE:
+1. Choose a transformation strategy:
+   a. Change primitive base (different choice of primitives)
+   b. Change axiom structure (different logical form)
+   c. Change arity (encode in higher-arity relations)
+   d. Add a dummy parameter/constant
+2. Execute transformation
+3. Verify logical equivalence: same theorems in translatable vocabulary
+4. Verify non-isomorphism: signature or axiom structure differs
+
+OUTPUT FORMAT:
+ORIGINAL THEORY:
+SIGNATURE: {list}
+AXIOMS: [list]
+
+TRANSFORMED THEORY:
+SIGNATURE: {new list}
+AXIOMS: [new list]
+
+TRANSLATION (OLD → NEW):
+[each old primitive in terms of new]
+
+TRANSLATION (NEW → OLD):
+[each new primitive in terms of old]
+
+EQUIVALENCE PROOF:
+[brief argument that theories prove same theorems]
+
+NON-ISOMORPHISM PROOF:
+[brief argument that structures differ]
+
+FAILURE CONDITIONS:
+- Cannot find non-isomorphic equivalent → Report "Theory admits only trivial reformulations"
+
+EXAMPLE: Non-Isomorphic Equivalent (Group Theory)
+
+Input:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+Instructions: Produce a non-isomorphic but logically equivalent axiomatization
+
+Expected Output:
+ORIGINAL THEORY:
+SIGNATURE: {·/2, e/0}
+AXIOMS:
+1. ∀x∀y∀z ( (x·y)·z = x·(y·z) )
+2. ∃e∀x ( e·x = x ∧ x·e = x )
+3. ∀x∃y ( x·y = e ∧ y·x = e )
+
+TRANSFORMED THEORY:
+SIGNATURE: {D/3, c}
+AXIOMS:
+1. ∀x∀y∃!z ( D(c,x,y,z) )                                              [functionality]
+2. ∀x∀y∀z∀u∀v∀w ( D(c,x,y,u) ∧ D(c,u,z,v) ∧ D(c,y,z,w) → D(c,x,w,v) ) [associativity]
+3. ∃e∀x ( D(c,e,x,x) ∧ D(c,x,e,x) )                                    [identity]
+4. ∀x∃y ( D(c,x,y,e) ∧ D(c,y,x,e) )                                    [inverses]
+
+TRANSLATION (OLD → NEW):
+x·y = z ↔ D(c,x,y,z)
+e ↔ e
+
+TRANSLATION (NEW → OLD):
+D(c,x,y,z) ↔ x·y = z
+c ↔ (dummy parameter, ignored)
+
+EQUIVALENCE PROOF:
+Every model of original theory becomes a model of new theory by setting D(c,x,y,z) iff x·y = z.
+Every model of new theory becomes a model of original theory by setting x·y = the unique z with D(c,x,y,z).
+Same theorems are provable under translation.
+
+NON-ISOMORPHISM PROOF:
+- Original signature: one binary operation, one constant
+- New signature: one 4-ary relation, one constant
+- Arities differ; no bijection preserves structure
+- Theories are logically equivalent but not schema-equivalent

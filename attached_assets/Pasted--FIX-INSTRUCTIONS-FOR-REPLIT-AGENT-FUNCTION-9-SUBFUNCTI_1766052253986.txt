@@ -1,0 +1,114 @@
+**FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 9 SUBFUNCTIONS**
+
+---
+
+## GENERAL PROBLEM
+
+All four subfunctions are performing VOCABULARY TRANSFORMATION (like Function 8) instead of SEMANTIC INTERPRETATION. They should NOT change the axioms or primitives. They should EXPLAIN what the given axioms and primitives MEAN.
+
+---
+
+## IDENTIFY PRIMITIVE MEANINGS
+
+**PROBLEM:** Function transforms ≤ to < instead of explaining what ≤ means.
+
+**WHAT IT SHOULD DO:** For each primitive symbol, explain its intended semantic meaning in plain language. Do not change the vocabulary.
+
+**CORRECT OUTPUT FORMAT:**
+```
+PRIMITIVE: ≤ (binary relation)
+MEANING: Comparative ranking or precedence. x ≤ y means "x is ranked at or below y" or "x precedes or equals y in some ordering."
+```
+
+**RULE:** Never introduce new symbols. Never rewrite axioms. Just explain what each primitive represents.
+
+---
+
+## NATURAL LANGUAGE RESTATEMENT
+
+**PROBLEM:** Function transforms to new vocabulary instead of restating original axioms in English.
+
+**WHAT IT SHOULD DO:** Take EACH ORIGINAL AXIOM and restate it in plain English, keeping the same structure.
+
+**CORRECT OUTPUT FORMAT:**
+```
+ORIGINAL: ∀x ( x ≤ x )
+RESTATEMENT: Every element is related to itself.
+
+ORIGINAL: ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+RESTATEMENT: If two elements are mutually related, they are identical.
+
+ORIGINAL: ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+RESTATEMENT: If x is related to y and y is related to z, then x is related to z.
+```
+
+**RULE:** Do not change primitives. Do not introduce new symbols. Restate each axiom as given.
+
+---
+
+## REVEAL THEORY CONTENT
+
+**PROBLEM:** Function transforms vocabulary instead of explaining what the theory describes.
+
+**WHAT IT SHOULD DO:** Explain in plain English what the theory is ABOUT. What kind of structure does it describe? What real-world or mathematical phenomena does it capture?
+
+**CORRECT OUTPUT FORMAT:**
+```
+THEORY CONTENT:
+This theory describes a PARTIAL ORDER—a way of ranking or comparing elements where:
+- Every element has a defined position relative to itself
+- No two distinct elements can occupy the same rank from both directions
+- Rankings are transitive (chains of comparisons hold)
+
+This captures hierarchies, precedence relations, subset orderings, and any structure where things can be compared but not all pairs need be comparable.
+```
+
+**RULE:** No new symbols. No axiom transformation. Just explain what the theory means.
+
+---
+
+## IDENTIFY INTENDED DOMAIN
+
+**PROBLEM:** Function transforms vocabulary instead of identifying what objects the theory describes.
+
+**WHAT IT SHOULD DO:** Identify what kinds of objects or entities the theory is naturally about. What is the intended universe of discourse?
+
+**CORRECT OUTPUT FORMAT:**
+```
+INTENDED DOMAIN:
+The variables range over elements that can be compared or ranked. Natural examples:
+- Numbers (with usual ≤)
+- Sets (with subset inclusion ⊆)
+- Tasks (with precedence/dependency)
+- Nodes in a hierarchy (with subordination)
+- Time points (with "before or simultaneous")
+```
+
+**RULE:** No vocabulary changes. Identify what the domain IS, not transform the theory.
+
+---
+
+## TESTS (output the answers)
+
+TEST 1:
+```
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+```
+
+TEST 2:
+```
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+```
+
+TEST 3:
+```
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+```
+
+---

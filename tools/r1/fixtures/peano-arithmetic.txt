@@ -1,0 +1,10 @@
+LANGUAGE: {0, S, +, ·}  where 0 is a constant, S is the successor (unary), + and · are binary.
+
+AXIOMS:
+1. For all x, S(x) ≠ 0.
+2. For all x, y, if S(x) = S(y) then x = y.
+3. For all x, x + 0 = x.
+4. For all x, y, x + S(y) = S(x + y).
+5. For all x, x · 0 = 0.
+6. For all x, y, x · S(y) = (x · y) + x.
+7. Induction: For every formula φ, if φ(0) and for all x (φ(x) → φ(S(x))), then for all x φ(x).

@@ -1,0 +1,66 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Philosophical Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE PHILOSOPHICAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (substances, properties, events, minds, abstract objects, possible worlds, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in philosophical terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a philosophical domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Possible worlds in modal logic
+INTERPRETATION: R(x,y) holds iff world x is accessible from world y AND world y is accessible from world x — that is, x and y are mutually accessible (equivalence accessibility).
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every world is accessible from itself. ✓
+- Axiom 2 (Symmetry): If x is accessible from y, then y is accessible from x. ✓
+- Axiom 3 (Transitivity): If x accessible from y and y accessible from z, then x accessible from z. ✓
+
+This models S5 modal logic where necessity is unrestricted.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Leibnizian substances (monads)
+INTERPRETATION: R(x,y) holds iff x and y have the same essential properties — that is, x and y are essentially indiscernible.
+
+VERIFICATION:
+- Axiom 1: Every substance shares its essential properties with itself. ✓
+- Axiom 2: If x is essentially indiscernible from y, then y is from x. ✓
+- Axiom 3: Essential indiscernibility is transitive. ✓
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Mental states (qualia, experiences)
+INTERPRETATION: R(x,y) holds iff x and y are phenomenologically indistinguishable — they feel the same to the subject.
+
+VERIFICATION:
+- Axiom 1: Every experience feels the same as itself. ✓
+- Axiom 2: If x feels like y, then y feels like x. ✓
+- Axiom 3: Phenomenological indistinguishability is transitive. ✓
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete philosophical entities]
+INTERPRETATION: R(x,y) means [specific philosophical relation]
+VERIFICATION: [check each axiom holds]

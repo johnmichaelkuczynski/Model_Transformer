@@ -1,0 +1,920 @@
+FUNCTION 10: FIND AN INTERPRETATION (MAIN)
+
+PURPOSE:
+Find a TRUE MODEL for the given axiom system from one of 23 interpretation categories across 5 domains. Assign a concrete, real-world or mathematical interpretation to abstract axioms.
+
+INPUT:
+Box A = Theory T
+(Optional) Box B = Requested interpretation category
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify signature: list all primitives with arities
+3. If a specific category is requested, interpretation MUST come from that domain
+4. If axioms are malformed, HALT: "Syntax error in axiom [N]: [description]"
+
+INTERPRETATION CATEGORIES:
+
+A. FORMAL/ABSTRACT:
+- Mathematical
+- Computational
+- Philosophical
+
+B. NATURAL SCIENCE:
+- Physical (everyday objects)
+- Physics (scientific)
+- Chemical
+- Biological
+
+C. HUMAN/SOCIAL:
+- Economic
+- Social/Sociological
+- Psychological
+- Linguistic
+- Organizational
+
+D. APPLIED/STRUCTURED:
+- Geographical/Spatial
+- Home Economics
+- Engineering/Systems
+- Network
+
+E. FINANCIAL:
+- Market Microstructure
+- Portfolio & Risk
+- Credit & Fixed-Income
+- M&A/Corporate
+- Derivatives
+- Private Equity/LBO
+- Macro/Intermarket
+
+CORE PROCEDURE:
+1. Parse the axiom set and identify the abstract structure
+2. If category specified, search for model in that domain
+3. If no category specified, find the most natural interpretation
+4. For each primitive, assign a concrete meaning
+5. Verify each axiom holds under the interpretation
+6. Provide intuitive explanation of why it works
+
+OUTPUT FORMAT:
+INTERPRETATION CATEGORY: [which of the 23 categories]
+
+DOMAIN: [specific objects that form the universe]
+
+PRIMITIVE MEANINGS:
+- P₁(x, y, ...) means: [concrete meaning]
+- P₂(x, y, ...) means: [concrete meaning]
+...
+
+AXIOM VERIFICATION:
+- Axiom 1: [why it holds in this interpretation]
+- Axiom 2: [why it holds in this interpretation]
+...
+
+INTUITIVE SUMMARY:
+[Plain-language explanation of what the theory describes in this interpretation]
+
+FAILURE CONDITIONS:
+- No model exists in requested category → Report "No [category] interpretation found; suggest alternatives"
+- Theory is inconsistent → HALT: "Theory is inconsistent; no interpretation possible"
+- Theory requires infinite domain but interpretation is finite → Report limitation
+
+────────────────────────────────────────────────────────────
+
+F10-A: MATHEMATICAL INTERPRETATION
+
+PURPOSE:
+Find a model using mathematical objects: numbers, sets, functions, algebraic structures, geometric objects, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Mathematical/Formal
+
+CORE PROCEDURE:
+1. Identify the abstract structure of the axioms
+2. Search for matching mathematical structures:
+   - Number systems (ℕ, ℤ, ℚ, ℝ, ℂ)
+   - Set-theoretic structures
+   - Algebraic structures (groups, rings, fields)
+   - Geometric objects
+   - Combinatorial structures
+3. Assign mathematical meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+MATHEMATICAL INTERPRETATION:
+
+DOMAIN: [mathematical objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [mathematical concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-B: COMPUTATIONAL INTERPRETATION
+
+PURPOSE:
+Find a model using computational concepts: programs, data structures, processes, states, transitions, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Computational/Algorithmic
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching computational structures:
+   - Programs and functions
+   - Data structures (lists, trees, graphs)
+   - States and transitions
+   - Processes and threads
+   - Types and values
+3. Assign computational meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+COMPUTATIONAL INTERPRETATION:
+
+DOMAIN: [computational objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [computational concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-C: PHILOSOPHICAL INTERPRETATION
+
+PURPOSE:
+Find a model using philosophical concepts: propositions, possible worlds, properties, abstract objects, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Philosophical/Logical
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching philosophical structures:
+   - Propositions and truth values
+   - Possible worlds
+   - Properties and universals
+   - Abstract objects
+   - Modal structures
+3. Assign philosophical meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+PHILOSOPHICAL INTERPRETATION:
+
+DOMAIN: [philosophical objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [philosophical concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-D: PHYSICAL INTERPRETATION (EVERYDAY)
+
+PURPOSE:
+Find a model using ordinary physical objects: tables, chairs, buildings, tools, containers, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Physical (everyday objects)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching everyday physical structures:
+   - Common objects (furniture, tools, containers)
+   - Spatial arrangements
+   - Physical processes
+   - Mechanical relationships
+3. Assign everyday physical meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+PHYSICAL (EVERYDAY) INTERPRETATION:
+
+DOMAIN: [everyday objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [everyday physical concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-E: PHYSICS INTERPRETATION (SCIENTIFIC)
+
+PURPOSE:
+Find a model using physics concepts: particles, fields, forces, energy, spacetime, quantum states, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Physics (scientific)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching physics structures:
+   - Particles and fields
+   - Forces and interactions
+   - Energy and momentum
+   - Spacetime structures
+   - Quantum states
+3. Assign physics meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+PHYSICS (SCIENTIFIC) INTERPRETATION:
+
+DOMAIN: [physics objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [physics concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-F: CHEMICAL INTERPRETATION
+
+PURPOSE:
+Find a model using chemical concepts: atoms, molecules, bonds, reactions, compounds, solutions, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Chemical
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching chemical structures:
+   - Atoms and molecules
+   - Chemical bonds
+   - Reactions and transformations
+   - Compounds and mixtures
+   - Solutions and concentrations
+3. Assign chemical meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+CHEMICAL INTERPRETATION:
+
+DOMAIN: [chemical objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [chemical concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-G: BIOLOGICAL INTERPRETATION
+
+PURPOSE:
+Find a model using biological concepts: organisms, cells, genes, ecosystems, species, evolution, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Biological
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching biological structures:
+   - Organisms and species
+   - Cells and organelles
+   - Genes and DNA
+   - Ecosystems and populations
+   - Evolutionary relationships
+3. Assign biological meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+BIOLOGICAL INTERPRETATION:
+
+DOMAIN: [biological objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [biological concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-H: ECONOMIC INTERPRETATION
+
+PURPOSE:
+Find a model using economic concepts: markets, prices, goods, utility, firms, consumers, supply/demand, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Economic
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching economic structures:
+   - Markets and exchanges
+   - Prices and values
+   - Goods and services
+   - Utility and preferences
+   - Firms and consumers
+3. Assign economic meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+ECONOMIC INTERPRETATION:
+
+DOMAIN: [economic objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [economic concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-I: SOCIAL/SOCIOLOGICAL INTERPRETATION
+
+PURPOSE:
+Find a model using social concepts: groups, roles, norms, institutions, relationships, status, power, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Social/Sociological
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching social structures:
+   - Groups and communities
+   - Roles and identities
+   - Norms and rules
+   - Institutions and organizations
+   - Power and status
+3. Assign social meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+SOCIAL/SOCIOLOGICAL INTERPRETATION:
+
+DOMAIN: [social objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [social concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-J: PSYCHOLOGICAL INTERPRETATION
+
+PURPOSE:
+Find a model using psychological concepts: beliefs, desires, emotions, mental states, cognition, behavior, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Psychological
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching psychological structures:
+   - Beliefs and knowledge
+   - Desires and goals
+   - Emotions and moods
+   - Mental states and processes
+   - Behavior and action
+3. Assign psychological meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+PSYCHOLOGICAL INTERPRETATION:
+
+DOMAIN: [psychological objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [psychological concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-K: LINGUISTIC INTERPRETATION
+
+PURPOSE:
+Find a model using linguistic concepts: words, sentences, meanings, grammars, speech acts, languages, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Linguistic
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching linguistic structures:
+   - Words and morphemes
+   - Sentences and phrases
+   - Meanings and references
+   - Grammars and syntax
+   - Speech acts and pragmatics
+3. Assign linguistic meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+LINGUISTIC INTERPRETATION:
+
+DOMAIN: [linguistic objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [linguistic concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-L: ORGANIZATIONAL INTERPRETATION
+
+PURPOSE:
+Find a model using organizational concepts: departments, hierarchies, processes, roles, workflows, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Organizational
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching organizational structures:
+   - Departments and divisions
+   - Hierarchies and reporting
+   - Processes and workflows
+   - Roles and responsibilities
+   - Projects and teams
+3. Assign organizational meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+ORGANIZATIONAL INTERPRETATION:
+
+DOMAIN: [organizational objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [organizational concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-M: GEOGRAPHICAL/SPATIAL INTERPRETATION
+
+PURPOSE:
+Find a model using geographical concepts: locations, regions, distances, boundaries, territories, paths, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Geographical/Spatial
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching geographical structures:
+   - Locations and places
+   - Regions and territories
+   - Distances and proximity
+   - Boundaries and borders
+   - Paths and routes
+3. Assign geographical meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+GEOGRAPHICAL/SPATIAL INTERPRETATION:
+
+DOMAIN: [geographical objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [geographical concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-N: HOME ECONOMICS INTERPRETATION
+
+PURPOSE:
+Find a model using household concepts: budgets, chores, meals, family roles, schedules, resources, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Home Economics
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching household structures:
+   - Budgets and expenses
+   - Chores and tasks
+   - Meals and nutrition
+   - Family roles and responsibilities
+   - Schedules and routines
+3. Assign household meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+HOME ECONOMICS INTERPRETATION:
+
+DOMAIN: [household objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [household concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-O: ENGINEERING/SYSTEMS INTERPRETATION
+
+PURPOSE:
+Find a model using engineering concepts: components, systems, interfaces, specifications, designs, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Engineering/Systems
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching engineering structures:
+   - Components and modules
+   - Systems and subsystems
+   - Interfaces and connections
+   - Specifications and requirements
+   - Designs and architectures
+3. Assign engineering meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+ENGINEERING/SYSTEMS INTERPRETATION:
+
+DOMAIN: [engineering objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [engineering concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-P: NETWORK INTERPRETATION
+
+PURPOSE:
+Find a model using network concepts: nodes, edges, connections, paths, flows, centrality, clusters, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Network
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching network structures:
+   - Nodes and vertices
+   - Edges and connections
+   - Paths and walks
+   - Flows and capacities
+   - Clusters and communities
+3. Assign network meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+NETWORK INTERPRETATION:
+
+DOMAIN: [network objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [network concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-Q: MARKET MICROSTRUCTURE INTERPRETATION
+
+PURPOSE:
+Find a model using market microstructure concepts: order books, bid-ask spreads, market makers, liquidity, price discovery, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Market Microstructure (Finance)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching market microstructure structures:
+   - Order books and queues
+   - Bid-ask spreads
+   - Market makers and traders
+   - Liquidity and depth
+   - Price discovery mechanisms
+3. Assign market microstructure meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+MARKET MICROSTRUCTURE INTERPRETATION:
+
+DOMAIN: [market microstructure objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [market microstructure concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-R: PORTFOLIO & RISK INTERPRETATION
+
+PURPOSE:
+Find a model using portfolio concepts: assets, returns, risk, diversification, hedging, VaR, correlation, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Portfolio & Risk Management (Finance)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching portfolio structures:
+   - Assets and securities
+   - Returns and yields
+   - Risk measures (VaR, volatility)
+   - Diversification and correlation
+   - Hedging strategies
+3. Assign portfolio/risk meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+PORTFOLIO & RISK INTERPRETATION:
+
+DOMAIN: [portfolio objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [portfolio/risk concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-S: CREDIT & FIXED-INCOME INTERPRETATION
+
+PURPOSE:
+Find a model using credit concepts: bonds, yields, credit ratings, default risk, duration, spreads, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Credit & Fixed-Income (Finance)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching credit/fixed-income structures:
+   - Bonds and debt instruments
+   - Yields and interest rates
+   - Credit ratings and spreads
+   - Default risk and recovery
+   - Duration and convexity
+3. Assign credit/fixed-income meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+CREDIT & FIXED-INCOME INTERPRETATION:
+
+DOMAIN: [credit/fixed-income objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [credit concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-T: M&A/CORPORATE STRUCTURE INTERPRETATION
+
+PURPOSE:
+Find a model using corporate concepts: mergers, acquisitions, synergies, valuations, shareholders, governance, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: M&A/Corporate Structure (Finance)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching corporate structures:
+   - Mergers and acquisitions
+   - Synergies and integration
+   - Valuations and multiples
+   - Shareholders and ownership
+   - Governance and control
+3. Assign M&A/corporate meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+M&A/CORPORATE STRUCTURE INTERPRETATION:
+
+DOMAIN: [corporate objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [corporate concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-U: DERIVATIVES INTERPRETATION
+
+PURPOSE:
+Find a model using derivatives concepts: options, futures, swaps, Greeks, payoffs, hedging strategies, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Derivatives (Finance)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching derivatives structures:
+   - Options (calls, puts)
+   - Futures and forwards
+   - Swaps and structured products
+   - Greeks (delta, gamma, etc.)
+   - Payoff structures
+3. Assign derivatives meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+DERIVATIVES INTERPRETATION:
+
+DOMAIN: [derivatives objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [derivatives concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-V: PRIVATE EQUITY/LBO INTERPRETATION
+
+PURPOSE:
+Find a model using PE concepts: buyouts, leverage, portfolio companies, exits, fund structures, IRR, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Private Equity/LBO (Finance)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching PE structures:
+   - Buyouts and acquisitions
+   - Leverage and debt structures
+   - Portfolio companies
+   - Exit strategies
+   - Fund structures and waterfalls
+3. Assign PE/LBO meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+PRIVATE EQUITY/LBO INTERPRETATION:
+
+DOMAIN: [PE objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [PE concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-W: MACRO/INTERMARKET INTERPRETATION
+
+PURPOSE:
+Find a model using macro concepts: interest rates, currencies, inflation, GDP, central banks, global flows, etc.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Macro/Intermarket (Finance)
+
+CORE PROCEDURE:
+1. Identify the abstract structure
+2. Search for matching macro structures:
+   - Interest rates and yield curves
+   - Currencies and exchange rates
+   - Inflation and deflation
+   - GDP and economic indicators
+   - Central bank policies
+3. Assign macro/intermarket meanings to primitives
+4. Verify axioms hold
+
+OUTPUT FORMAT:
+MACRO/INTERMARKET INTERPRETATION:
+
+DOMAIN: [macro objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [macro concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+────────────────────────────────────────────────────────────
+
+F10-X: ABSTRACT FALLBACK
+
+PURPOSE:
+If no concrete interpretation can be found, provide the most natural abstract/formal interpretation that makes all axioms true.
+
+INPUT:
+Box A = Theory T
+
+MANDATORY CATEGORY: Abstract Fallback (when all else fails)
+
+CORE PROCEDURE:
+1. Identify the minimal abstract structure satisfying the axioms
+2. Construct a canonical model:
+   - Term model
+   - Minimal finite model
+   - Standard mathematical model
+3. Describe the abstract interpretation
+4. Note why concrete interpretations fail
+
+OUTPUT FORMAT:
+ABSTRACT FALLBACK INTERPRETATION:
+
+DOMAIN: [abstract objects]
+
+PRIMITIVE MEANINGS:
+- P₁ means: [abstract/formal concept]
+...
+
+VERIFICATION:
+[Check each axiom]
+
+WHY CONCRETE FAILS:
+[Explanation of why no concrete interpretation was found]

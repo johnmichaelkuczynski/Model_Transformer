@@ -1,0 +1,501 @@
+FUNCTION 4: MODEL-PRESERVING REWRITE (MAIN)
+
+PURPOSE:
+Rewrites theory T into T' such that every model of T corresponds to a model of T', and vice versa. The rewrite changes the syntactic form of the theory while preserving its semantic content (the class of models).
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify signature: list all primitives with arities
+3. If axioms are malformed, HALT: "Syntax error in axiom [N]: [description]"
+
+CORE PROCEDURE:
+1. Parse the input axiom set and extract signature
+2. Determine rewrite strategy (reduced primitives, expanded primitives, algebraic, relational)
+3. Execute transformation
+4. Verify model preservation: every model of T expands/restricts to model of T', and vice versa
+5. Confirm output is syntactically well-formed
+
+OUTPUT FORMAT:
+ORIGINAL THEORY:
+SIGNATURE: {list primitives with arities}
+AXIOMS: [list]
+
+REWRITTEN THEORY:
+SIGNATURE: {new primitives with arities}
+AXIOMS: [list]
+
+MODEL CORRESPONDENCE:
+T → T': [how to convert a T-model to a T'-model]
+T' → T: [how to convert a T'-model to a T-model]
+
+VERIFICATION:
+- Model class preserved: [confirmed/failed]
+
+FAILURE CONDITIONS:
+- Malformed input → HALT with syntax error
+- Rewrite changes model class → HALT with counterexample
+- Rewrite impossible → HALT with explanation
+
+EXAMPLE: Model-Preserving Rewrite (Relational to Algebraic)
+
+Input:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y∃z ( z ≤ x ∧ z ≤ y ∧ ∀w((w ≤ x ∧ w ≤ y) → w ≤ z) )
+∀x∀y∃z ( x ≤ z ∧ y ≤ z ∧ ∀w((x ≤ w ∧ y ≤ w) → z ≤ w) )
+
+Expected Output:
+ORIGINAL THEORY:
+SIGNATURE: {≤/2}
+AXIOMS: Lattice axioms (partial order + meets and joins exist)
+
+REWRITTEN THEORY:
+SIGNATURE: {∧/2, ∨/2}
+AXIOMS:
+1. ∀x ( x ∧ x = x )
+2. ∀x∀y ( x ∧ y = y ∧ x )
+3. ∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+4. ∀x ( x ∨ x = x )
+5. ∀x∀y ( x ∨ y = y ∨ x )
+6. ∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )
+7. ∀x∀y ( x ∧ (x ∨ y) = x )
+8. ∀x∀y ( x ∨ (x ∧ y) = x )
+
+MODEL CORRESPONDENCE:
+T → T': Define x ∧ y = meet(x,y), x ∨ y = join(x,y)
+T' → T: Define x ≤ y ↔ x ∧ y = x
+
+VERIFICATION:
+- Model class preserved: confirmed
+
+────────────────────────────────────────────────────────────
+
+F4-A: REDUCED PRIMITIVE SET
+
+PURPOSE:
+Rewrite the theory using FEWER primitives while preserving exactly the same class of models. Eliminated primitives must be explicitly definable from the remaining ones.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all primitives
+3. For each candidate elimination, verify the primitive is definable from survivors
+4. If any primitive is not definable, HALT: "Cannot eliminate [P]: not definable from remaining primitives"
+
+CORE PROCEDURE:
+1. Identify primitives that are candidates for elimination
+2. For each candidate P:
+   a. Construct definition of P in terms of remaining primitives
+   b. Verify definition is correct (forced by axioms)
+   c. If not definable, keep P
+3. Substitute definitions into all axioms
+4. Remove primitives that were successfully defined
+5. Simplify axioms
+6. Verify model preservation
+
+OUTPUT FORMAT:
+ORIGINAL SIGNATURE: {list all primitives}
+REDUCED SIGNATURE: {list surviving primitives}
+
+ELIMINATED PRIMITIVES:
+P₁(x̄) ↔ φ₁(x̄)
+P₂(x̄) ↔ φ₂(x̄)
+...
+
+REWRITTEN AXIOMS:
+1. [axiom with eliminated primitives replaced by definitions]
+2. ...
+
+VERIFICATION:
+- All eliminated primitives definable: [confirmed]
+- Model class preserved: [confirmed]
+
+FAILURE CONDITIONS:
+- Primitive not definable → Cannot eliminate; report why
+- Elimination changes model class → HALT with counterexample
+
+EXAMPLE: Reduced Primitive Set (Group Theory)
+
+Input:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∀x ( e·x = x ∧ x·e = x )
+∀x ( inv(x)·x = e ∧ x·inv(x) = e )
+
+Instructions: Eliminate inv and e, keep only ·
+
+Expected Output:
+ORIGINAL SIGNATURE: {·/2, e/0, inv/1}
+REDUCED SIGNATURE: {·/2}
+
+ELIMINATED PRIMITIVES:
+e ↔ the unique element such that ∀x(e·x = x)
+inv(x) ↔ the unique y such that x·y = e ∧ y·x = e
+
+REWRITTEN AXIOMS:
+1. ∀x∀y∀z ( (x·y)·z = x·(y·z) )
+2. ∃e∀x ( e·x = x ∧ x·e = x )
+3. ∀x∃y ( x·y = e ∧ y·x = e )
+
+Where e in axioms 2-3 is bound by the existential quantifier.
+
+ALTERNATIVE SINGLE-AXIOM FORM:
+∀x∀y∀z ( (x·y)·z = x·(y·z) ) ∧
+∃e ( ∀x(e·x = x ∧ x·e = x) ∧ ∀x∃y(x·y = e ∧ y·x = e) )
+
+VERIFICATION:
+- All eliminated primitives definable: confirmed (e is unique identity, inv(x) is unique inverse)
+- Model class preserved: confirmed
+
+EXAMPLE: Reduced Primitive Set (Failure Case)
+
+Input:
+∀x∀y ( E(x,y) → E(y,x) )
+∀x ( E(x,x) )
+∀x∀y∀z ( (E(x,y) ∧ E(y,z)) → E(x,z) )
+∀x ( P(x) ∨ Q(x) )
+∀x ( ¬(P(x) ∧ Q(x)) )
+∀x∀y ( E(x,y) → (P(x) ↔ P(y)) )
+
+Instructions: Eliminate P and Q, keep only E
+
+Expected Output:
+REDUCTION FAILED
+
+ORIGINAL SIGNATURE: {E/2, P/1, Q/1}
+ATTEMPTED REDUCED SIGNATURE: {E/2}
+
+FAILURE REASON:
+P and Q partition the domain into two E-respecting classes (each equivalence class is entirely P or entirely Q). But which equivalence classes are P and which are Q is not determined by E alone.
+
+Given any model, swapping P ↔ Q yields another model with identical E-structure.
+
+RESIDUAL FREEDOM: The predicates P and Q have residual freedom relative to E. They are constrained by E but not uniquely determined.
+
+CONCLUSION: Conservative reduction to {E} is impossible.
+
+────────────────────────────────────────────────────────────
+
+F4-B: EXPANDED PRIMITIVE SET
+
+PURPOSE:
+Add new primitives to simplify axioms while preserving exactly the same class of models. New primitives are explicitly defined—the expansion is conservative.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify patterns in axioms that could be abbreviated
+3. Verify new primitive names don't conflict with existing signature
+
+CORE PROCEDURE:
+1. Identify complex patterns that appear multiple times in axioms
+2. Introduce new primitive H with definition H(x̄) ↔ [pattern]
+3. Add H to signature
+4. Replace pattern occurrences with H
+5. Add defining axiom for H
+6. Verify conservativity: no new theorems in old vocabulary
+
+OUTPUT FORMAT:
+ORIGINAL SIGNATURE: {list}
+EXPANDED SIGNATURE: {list + new primitives}
+
+NEW PRIMITIVES:
+H₁(x̄) ↔ φ₁(x̄)
+H₂(x̄) ↔ φ₂(x̄)
+...
+
+ORIGINAL AXIOMS:
+[list]
+
+SIMPLIFIED AXIOMS:
+[list with abbreviations]
+
+VERIFICATION:
+- Conservative extension: [confirmed]
+- Model class preserved: [confirmed]
+
+FAILURE CONDITIONS:
+- Symbol conflict → HALT
+- Non-conservative definition → HALT with explanation
+
+EXAMPLE: Expanded Primitive Set (Partial Order)
+
+Input:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+Instructions: Add useful derived primitives
+
+Expected Output:
+ORIGINAL SIGNATURE: {≤/2}
+EXPANDED SIGNATURE: {≤/2, </2, ≥/2, >/2, ∥/2}
+
+NEW PRIMITIVES:
+x < y ↔ (x ≤ y ∧ x ≠ y)           [strict less than]
+x ≥ y ↔ y ≤ x                      [greater or equal]
+x > y ↔ (y ≤ x ∧ x ≠ y)           [strict greater than]
+x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x))    [incomparable]
+
+ORIGINAL AXIOMS:
+1. ∀x ( x ≤ x )
+2. ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+3. ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+EXPANDED AXIOMS:
+1. ∀x ( x ≤ x )
+2. ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+3. ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+4. ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+5. ∀x∀y ( x ≥ y ↔ y ≤ x )
+6. ∀x∀y ( x > y ↔ (y ≤ x ∧ x ≠ y) )
+7. ∀x∀y ( x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+
+DERIVED PROPERTIES (now directly expressible):
+- ∀x ( ¬(x < x) )                    [irreflexivity of <]
+- ∀x∀y ( x < y → ¬(y < x) )          [asymmetry of <]
+- ∀x∀y ( x ∥ y ↔ y ∥ x )             [symmetry of incomparability]
+- ∀x∀y ( x < y ∨ x = y ∨ x > y ∨ x ∥ y )  [tetrachotomy]
+
+VERIFICATION:
+- Conservative extension: confirmed (all new primitives explicitly defined)
+- Model class preserved: confirmed
+
+────────────────────────────────────────────────────────────
+
+F4-C: ALGEBRAIC RECONSTRUCTION
+
+PURPOSE:
+Rewrite a relational theory in purely algebraic (equational) form. All predicates are eliminated in favor of functions/operations. All axioms become equations.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify which relations can be converted to functions
+3. If a relation cannot be functionalized, report obstruction
+
+CORE PROCEDURE:
+1. For each n-ary relation R, determine if it can be expressed via functions:
+   a. If R is functional (each input tuple has unique output), convert to function
+   b. If R defines an equivalence, consider quotient construction
+   c. If R is an order, convert to meet/join operations if they exist
+2. Rewrite all axioms as equations
+3. Verify model preservation
+
+OUTPUT FORMAT:
+ORIGINAL THEORY (RELATIONAL):
+SIGNATURE: {relations with arities}
+AXIOMS: [list]
+
+ALGEBRAIC THEORY:
+SIGNATURE: {functions/operations with arities}
+AXIOMS: [equations only]
+
+TRANSLATION:
+R(x̄) ↔ [algebraic expression]
+...
+
+VERIFICATION:
+- All relations eliminated: [confirmed/partial]
+- Model class preserved: [confirmed]
+
+FAILURE CONDITIONS:
+- Relation not functionalizable → Report which and why
+- Theory essentially relational → Report "No algebraic reconstruction possible"
+
+EXAMPLE: Algebraic Reconstruction (Partial Order to Semilattice)
+
+Input:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y∃z ( z ≤ x ∧ z ≤ y ∧ ∀w((w ≤ x ∧ w ≤ y) → w ≤ z) )
+
+Instructions: Convert to algebraic form
+
+Expected Output:
+ORIGINAL THEORY (RELATIONAL):
+SIGNATURE: {≤/2}
+AXIOMS: Partial order with meets (meet-semilattice)
+
+ALGEBRAIC THEORY:
+SIGNATURE: {∧/2}
+AXIOMS:
+1. ∀x ( x ∧ x = x )                           [idempotence]
+2. ∀x∀y ( x ∧ y = y ∧ x )                     [commutativity]
+3. ∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )       [associativity]
+
+TRANSLATION:
+x ≤ y ↔ x ∧ y = x
+
+VERIFICATION:
+- Reflexivity: x ∧ x = x, so x ≤ x ✓
+- Antisymmetry: x ∧ y = x and y ∧ x = y implies x = y ✓
+- Transitivity: x ∧ y = x and y ∧ z = y implies x ∧ z = x ∧ (y ∧ z) = (x ∧ y) ∧ z = x ∧ z, need x ∧ z = x... ✓
+- Meet exists: x ∧ y is the meet ✓
+
+Model class preserved: confirmed
+
+EXAMPLE: Algebraic Reconstruction (Failure)
+
+Input:
+∀x ( ¬R(x,x) )
+∀x∀y ( R(x,y) → ¬R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+Instructions: Convert to algebraic form
+
+Expected Output:
+ALGEBRAIC RECONSTRUCTION FAILED
+
+ORIGINAL THEORY:
+SIGNATURE: {R/2}
+AXIOMS: Strict partial order (irreflexive, asymmetric, transitive)
+
+OBSTRUCTION:
+A strict partial order has no natural algebraic operations unless meets/joins exist.
+- R is not functional (it's a relation, not a function)
+- No canonical operations arise from the axioms
+- The structure is essentially relational
+
+POSSIBLE PARTIAL SOLUTION:
+If we add axioms guaranteeing meets exist, we can define:
+x ∧ y = the greatest lower bound of x and y under R ∪ {(x,x): x in domain}
+
+But without such axioms, no algebraic reconstruction is possible.
+
+CONCLUSION: Theory is essentially relational. No pure algebraic form exists.
+
+────────────────────────────────────────────────────────────
+
+F4-D: PURE RELATIONAL RECONSTRUCTION
+
+PURPOSE:
+Eliminate all function symbols and constants. Rewrite the theory using only relations and predicates. Every term becomes a relational assertion.
+
+MANDATORY PRE-CHECKS:
+1. Verify axiom set is syntactically well-formed
+2. Identify all functions and constants
+3. Determine relational encoding for each
+
+CORE PROCEDURE:
+1. For each n-ary function f, introduce (n+1)-ary relation F where F(x₁,...,xₙ,y) means f(x₁,...,xₙ) = y
+2. For each constant c, introduce unary predicate C where C(x) means x = c, plus uniqueness axiom
+3. Rewrite all axioms using relational encodings
+4. Add functionality axioms: ∀x̄∃!y F(x̄,y)
+5. Verify model preservation
+
+OUTPUT FORMAT:
+ORIGINAL THEORY (ALGEBRAIC):
+SIGNATURE: {functions/constants}
+AXIOMS: [list]
+
+RELATIONAL THEORY:
+SIGNATURE: {relations only}
+AXIOMS: [list]
+
+TRANSLATION:
+f(x̄) = y ↔ F(x̄,y)
+c = x ↔ C(x)
+...
+
+FUNCTIONALITY AXIOMS:
+∀x̄∃!y F(x̄,y)
+∃!x C(x)
+...
+
+VERIFICATION:
+- All functions eliminated: [confirmed]
+- Model class preserved: [confirmed]
+
+FAILURE CONDITIONS:
+- None (every algebraic theory has a relational equivalent)
+
+EXAMPLE: Pure Relational Reconstruction (Group Theory)
+
+Input:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∀x ( e·x = x ∧ x·e = x )
+∀x ( inv(x)·x = e ∧ x·inv(x) = e )
+
+Instructions: Convert to pure relational form
+
+Expected Output:
+ORIGINAL THEORY (ALGEBRAIC):
+SIGNATURE: {·/2, inv/1, e/0}
+AXIOMS: Group axioms
+
+RELATIONAL THEORY:
+SIGNATURE: {M/3, I/2, E/1}
+
+TRANSLATION:
+x·y = z ↔ M(x,y,z)
+inv(x) = y ↔ I(x,y)
+x = e ↔ E(x)
+
+AXIOMS:
+
+Functionality:
+1. ∀x∀y∃!z ( M(x,y,z) )                    [· is a function]
+2. ∀x∃!y ( I(x,y) )                         [inv is a function]
+3. ∃!x ( E(x) )                             [e is unique]
+
+Associativity:
+4. ∀x∀y∀z∀u∀v∀w ( M(x,y,u) ∧ M(u,z,v) ∧ M(y,z,w) → M(x,w,v) )
+
+Identity:
+5. ∀x∀e ( E(e) → (M(e,x,x) ∧ M(x,e,x)) )
+
+Inverse:
+6. ∀x∀y∀e ( I(x,y) ∧ E(e) → (M(x,y,e) ∧ M(y,x,e)) )
+
+VERIFICATION:
+- All functions eliminated: confirmed
+- Model class preserved: confirmed
+
+EXAMPLE: Pure Relational Reconstruction (Peano Arithmetic)
+
+Input:
+∀n ( S(n) ≠ 0 )
+∀m∀n ( S(m) = S(n) → m = n )
+∀n ( n + 0 = n )
+∀m∀n ( m + S(n) = S(m + n) )
+∀n ( n · 0 = 0 )
+∀m∀n ( m · S(n) = (m · n) + m )
+
+Instructions: Convert to pure relational form
+
+Expected Output:
+ORIGINAL THEORY (ALGEBRAIC):
+SIGNATURE: {S/1, +/2, ·/2, 0/0}
+AXIOMS: Peano arithmetic (without induction schema shown)
+
+RELATIONAL THEORY:
+SIGNATURE: {Succ/2, Add/3, Mult/3, Zero/1}
+
+TRANSLATION:
+S(x) = y ↔ Succ(x,y)
+x + y = z ↔ Add(x,y,z)
+x · y = z ↔ Mult(x,y,z)
+x = 0 ↔ Zero(x)
+
+AXIOMS:
+
+Functionality:
+1. ∀x∃!y ( Succ(x,y) )
+2. ∀x∀y∃!z ( Add(x,y,z) )
+3. ∀x∀y∃!z ( Mult(x,y,z) )
+4. ∃!x ( Zero(x) )
+
+Successor axioms:
+5. ∀x∀y∀z ( Succ(x,y) ∧ Zero(z) → y ≠ z )
+6. ∀x∀y∀u∀v ( Succ(x,y) ∧ Succ(u,v) ∧ y = v → x = u )
+
+Addition:
+7. ∀x∀z ( Zero(z) → Add(x,z,x) )
+8. ∀x∀y∀z∀sy∀xpy∀sxpy ( Succ(y,sy) ∧ Add(x,y,xpy) ∧ Succ(xpy,sxpy) → Add(x,sy,sxpy) )
+
+Multiplication:
+9. ∀x∀z∀w ( Zero(z) ∧ Zero(w) → Mult(x,z,w) )
+10. ∀x∀y∀z∀sy∀xty∀xtypx ( Succ(y,sy) ∧ Mult(x,y,xty) ∧ Add(xty,x,xtypx) → Mult(x,sy,xtypx) )
+
+VERIFICATION:
+- All functions eliminated: confirmed
+- Model class preserved: confirmed

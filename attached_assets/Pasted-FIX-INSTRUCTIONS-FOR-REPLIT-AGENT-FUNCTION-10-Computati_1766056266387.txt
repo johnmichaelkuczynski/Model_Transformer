@@ -1,0 +1,68 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Computational Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE COMPUTATIONAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (data structures, programs, types, processes, memory objects, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in computational terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a computational domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Objects in a Java program
+INTERPRETATION: R(x,y) holds iff x.getClass() == y.getClass() — that is, x and y are instances of the same class.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every object is an instance of its own class. ✓
+- Axiom 2 (Symmetry): If x is same class as y, then y is same class as x. ✓
+- Axiom 3 (Transitivity): If x same class as y and y same class as z, then x same class as z. ✓
+
+EXAMPLE: R(myDog, yourDog) is true if both are instances of class Dog.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Nodes in a network graph
+INTERPRETATION: R(x,y) holds iff x and y are in the same connected component.
+
+VERIFICATION:
+- Axiom 1: Every node is in the same component as itself. ✓
+- Axiom 2: If x is connected to y, then y is connected to x. ✓
+- Axiom 3: If x connected to y and y connected to z, then x connected to z. ✓
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Files in a filesystem
+INTERPRETATION: R(x,y) holds iff x and y have the same file extension.
+
+VERIFICATION:
+- Axiom 1: Every file has the same extension as itself. ✓
+- Axiom 2: If x has same extension as y, then y has same extension as x. ✓
+- Axiom 3: If x same ext as y and y same ext as z, then x same ext as z. ✓
+
+EXAMPLE: R("report.pdf", "invoice.pdf") is true; R("report.pdf", "data.csv") is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete computational objects]
+INTERPRETATION: R(x,y) means [specific computable relation]
+VERIFICATION: [check each axiom holds]

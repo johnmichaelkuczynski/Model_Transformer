@@ -1,0 +1,609 @@
+FUNCTION 5: CONSERVATIVE EXTENSION ANALYSIS (MAIN)
+
+PURPOSE:
+Given a BASE THEORY T₁ and an EXTENDED THEORY T₂, determine whether T₂ is a CONSERVATIVE extension of T₁. T₂ is conservative over T₁ iff T₂ proves NO new theorems in the language of T₁.
+
+MANDATORY PRE-CHECKS:
+1. Verify both axiom sets are syntactically well-formed
+2. Identify signature of T₁ (base language L₁)
+3. Identify signature of T₂ (extended language L₂)
+4. Verify L₁ ⊆ L₂ (extension must include base language)
+5. If L₁ ⊄ L₂, HALT: "Not an extension—base language not contained in extended language"
+
+CORE PROCEDURE:
+1. Identify what T₂ adds: new primitives, new axioms, or both
+2. For new primitives: check if they are explicitly defined
+3. For new axioms: check if they entail anything new in L₁
+4. If all new content is eliminable and adds no L₁-theorems, extension is conservative
+5. If new L₁-theorems are provable, extension is non-conservative
+
+OUTPUT FORMAT:
+BASE THEORY T₁:
+SIGNATURE: {list}
+AXIOMS: [list]
+
+EXTENDED THEORY T₂:
+SIGNATURE: {list}
+AXIOMS: [list]
+
+EXTENSION ADDS:
+- New primitives: [list or "none"]
+- New axioms: [list or "none"]
+
+CONSERVATIVE: YES/NO
+
+If YES:
+REASON: [why no new L₁-theorems arise]
+
+If NO:
+NEW THEOREM IN L₁: [statement provable from T₂ but not T₁]
+PROOF SKETCH: [how T₂ proves it]
+
+FAILURE CONDITIONS:
+- Not an extension → HALT
+- Undecidable whether conservative → Report "Cannot determine; theory may be undecidable"
+
+EXAMPLE: Conservative Extension (Adding Defined Predicate)
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+
+Expected Output:
+BASE THEORY T₁:
+SIGNATURE: {≤/2}
+AXIOMS: Partial order axioms
+
+EXTENDED THEORY T₂:
+SIGNATURE: {≤/2, </2}
+AXIOMS: Partial order axioms + definition of 
+
+EXTENSION ADDS:
+- New primitives: </2
+- New axioms: Definition of < in terms of ≤
+
+CONSERVATIVE: YES
+
+REASON: The new primitive < is explicitly defined using only ≤. Any theorem involving < can be rewritten using only ≤ by substituting the definition. No new theorems about ≤ alone become provable because < is eliminable.
+
+EXAMPLE: Non-Conservative Extension
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x ≤ y ∨ y ≤ x )
+
+Expected Output:
+BASE THEORY T₁:
+SIGNATURE: {≤/2}
+AXIOMS: Partial order axioms
+
+EXTENDED THEORY T₂:
+SIGNATURE: {≤/2}
+AXIOMS: Partial order axioms + totality
+
+EXTENSION ADDS:
+- New primitives: none
+- New axioms: ∀x∀y ( x ≤ y ∨ y ≤ x ) [totality]
+
+CONSERVATIVE: NO
+
+NEW THEOREM IN L₁: ∀x∀y ( x ≤ y ∨ y ≤ x )
+
+PROOF: This is directly an axiom of T₂ but not provable from T₁.
+
+COUNTERMODEL: In T₁, the partial order {a,b} with no relation between a and b is a model. This is not a model of T₂. Hence T₂ proves something T₁ doesn't.
+
+────────────────────────────────────────────────────────────
+
+F5-A: NEW PRIMITIVES TEST
+
+PURPOSE:
+Given a base theory T₁ and an extension T₂ formed by adding NEW primitive symbols (with defining axioms), determine whether the extension is conservative. Adding new primitives must NOT allow proving any new theorems in the original vocabulary.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Identify new primitives in T₂ not present in T₁
+3. Identify axioms governing the new primitives
+
+CORE PROCEDURE:
+1. List all new primitives P₁, P₂, ... added in T₂
+2. For each new primitive Pᵢ:
+   a. Check if Pᵢ has an explicit definition in T₁ vocabulary
+   b. If explicitly defined, Pᵢ is conservative
+   c. If implicitly characterized (not explicitly defined), check for new T₁-consequences
+3. If all new primitives are explicitly defined → Conservative
+4. If any new primitive is only implicitly characterized → Check for new theorems
+
+OUTPUT FORMAT:
+NEW PRIMITIVES: [list with arities]
+
+For each new primitive:
+Pᵢ: [explicitly defined / implicitly characterized]
+If explicit: DEFINITION: Pᵢ(x̄) ↔ φᵢ(x̄)
+If implicit: CHARACTERIZING AXIOMS: [list]
+
+CONSERVATIVE: YES/NO
+
+If NO:
+NEW L₁-THEOREM: [statement]
+DERIVATION: [how it follows]
+
+FAILURE CONDITIONS:
+- New primitive has no governing axioms → Report "Primitive [P] unconstrained"
+- Cannot determine definability → Report "Definability undetermined"
+
+EXAMPLE: New Primitives Test (Explicit Definition — Conservative)
+
+Input:
+Base Theory T₁:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+∀x ( inv(x)·x = e ∧ x·inv(x) = e )
+
+Expected Output:
+NEW PRIMITIVES: inv/1
+
+inv: explicitly defined
+DEFINITION: inv(x) = ιy(x·y = e ∧ y·x = e)
+JUSTIFICATION: T₁ already proves existence and uniqueness of inverses. The function inv just names what T₁ proves exists.
+
+CONSERVATIVE: YES
+
+REASON: inv is explicitly definable in T₁. Every theorem of T₂ involving inv can be translated to a T₁-theorem by replacing inv(x) with "the unique y such that x·y = e ∧ y·x = e". No new theorems about · and e arise.
+
+EXAMPLE: New Primitives Test (Implicit — Non-Conservative)
+
+Input:
+Base Theory T₁:
+∀x ( x = x )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x ( x = x )
+∀x ( P(x) ∨ Q(x) )
+∀x ( ¬(P(x) ∧ Q(x)) )
+
+Expected Output:
+NEW PRIMITIVES: P/1, Q/1
+
+P: implicitly characterized
+CHARACTERIZING AXIOMS:
+- ∀x ( P(x) ∨ Q(x) )
+- ∀x ( ¬(P(x) ∧ Q(x)) )
+
+Q: implicitly characterized
+CHARACTERIZING AXIOMS: (same as P)
+
+CONSERVATIVE: YES
+
+REASON: Although P and Q are not explicitly defined (they have residual freedom—we can swap P and Q), the axioms governing them do not entail any new theorems in the base language L₁ = {=}. The only L₁-theorems are logical validities, and T₂ proves no new ones.
+
+NOTE: This is conservative but NOT a definitional extension. P and Q are not uniquely determined.
+
+EXAMPLE: New Primitives Test (Non-Conservative)
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x ( Min(x) ↔ ∀y( y ≤ x → y = x ) )
+∃x ( Min(x) )
+
+Expected Output:
+NEW PRIMITIVES: Min/1
+
+Min: explicitly defined
+DEFINITION: Min(x) ↔ ∀y( y ≤ x → y = x )
+
+But T₂ also adds: ∃x ( Min(x) )
+
+CONSERVATIVE: NO
+
+NEW L₁-THEOREM: ∃x∀y( y ≤ x → y = x )
+
+DERIVATION: 
+1. T₂ asserts ∃x Min(x)
+2. Substituting definition: ∃x∀y( y ≤ x → y = x )
+3. This is a statement in L₁ = {≤}
+4. T₁ does not prove this (the empty partial order, or infinite descending chains, are T₁-models without minimal elements)
+
+CONCLUSION: The axiom ∃x Min(x) adds content beyond the definition.
+
+────────────────────────────────────────────────────────────
+
+F5-B: NEW AXIOMS TEST
+
+PURPOSE:
+Given a base theory T₁ and an extension T₂ obtained by adding new axioms (in the SAME language, no new symbols), determine whether the extension is conservative. T₂ must NOT prove any new theorems that T₁ doesn't already prove.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Verify signatures are identical: Sig(T₁) = Sig(T₂)
+3. Identify which axioms are new in T₂
+
+CORE PROCEDURE:
+1. List axioms of T₁
+2. List axioms of T₂
+3. Identify new axioms: T₂ \ T₁
+4. For each new axiom A:
+   a. Check if A is provable from T₁
+   b. If yes, A adds nothing
+   c. If no, A adds new content → Non-conservative
+5. If any new axiom is not T₁-provable → Non-conservative
+
+OUTPUT FORMAT:
+SIGNATURE: {shared signature}
+
+T₁ AXIOMS: [list]
+T₂ AXIOMS: [list]
+
+NEW AXIOMS: [list of axioms in T₂ but not T₁]
+
+For each new axiom:
+AXIOM: [statement]
+PROVABLE FROM T₁: YES/NO
+
+CONSERVATIVE: YES/NO
+
+If NO:
+NEW CONTENT: [what the new axiom adds]
+COUNTERMODEL: [T₁-model that violates the new axiom]
+
+FAILURE CONDITIONS:
+- Signatures differ → HALT: "Use New Primitives Test instead"
+- Provability undecidable → Report "Cannot determine"
+
+EXAMPLE: New Axioms Test (Redundant Axiom — Conservative)
+
+Input:
+Base Theory T₁:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+∃!e∀x ( e·x = x ∧ x·e = x )
+
+Expected Output:
+SIGNATURE: {·/2, e/0}
+
+T₁ AXIOMS: associativity, identity existence, inverse existence
+T₂ AXIOMS: same + identity uniqueness
+
+NEW AXIOMS: ∃!e∀x ( e·x = x ∧ x·e = x )
+
+AXIOM: Identity is unique
+PROVABLE FROM T₁: YES
+
+PROOF: Suppose e and e' are both identities. Then e = e·e' = e'. Hence identity is unique.
+
+CONSERVATIVE: YES
+
+REASON: The new axiom is already a theorem of T₁. Adding it changes nothing.
+
+EXAMPLE: New Axioms Test (Non-Conservative)
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x ≤ y ∨ y ≤ x )
+
+Expected Output:
+SIGNATURE: {≤/2}
+
+T₁ AXIOMS: reflexivity, antisymmetry, transitivity (partial order)
+T₂ AXIOMS: same + totality
+
+NEW AXIOMS: ∀x∀y ( x ≤ y ∨ y ≤ x )
+
+AXIOM: Totality (any two elements are comparable)
+PROVABLE FROM T₁: NO
+
+COUNTERMODEL: Domain {a, b} with ≤ = {(a,a), (b,b)}. This is a T₁-model (partial order) where neither a ≤ b nor b ≤ a.
+
+CONSERVATIVE: NO
+
+NEW CONTENT: T₂ rules out partial orders with incomparable elements. T₂ axiomatizes total orders, a proper subclass of T₁-models.
+
+────────────────────────────────────────────────────────────
+
+F5-C: WEAK EXTENSION TEST
+
+PURPOSE:
+Determine whether T₂ is a WEAK conservative extension of T₁. A weak extension allows ONLY definitional abbreviations—each added sentence must be eliminable, and no new theorems in T₁'s vocabulary may be introduced.
+
+MANDATORY PRE-CHECKS:
+1. Verify both theories are syntactically well-formed
+2. Identify new primitives (if any)
+3. Identify new axioms
+4. Check that every new axiom is a pure definition
+
+CORE PROCEDURE:
+1. For each new primitive P in T₂:
+   a. Find its defining axiom: P(x̄) ↔ φ(x̄)
+   b. Verify φ uses only T₁ vocabulary
+   c. Verify definition is the ONLY axiom mentioning P
+2. If any new axiom is not a pure definition → Not a weak extension
+3. If all new axioms are pure definitions → Weak conservative extension
+
+OUTPUT FORMAT:
+NEW PRIMITIVES: [list]
+NEW AXIOMS: [list]
+
+For each new axiom:
+AXIOM: [statement]
+PURE DEFINITION: YES/NO
+If YES: DEFINES: [primitive] AS: [formula in T₁ vocabulary]
+If NO: REASON: [why not a pure definition]
+
+WEAK CONSERVATIVE EXTENSION: YES/NO
+
+If NO:
+VIOLATION: [which axiom is not a pure definition, or what new content it adds]
+
+FAILURE CONDITIONS:
+- Mixed axiom (definition + additional content) → Report specifically
+
+EXAMPLE: Weak Extension Test (Pure Definitions — Yes)
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∀x∀y ( x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+
+Expected Output:
+NEW PRIMITIVES: </2, ∥/2
+
+NEW AXIOMS:
+1. ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+2. ∀x∀y ( x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+
+AXIOM 1: ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+PURE DEFINITION: YES
+DEFINES: < AS: (x ≤ y ∧ x ≠ y)
+
+AXIOM 2: ∀x∀y ( x ∥ y ↔ (¬(x ≤ y) ∧ ¬(y ≤ x)) )
+PURE DEFINITION: YES
+DEFINES: ∥ AS: (¬(x ≤ y) ∧ ¬(y ≤ x))
+
+WEAK CONSERVATIVE EXTENSION: YES
+
+REASON: Both new axioms are pure biconditional definitions. Each new primitive is defined exactly once using only T₁ vocabulary. No additional content is added.
+
+EXAMPLE: Weak Extension Test (Not Pure Definition — No)
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+<<<SEPARATOR>>>
+
+Extended Theory T₂:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+∃x∃y ( x < y )
+
+Expected Output:
+NEW PRIMITIVES: </2
+
+NEW AXIOMS:
+1. ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+2. ∃x∃y ( x < y )
+
+AXIOM 1: ∀x∀y ( x < y ↔ (x ≤ y ∧ x ≠ y) )
+PURE DEFINITION: YES
+DEFINES: < AS: (x ≤ y ∧ x ≠ y)
+
+AXIOM 2: ∃x∃y ( x < y )
+PURE DEFINITION: NO
+REASON: This is an existence claim, not a definition. It asserts that there exist distinct comparable elements.
+
+WEAK CONSERVATIVE EXTENSION: NO
+
+VIOLATION: Axiom 2 is not a definition. It adds content: ∃x∃y ( x ≤ y ∧ x ≠ y ), which is not provable from T₁ (the one-element partial order is a countermodel).
+
+────────────────────────────────────────────────────────────
+
+F5-D: INDEPENDENCE CHECK
+
+PURPOSE:
+Determine whether an added axiom A is INDEPENDENT of the base theory T₁—meaning A is neither provable nor refutable from T₁. Independence requires exhibiting two models: one where A holds, one where A fails.
+
+MANDATORY PRE-CHECKS:
+1. Verify T₁ is syntactically well-formed
+2. Verify A is syntactically well-formed
+3. Verify A is in the language of T₁
+
+CORE PROCEDURE:
+1. Attempt to prove A from T₁
+   - If successful → A is not independent (it's provable)
+2. Attempt to prove ¬A from T₁
+   - If successful → A is not independent (it's refutable)
+3. If neither succeeds, find:
+   - Model M₁ of T₁ where A is true
+   - Model M₂ of T₁ where A is false
+4. If both models exist → A is independent
+
+OUTPUT FORMAT:
+BASE THEORY T₁: [list axioms]
+CANDIDATE AXIOM A: [statement]
+
+PROVABLE FROM T₁: YES/NO
+REFUTABLE FROM T₁: YES/NO
+
+INDEPENDENCE STATUS:
+- If provable: NOT INDEPENDENT (theorem of T₁)
+- If refutable: NOT INDEPENDENT (negation is theorem of T₁)
+- If neither: INDEPENDENT
+
+If INDEPENDENT:
+MODEL WHERE A HOLDS:
+DOMAIN: {elements}
+INTERPRETATION: [primitives]
+VERIFICATION: [A is true]
+
+MODEL WHERE A FAILS:
+DOMAIN: {elements}
+INTERPRETATION: [primitives]
+VERIFICATION: [A is false]
+
+FAILURE CONDITIONS:
+- Cannot determine provability → Report "Provability undetermined"
+- Cannot find models → Report "Independence undetermined"
+
+EXAMPLE: Independence Check (Independent Axiom)
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+Candidate Axiom A:
+∀x∀y ( x ≤ y ∨ y ≤ x )
+
+Expected Output:
+BASE THEORY T₁: Partial order axioms
+CANDIDATE AXIOM A: Totality (∀x∀y ( x ≤ y ∨ y ≤ x ))
+
+PROVABLE FROM T₁: NO
+REFUTABLE FROM T₁: NO
+
+INDEPENDENCE STATUS: INDEPENDENT
+
+MODEL WHERE A HOLDS:
+DOMAIN: {0, 1}
+INTERPRETATION: ≤ = {(0,0), (0,1), (1,1)}
+VERIFICATION: 0 ≤ 1, so all pairs are comparable. A is true.
+
+MODEL WHERE A FAILS:
+DOMAIN: {a, b}
+INTERPRETATION: ≤ = {(a,a), (b,b)}
+VERIFICATION: Neither a ≤ b nor b ≤ a. A is false.
+
+CONCLUSION: Totality is independent of partial order axioms.
+
+EXAMPLE: Independence Check (Not Independent — Provable)
+
+Input:
+Base Theory T₁:
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+Candidate Axiom A:
+∀x∀y ( x·y = e ∧ y·x = e → y·(x·y) = y )
+
+Expected Output:
+BASE THEORY T₁: Group axioms
+CANDIDATE AXIOM A: ∀x∀y ( x·y = e ∧ y·x = e → y·(x·y) = y )
+
+PROVABLE FROM T₁: YES
+
+PROOF:
+1. Assume x·y = e and y·x = e
+2. Then y·(x·y) = y·e = y (by identity axiom)
+3. Hence the consequent holds
+
+INDEPENDENCE STATUS: NOT INDEPENDENT (theorem of T₁)
+
+EXAMPLE: Independence Check (Not Independent — Refutable)
+
+Input:
+Base Theory T₁:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+Candidate Axiom A:
+∃x∀y ( x ≤ y )
+
+Instructions: Assume domain has at least 2 elements with ∀x∃y(x ≠ y)
+
+Expected Output:
+BASE THEORY T₁: Partial order axioms
+CANDIDATE AXIOM A: ∃x∀y ( x ≤ y ) [there exists a minimum element]
+
+Note: Without additional axioms about domain size, we test independence.
+
+PROVABLE FROM T₁: NO
+REFUTABLE FROM T₁: NO
+
+INDEPENDENCE STATUS: INDEPENDENT
+
+MODEL WHERE A HOLDS:
+DOMAIN: {0, 1}
+INTERPRETATION: ≤ = {(0,0), (0,1), (1,1)}
+VERIFICATION: 0 ≤ 0 and 0 ≤ 1, so 0 is minimum. A is true.
+
+MODEL WHERE A FAILS:
+DOMAIN: {a, b}
+INTERPRETATION: ≤ = {(a,a), (b,b)}
+VERIFICATION: a is not ≤ b, and b is not ≤ a. No element is ≤ all others. A is false.
+
+CONCLUSION: Existence of minimum is independent of partial order axioms.

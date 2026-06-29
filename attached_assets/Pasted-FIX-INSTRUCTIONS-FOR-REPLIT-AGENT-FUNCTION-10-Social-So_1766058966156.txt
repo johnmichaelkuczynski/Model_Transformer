@@ -1,0 +1,70 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - Social / Sociological Interpretation
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE SOCIAL MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (people, groups, institutions, social roles, communities, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in social terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a social domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: People in a society
+INTERPRETATION: R(x,y) holds iff x and y belong to the same social class.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Everyone belongs to the same social class as themselves. ✓
+- Axiom 2 (Symmetry): If x is same class as y, then y is same class as x. ✓
+- Axiom 3 (Transitivity): Same-class relation is transitive. ✓
+
+EXAMPLE: R(Alice, Bob) is true if both are middle class; R(Alice, Charles) is false if Alice is middle class and Charles is upper class.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Students at a university
+INTERPRETATION: R(x,y) holds iff x and y are in the same graduating class (year).
+
+VERIFICATION:
+- Axiom 1: Every student is in the same year as themselves. ✓
+- Axiom 2: If x is same year as y, then y is same year as x. ✓
+- Axiom 3: Same-year is transitive. ✓
+
+EXAMPLE: R(freshman_1, freshman_2) is true; R(freshman_1, senior_1) is false.
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Members of a community
+INTERPRETATION: R(x,y) holds iff x and y speak the same native language.
+
+VERIFICATION:
+- Axiom 1: Everyone speaks the same native language as themselves. ✓
+- Axiom 2: If x shares native language with y, then y shares with x. ✓
+- Axiom 3: Shared native language is transitive. ✓
+
+EXAMPLE: R(Maria, Pedro) is true if both are native Spanish speakers.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete social entities]
+INTERPRETATION: R(x,y) means [specific social relation]
+VERIFICATION: [check each axiom holds]

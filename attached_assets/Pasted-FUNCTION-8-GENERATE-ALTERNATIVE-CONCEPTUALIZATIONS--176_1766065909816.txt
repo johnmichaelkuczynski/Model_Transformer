@@ -1,0 +1,268 @@
+FUNCTION 8: GENERATE ALTERNATIVE CONCEPTUALIZATIONS
+
+=======================================================================
+MAIN FUNCTION
+=======================================================================
+
+TASK: Generate alternative ways to conceptualize the same theory. Produce structurally different but logically equivalent formulations.
+
+OUTPUT FORMAT:
+1. ORIGINAL THEORY:
+   - SIGNATURE: [primitives]
+   - AXIOMS: [axioms]
+   - CONCEPTUAL ORIENTATION: [what the theory takes as basic]
+2. ALTERNATIVE CONCEPTUALIZATION:
+   - NEW SIGNATURE: [different primitives]
+   - NEW AXIOMS: [axioms in new vocabulary]
+   - CONCEPTUAL ORIENTATION: [what the alternative takes as basic]
+3. BRIDGE: [definitions connecting the two]
+4. EQUIVALENCE VERIFICATION: [proof that theories have same models]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL THEORY:
+   - SIGNATURE: { ≤/2 }
+   - AXIOMS: Partial order (reflexivity, antisymmetry, transitivity)
+   - CONCEPTUAL ORIENTATION: Non-strict comparison; "at most as great as"
+
+2. ALTERNATIVE CONCEPTUALIZATION:
+   - NEW SIGNATURE: { </2 }
+   - NEW AXIOMS:
+     ∀x ( ¬(x < x) )
+     ∀x∀y ( x < y → ¬(y < x) )
+     ∀x∀y∀z ( (x < y ∧ y < z) → x < z )
+   - CONCEPTUAL ORIENTATION: Strict comparison; "strictly less than"
+
+3. BRIDGE:
+   - ≤ → <: x < y ↔ (x ≤ y ∧ x ≠ y)
+   - < → ≤: x ≤ y ↔ (x < y ∨ x = y)
+
+4. EQUIVALENCE VERIFICATION:
+   - Every partial order (A, ≤) induces a strict order (A, <) via the definition
+   - Every strict order (A, <) induces a partial order (A, ≤) via the definition
+   - These constructions are inverse: ≤ → < → ≤' gives ≤' = ≤
+   - Same class of models, different primitive choice
+
+=======================================================================
+SUBFUNCTION: STRUCTURAL RECONSTRUCTION
+=======================================================================
+
+TASK: Reconstruct the theory using structurally different axioms that capture the same content.
+
+OUTPUT FORMAT:
+1. ORIGINAL AXIOMS: [input axioms]
+2. STRUCTURAL ANALYSIS: [what structure the axioms describe]
+3. RECONSTRUCTED AXIOMS: [different axiom set, same structure]
+4. EQUIVALENCE PROOF: [both axiom sets prove each other]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL AXIOMS:
+   A1: ∀x ( x ≤ x )  [reflexivity]
+   A2: ∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )  [antisymmetry]
+   A3: ∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )  [transitivity]
+
+2. STRUCTURAL ANALYSIS:
+   - These axioms define a partial order
+   - Key features: reflexive, antisymmetric, transitive relation
+
+3. RECONSTRUCTED AXIOMS (using strict part):
+   Define: x < y ↔ (x ≤ y ∧ x ≠ y)
+   B1: ∀x ( x ≤ x )  [reflexivity, same]
+   B2: ∀x ( ¬(x < x) )  [irreflexivity of strict part]
+   B3: ∀x∀y ( x < y → ¬(y ≤ x) )  [strict below implies not above]
+   B4: ∀x∀y∀z ( (x ≤ y ∧ y < z) → x < z )  [mixed transitivity]
+   B5: ∀x∀y∀z ( (x < y ∧ y ≤ z) → x < z )  [mixed transitivity]
+
+4. EQUIVALENCE PROOF:
+   - Original → Reconstructed:
+     - B1 = A1
+     - B2 follows from definition of < and A2
+     - B3 follows from A2
+     - B4, B5 follow from A3 and definition of 
+   - Reconstructed → Original:
+     - A1 = B1
+     - A2: If x ≤ y and y ≤ x with x ≠ y, then x < y by def, contradicting B3
+     - A3: Case analysis using B4, B5, and reflexivity
+
+SAMPLE INPUT (GROUP):
+∀x∀y∀z ( (x·y)·z = x·(y·z) )
+∃e∀x ( e·x = x ∧ x·e = x )
+∀x∃y ( x·y = e ∧ y·x = e )
+
+SAMPLE OUTPUT (GROUP):
+1. ORIGINAL AXIOMS:
+   A1: ∀x∀y∀z ( (x·y)·z = x·(y·z) )  [associativity]
+   A2: ∃e∀x ( e·x = x ∧ x·e = x )  [identity exists]
+   A3: ∀x∃y ( x·y = e ∧ y·x = e )  [inverses exist]
+
+2. STRUCTURAL ANALYSIS:
+   - These axioms define a group
+   - Uses existential quantifiers for identity and inverses
+
+3. RECONSTRUCTED AXIOMS (explicit identity and inverse):
+   Signature: { ·/2, e/0, ⁻¹/1 }
+   B1: ∀x∀y∀z ( (x·y)·z = x·(y·z) )  [associativity]
+   B2: ∀x ( e·x = x )  [left identity]
+   B3: ∀x ( x·e = x )  [right identity]
+   B4: ∀x ( x⁻¹·x = e )  [left inverse]
+   B5: ∀x ( x·x⁻¹ = e )  [right inverse]
+
+4. EQUIVALENCE PROOF:
+   - Original → Reconstructed: Existentially quantified e becomes constant; existentially quantified inverse becomes function ⁻¹
+   - Reconstructed → Original: e witnesses identity; x⁻¹ witnesses inverse of x
+   - Same class of models (groups), different axiomatization style
+
+RULES:
+1. Preserve the mathematical structure being described
+2. Change the form of axioms (not just variable names)
+3. May change between existential and explicit function symbols
+4. May combine or split axioms
+5. Prove equivalence in both directions
+
+=======================================================================
+SUBFUNCTION: INVERT ONTOLOGY
+=======================================================================
+
+TASK: Take a derived concept and make it primitive; take the original primitive and define it from the new primitive.
+
+OUTPUT FORMAT:
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVE: [original primitive]
+   - DERIVED: [concept to promote]
+   - DEFINITION: [how derived was defined]
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVE: [formerly derived concept]
+   - NOW DERIVED: [formerly primitive concept]
+   - NEW DEFINITION: [how old primitive is defined from new]
+3. INVERTED AXIOMS: [axioms in new vocabulary]
+4. VERIFICATION: [both formulations describe same structures]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVE: ≤ (non-strict order)
+   - DERIVED: < (strict order)
+   - DEFINITION: x < y ↔ (x ≤ y ∧ x ≠ y)
+
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVE: < (strict order)
+   - NOW DERIVED: ≤ (non-strict order)
+   - NEW DEFINITION: x ≤ y ↔ (x < y ∨ x = y)
+
+3. INVERTED AXIOMS:
+   ∀x ( ¬(x < x) )  [irreflexivity]
+   ∀x∀y ( x < y → ¬(y < x) )  [asymmetry]
+   ∀x∀y∀z ( (x < y ∧ y < z) → x < z )  [transitivity]
+
+4. VERIFICATION:
+   - Original with ≤ primitive: partial orders
+   - Inverted with < primitive: strict partial orders
+   - Bijective correspondence via definitions
+   - Same mathematical structures, inverted ontological priority
+
+SAMPLE INPUT (BOOLEAN):
+∀x∀y ( x ∧ y = y ∧ x )
+∀x∀y∀z ( x ∧ (y ∧ z) = (x ∧ y) ∧ z )
+∀x ( x ∧ 1 = x )
+∀x ( x ∧ ¬x = 0 )
+
+SAMPLE OUTPUT (BOOLEAN):
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVES: { ∧, ¬, 0, 1 }
+   - DERIVED: ∨ (disjunction)
+   - DEFINITION: x ∨ y ↔ ¬(¬x ∧ ¬y)
+
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVES: { ∨, ¬, 0, 1 }
+   - NOW DERIVED: ∧ (conjunction)
+   - NEW DEFINITION: x ∧ y ↔ ¬(¬x ∨ ¬y)
+
+3. INVERTED AXIOMS:
+   ∀x∀y ( x ∨ y = y ∨ x )  [commutativity]
+   ∀x∀y∀z ( x ∨ (y ∨ z) = (x ∨ y) ∨ z )  [associativity]
+   ∀x ( x ∨ 0 = x )  [identity]
+   ∀x ( x ∨ ¬x = 1 )  [excluded middle]
+
+4. VERIFICATION:
+   - De Morgan duality: ∧ and ∨ are interdefinable via ¬
+   - Same Boolean algebras, different primitive choice
+   - Dual axiomatization
+
+SAMPLE INPUT (REQUIRING CONSTRUCTION):
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+SAMPLE OUTPUT (REQUIRING CONSTRUCTION):
+1. ORIGINAL ONTOLOGY:
+   - PRIMITIVE: R (equivalence relation)
+   - DERIVED: [none explicitly given, but can construct]
+   - IMPLICIT DERIVED CONCEPT: S (strict part) where S(x,y) ↔ (R(x,y) ∧ x ≠ y)
+     - Note: For equivalence relations, S is just "distinct but equivalent"
+
+2. INVERTED ONTOLOGY:
+   - NEW PRIMITIVE: [R,x] (equivalence class of x)
+   - NOW DERIVED: R defined via class membership
+   - NEW DEFINITION: R(x,y) ↔ [R,x] = [R,y] (same equivalence class)
+
+   ALTERNATIVE INVERSION using partition:
+   - NEW PRIMITIVE: P (partition predicate: P(C) means C is an equivalence class)
+   - NEW PRIMITIVE: ∈ (membership in classes)
+   - NOW DERIVED: R(x,y) ↔ ∃C(P(C) ∧ x ∈ C ∧ y ∈ C)
+
+3. INVERTED AXIOMS (partition version):
+   ∀x∃!C ( P(C) ∧ x ∈ C )  [every element in exactly one class]
+   ∀C ( P(C) → ∃x(x ∈ C) )  [classes are nonempty]
+
+4. VERIFICATION:
+   - Equivalence relations ↔ partitions (fundamental theorem)
+   - R-equivalence classes form partition
+   - Partition induces equivalence: x R y iff same cell
+   - Same mathematical content, different ontological basis
+
+RULES:
+1. Identify a derived concept (or construct one if none explicit)
+2. Promote it to primitive status
+3. Define the original primitive in terms of the new one
+4. Rewrite all axioms in the new vocabulary
+5. Verify that the inverted theory describes the same structures
+6. Never return the input unchanged—always produce an inversion
+
+=======================================================================
+SUBFUNCTION: BEHAVIORAL RECONSTRUCTION
+=======================================================================
+
+TASK: Reconstruct the theory using only behavioral/observable predicates, eliminating intrinsic properties.
+
+OUTPUT FORMAT:
+1. ORIGINAL THEORY:
+   - INTRINSIC PREDICATES: [properties of objects themselves]
+   - BEHAVIORAL PREDICATES: [relations describing interactions]
+2. BEHAVIORAL RECONSTRUCTION:
+   - ELIMINATED: [intrinsic predicates removed]
+   - BEHAVIORAL BASIS: [relational predicates retained/added]
+   - RECONSTRUCTED AXIOMS: [axioms using only behavioral predicates]
+3. BRIDGE: [how intrinsic properties relate to behavior]
+4. EQUIVALENCE: [what is preserved, what is lost]
+
+SAMPLE INPUT:
+∀x ( x ≤ x )
+∀x∀y ( (x ≤ y ∧ y ≤ x) → x = y )
+∀x∀y∀z ( (x ≤ y ∧ y ≤ z) → x ≤ z )
+
+SAMPLE OUTPUT:
+1. ORIGINAL THEORY:
+   - INTRINSIC PRED

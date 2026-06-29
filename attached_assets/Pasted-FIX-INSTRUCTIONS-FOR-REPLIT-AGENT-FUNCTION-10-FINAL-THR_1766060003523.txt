@@ -1,0 +1,222 @@
+FIX INSTRUCTIONS FOR REPLIT AGENT: FUNCTION 10 - FINAL THREE INTERPRETATION SUBFUNCTIONS
+
+=======================================================================
+DERIVATIVES INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE DERIVATIVES MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (options, futures, swaps, strike prices, expirations, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in derivatives terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a derivatives domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Options contracts
+INTERPRETATION: R(x,y) holds iff x and y have the same expiration date.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every option has the same expiration as itself. ✓
+- Axiom 2 (Symmetry): If x expires same day as y, then y expires same day as x. ✓
+- Axiom 3 (Transitivity): Same-expiration is transitive. ✓
+
+EXAMPLE: R(AAPL_150_Call_Jan, AAPL_160_Put_Jan) is true (both January expiry); R(AAPL_Jan, AAPL_Mar) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Futures contracts
+INTERPRETATION: R(x,y) holds iff x and y have the same underlying asset.
+
+VERIFICATION:
+- Axiom 1: Every future has the same underlying as itself. ✓
+- Axiom 2: If x has same underlying as y, then y has same underlying as x. ✓
+- Axiom 3: Same-underlying is transitive. ✓
+
+EXAMPLE: R(oil_future_Jan, oil_future_Mar) is true (both crude oil); R(oil_future, gold_future) is false.
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Swap contracts
+INTERPRETATION: R(x,y) holds iff x and y reference the same benchmark rate (LIBOR, SOFR, etc.).
+
+VERIFICATION:
+- Axiom 1: Every swap references the same rate as itself. ✓
+- Axiom 2: If x references same rate as y, then y references same rate as x. ✓
+- Axiom 3: Same-benchmark is transitive. ✓
+
+EXAMPLE: R(swap_A_SOFR, swap_B_SOFR) is true; R(swap_SOFR, swap_EURIBOR) is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete derivatives entities]
+INTERPRETATION: R(x,y) means [specific derivatives relation]
+VERIFICATION: [check each axiom holds]
+
+
+=======================================================================
+PRIVATE EQUITY / LBO INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE PRIVATE EQUITY / LBO MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (funds, portfolio companies, investors, capital layers, exit strategies, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in PE/LBO terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a PE/LBO domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Portfolio companies owned by PE firms
+INTERPRETATION: R(x,y) holds iff x and y are owned by the same PE fund.
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every company is owned by the same fund as itself. ✓
+- Axiom 2 (Symmetry): If x is same fund as y, then y is same fund as x. ✓
+- Axiom 3 (Transitivity): Same-fund-ownership is transitive. ✓
+
+EXAMPLE: R(company_A, company_B) is true if both in Blackstone Fund VII; R(Blackstone_co, KKR_co) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Investors (LPs) in private equity
+INTERPRETATION: R(x,y) holds iff x and y are invested in the same vintage year fund.
+
+VERIFICATION:
+- Axiom 1: Every LP is in the same vintage as itself. ✓
+- Axiom 2: If x is same vintage as y, then y is same vintage as x. ✓
+- Axiom 3: Same-vintage is transitive. ✓
+
+EXAMPLE: R(pension_fund_A, endowment_B) is true if both in 2020 vintage.
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Capital layers in an LBO structure
+INTERPRETATION: R(x,y) holds iff x and y are in the same capital tier (senior debt, mezzanine, equity).
+
+VERIFICATION:
+- Axiom 1: Every layer is in the same tier as itself. ✓
+- Axiom 2: If x is same tier as y, then y is same tier as x. ✓
+- Axiom 3: Same-tier is transitive. ✓
+
+EXAMPLE: R(bank_loan_A, bank_loan_B) is true (both senior); R(bank_loan, sponsor_equity) is false.
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete PE/LBO entities]
+INTERPRETATION: R(x,y) means [specific PE relation]
+VERIFICATION: [check each axiom holds]
+
+
+=======================================================================
+MACRO / INTERMARKET INTERPRETATION
+=======================================================================
+
+PROBLEM: The function is performing VOCABULARY TRANSFORMATION (introducing new symbols, rewriting axioms). This is wrong. That's Function 8's job.
+
+WHAT IT SHOULD DO: Find a CONCRETE MACRO / INTERMARKET MODEL where the axioms are TRUE. A model consists of:
+1. A specific DOMAIN (economies, currencies, interest rates, commodity markets, global indices, etc.)
+2. A specific INTERPRETATION of each primitive (what R means in macro/intermarket terms)
+3. VERIFICATION that each axiom holds under this interpretation
+
+RULE: NEVER introduce new symbols. NEVER rewrite axioms. KEEP the original primitives. FIND a macro/intermarket domain where they are true.
+
+---
+
+EXAMPLE INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+CORRECT OUTPUT:
+
+DOMAIN: Countries in the global economy
+INTERPRETATION: R(x,y) holds iff x and y are in the same currency bloc (Eurozone, dollar-pegged, etc.).
+
+VERIFICATION:
+- Axiom 1 (Reflexivity): Every country is in the same currency bloc as itself. ✓
+- Axiom 2 (Symmetry): If x is same bloc as y, then y is same bloc as x. ✓
+- Axiom 3 (Transitivity): Same-currency-bloc is transitive. ✓
+
+EXAMPLE: R(Germany, France) is true (both Eurozone); R(Germany, Japan) is false.
+
+ALTERNATE CORRECT OUTPUT:
+
+DOMAIN: Global markets
+INTERPRETATION: R(x,y) holds iff x and y are in the same trading session overlap (Asia, Europe, Americas).
+
+VERIFICATION:
+- Axiom 1: Every market is in the same session as itself. ✓
+- Axiom 2: If x overlaps with y, then y overlaps with x. ✓
+- Axiom 3: Same-session-overlap is transitive. ✓
+
+EXAMPLE: R(Tokyo, Hong_Kong) is true (both Asia session); R(Tokyo, New_York) is false.
+
+ANOTHER ALTERNATE:
+
+DOMAIN: Economic indicators
+INTERPRETATION: R(x,y) holds iff x and y are classified in the same indicator type (leading, lagging, coincident).
+
+VERIFICATION:
+- Axiom 1: Every indicator is same type as itself. ✓
+- Axiom 2: If x is same type as y, then y is same type as x. ✓
+- Axiom 3: Same-indicator-type is transitive. ✓
+
+EXAMPLE: R(PMI, building_permits) is true (both leading); R(PMI, unemployment_rate) is false (leading vs lagging).
+
+---
+
+KEY DISTINCTION:
+
+WRONG (vocabulary transformation):
+
+LANGUAGE: {S(x,y)}
+DEFINITIONS: R(x,y) ↔ S(x,y)
+AXIOMS: ∀x S(x,x) ...
+
+RIGHT (model finding):
+
+DOMAIN: [concrete macro/intermarket entities]
+INTERPRETATION: R(x,y) means [specific macro relation]
+VERIFICATION: [check each axiom holds]

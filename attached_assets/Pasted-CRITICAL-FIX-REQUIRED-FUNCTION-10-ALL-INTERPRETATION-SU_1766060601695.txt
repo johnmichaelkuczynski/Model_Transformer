@@ -1,0 +1,84 @@
+CRITICAL FIX REQUIRED: FUNCTION 10 - ALL INTERPRETATION SUBFUNCTIONS
+
+THIS IS URGENT. THE APP IS LITERALLY WORTHLESS IF THIS IS NOT FIXED.
+
+=======================================================================
+THE PROBLEM
+=======================================================================
+
+EVERY SINGLE SUBFUNCTION of Function 10 is outputting VOCABULARY TRANSFORMATION instead of FINDING MODELS.
+
+Current (WRONG) output from ALL subfunctions:
+
+LANGUAGE: {T(x,y)} or {S(x,y)}
+DEFINITIONS: R(x,y) ↔ T(x,y) or R(x,y) ↔ S(x,y)
+AXIOMS: ∀x T(x,x) ...
+
+This is what FUNCTION 8 does. Function 10 is supposed to do something COMPLETELY DIFFERENT.
+
+=======================================================================
+WHAT FUNCTION 10 MUST DO
+=======================================================================
+
+Function 10 finds CONCRETE MODELS—real-world or mathematical domains where the axioms are TRUE.
+
+A MODEL consists of:
+1. A DOMAIN: A specific set of concrete objects
+2. An INTERPRETATION: What each primitive MEANS in that domain
+3. VERIFICATION: Why each axiom holds
+4. EXAMPLE: A concrete instance
+
+=======================================================================
+REQUIRED OUTPUT FORMAT FOR ALL SUBFUNCTIONS
+=======================================================================
+
+DOMAIN: [concrete objects from the specific field]
+INTERPRETATION: R(x,y) means [specific relation in that domain]
+VERIFICATION:
+- Axiom 1: [why it holds] ✓
+- Axiom 2: [why it holds] ✓
+- Axiom 3: [why it holds] ✓
+EXAMPLE: R(a,b) is true because [reason]; R(c,d) is false because [reason]
+
+=======================================================================
+RULES (ACTIVE FOR ALL SUBFUNCTIONS)
+=======================================================================
+
+1. NEVER introduce new symbols (no S, no T, no new predicates)
+2. NEVER rewrite axioms
+3. NEVER output "LANGUAGE:", "DEFINITIONS:", or transformed "AXIOMS:"
+4. KEEP the original primitive (R, ≤, or whatever is in the input)
+5. FIND a concrete domain where the axioms are TRUE
+6. Each subfunction must use objects FROM ITS SPECIFIC FIELD
+
+=======================================================================
+CORRECT EXAMPLES FOR EACH SUBFUNCTION
+=======================================================================
+
+TEST INPUT:
+
+∀x ( R(x,x) )
+∀x∀y ( R(x,y) → R(y,x) )
+∀x∀y∀z ( (R(x,y) ∧ R(y,z)) → R(x,z) )
+
+---
+
+MATHEMATICAL - CORRECT OUTPUT:
+
+DOMAIN: Integers ℤ
+INTERPRETATION: R(x,y) holds iff x ≡ y (mod 3) — x and y have the same remainder when divided by 3.
+VERIFICATION:
+- Axiom 1 (Reflexivity): x ≡ x (mod 3) for all x. ✓
+- Axiom 2 (Symmetry): If x ≡ y (mod 3), then y ≡ x (mod 3). ✓
+- Axiom 3 (Transitivity): If x ≡ y and y ≡ z (mod 3), then x ≡ z (mod 3). ✓
+EXAMPLE: R(7,4) is true (both have remainder 1). R(7,5) is false (remainders 1 and 2).
+
+---
+
+COMPUTATIONAL - CORRECT OUTPUT:
+
+DOMAIN: Objects in a Java program
+INTERPRETATION: R(x,y) holds iff x.getClass() == y.getClass() — x and y are instances of the same class.
+VERIFICATION:
+- Axiom 1: Every object is an instance of its own class. ✓
+-

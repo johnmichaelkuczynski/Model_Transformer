@@ -1,0 +1,237 @@
+================================================================================
+DIAGNOSTIC OUTPUT: UI STRINGS, FUNCTION KEY MAPPING, AND DATABASE SCHEMA
+================================================================================
+
+================================================================================
+SECTION 1: EXACT STRINGS THE UI SENDS FOR EACH FUNCTION
+================================================================================
+
+The UI sends function names via the `processTheory()` function in client/src/lib/api.ts.
+The `functionName` parameter comes from:
+- Main functions: `title` prop from home.tsx (sent as-is)
+- Subfunctions: `${sf?.name} (One Argument)` or `${sf?.name} (Two Arguments)`
+
+--- MAIN FUNCTION TITLES (from client/src/pages/home.tsx lines 25-37) ---
+
+| ID | Title String Sent to API                              |
+|----|-------------------------------------------------------|
+| 0  | "Custom Analysis (One Argument)"                      |
+| 1  | "Axiom-Set / Theory Transformation (One Argument)"    |
+| 2  | "Schema Equivalence (Two Arguments)"                  |
+| 3  | "Definitional Equivalence (Two Arguments)"            |
+| 4  | "Model-Preserving Rewrite (One Argument)"             |
+| 5  | "Conservative Extension Analysis (Two Arguments)"     |
+| 6  | "Compare Conceptual Schemes (Two Arguments)"          |
+| 7  | "Ontological Dependence (One Argument)"               |
+| 8  | "Generate Alternative Conceptualizations (One Argument)" |
+| 9  | "Interpret Canonical Meaning (One Argument)"          |
+| 10 | "Find an Interpretation (One Argument)"               |
+
+--- SUBFUNCTION NAMES (from client/src/components/presets-sidebar.tsx PRESETS) ---
+
+For subfunctions, the UI appends "(One Argument)" or "(Two Arguments)" to sf.name.
+
+F0 Subfunctions (One Argument):
+  - "Auto-Analyze (One Argument)"
+  - "Find Model Only (One Argument)"
+  - "Check Consistency (One Argument)"
+
+F1 Subfunctions (One Argument):
+  - "Argument-Order Reversal (One Argument)"
+  - "Signature Change (One Argument)"
+  - "Vocabulary Compression (One Argument)"
+  - "Vocabulary Expansion (One Argument)"
+  - "Non-Isomorphic Equivalent (One Argument)"
+
+F2 Subfunctions (Two Arguments):
+  - "Direct Vocabulary Mapping (Two Arguments)"
+  - "Arity-Preserving Mapping (Two Arguments)"
+  - "Structural Role Mapping (Two Arguments)"
+  - "Minimal Obstruction Report (Two Arguments)"
+
+F3 Subfunctions (Two Arguments):
+  - "Mutual Explicit Definability (Two Arguments)"
+  - "One-Direction Definability (Two Arguments)"
+  - "Definition Minimization (Two Arguments)"
+  - "Conservative Definability (Two Arguments)"
+
+F4 Subfunctions (One Argument):
+  - "Reduced Primitive Set (One Argument)"
+  - "Expanded Primitive Set (One Argument)"
+  - "Algebraic Reconstruction (One Argument)"
+  - "Pure Relational Reconstruction (One Argument)"
+
+F5 Subfunctions (Two Arguments):
+  - "New Primitives Test (Two Arguments)"
+  - "New Axioms Test (Two Arguments)"
+  - "Weak Extension Test (Two Arguments)"
+  - "Independence Check (Two Arguments)"
+
+F6 Subfunctions (Two Arguments):
+  - "Primitive vs Derived Classification (Two Arguments)"
+  - "Conceptual Depth Map (Two Arguments)"
+  - "Bottleneck Detection (Two Arguments)"
+  - "Conceptual Rebalancing (Two Arguments)"
+
+F7 Subfunctions (One Argument):
+  - "Remove One Primitive (One Argument)"
+  - "Minimal Primitive Set (One Argument)"
+  - "Replacement Test (One Argument)"
+  - "Load-Bearing Analysis (One Argument)"
+
+F8 Subfunctions (One Argument):
+  - "Invert Ontology (One Argument)"
+  - "Behavioral Reconstruction (One Argument)"
+  - "Structural Reconstruction (One Argument)"
+  - "Physicalization (One Argument)"
+
+F9 Subfunctions (One Argument):
+  - "Privilege Detection (One Argument)"
+  - "Blind-Spot Detection (One Argument)"
+  - "Worldview Extraction (One Argument)"
+  - "Bias Severity Ranking (One Argument)"
+
+F10 Subfunctions (One Argument) - INTERPRETATION DOMAINS:
+  - "Mathematical (One Argument)"
+  - "Computational (One Argument)"
+  - "Philosophical (One Argument)"
+  - "Physical (Everyday) (One Argument)"
+  - "Physics (Science) (One Argument)"
+  - "Chemical (One Argument)"
+  - "Biological (One Argument)"
+  - "Economic (One Argument)"
+  - "Social / Sociological (One Argument)"
+  - "Psychological (One Argument)"
+  - "Linguistic (One Argument)"
+  - "Organizational (One Argument)"
+  - "Geographical / Spatial (One Argument)"
+  - "Home Economics (One Argument)"
+  - "Engineering / Systems (One Argument)"
+  - "Network (One Argument)"
+  - "Market Microstructure (One Argument)"
+  - "Portfolio & Risk (One Argument)"
+  - "Credit & Fixed-Income (One Argument)"
+  - "M&A / Corporate Structure (One Argument)"
+  - "Derivatives (One Argument)"
+  - "Private Equity / LBO (One Argument)"
+  - "Macro / Intermarket (One Argument)"
+  - "Abstract / Fallback (One Argument)"
+
+================================================================================
+SECTION 2: getFunctionKey() FUNCTION CODE
+================================================================================
+
+Location: shared/function-keys.ts (lines 340-362)
+
+```typescript
+export function getFunctionKey(functionName: string): string {
+  // Check direct mapping first
+  if (FUNCTION_KEYS[functionName as keyof typeof FUNCTION_KEYS]) {
+    return FUNCTION_KEYS[functionName as keyof typeof FUNCTION_KEYS];
+  }
+  
+  // Try without argument suffix
+  const normalized = functionName.replace(/\s*\(.*Argument.*\)\s*$/i, "").trim();
+  if (FUNCTION_KEYS[normalized as keyof typeof FUNCTION_KEYS]) {
+    return FUNCTION_KEYS[normalized as keyof typeof FUNCTION_KEYS];
+  }
+  
+  // Fallback: normalize to hyphen-separated lowercase (matching DB convention)
+  const fallback = normalized
+    .toLowerCase()
+    .replace(/[()]/g, '')
+    .replace(/[\/&]/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  
+  console.warn(`Unknown function name: "${functionName}", using fallback key: ${fallback}`);
+  return fallback;
+}
+```
+
+The function checks FUNCTION_KEYS map first (direct lookup), then strips "(One Argument)"
+or "(Two Arguments)" suffix and tries again, then falls back to hyphenating the name.
+
+================================================================================
+SECTION 3: instruction_sets TABLE SCHEMA
+================================================================================
+
+PostgreSQL Table: instruction_sets
+
+| Column       | Data Type                   | Nullable |
+|--------------|----------------------------|----------|
+| id           | uuid                       | NO       |
+| function_key | character varying          | NO       |
+| function_name| character varying          | NO       |
+| instructions | text                       | NO       |
+| examples     | text                       | YES      |
+| created_at   | timestamp without time zone | YES      |
+| updated_at   | timestamp without time zone | YES      |
+
+Primary Key: id
+Unique Constraint: function_key
+
+Current row count: 76 entries
+
+--- SAMPLE FUNCTION_KEY VALUES ---
+
+Main Functions (11):
+  - custom-analysis
+  - axiom-set-theory-transformation
+  - schema-equivalence
+  - definitional-equivalence
+  - model-preserving-rewrite
+  - conservative-extension-analysis
+  - compare-conceptual-schemes
+  - ontological-dependence
+  - generate-alternative-conceptualizations
+  - identify-representational-biases
+  - find-an-interpretation
+
+F10 Domain Keys (24):
+  - f10-mathematical
+  - f10-computational
+  - f10-philosophical
+  - f10-physical
+  - f10-physics
+  - f10-chemical
+  - f10-biological
+  - f10-economic
+  - f10-social
+  - f10-psychological
+  - f10-linguistic
+  - f10-organizational
+  - f10-geographical
+  - f10-home-economics
+  - f10-engineering
+  - f10-network
+  - f10-market-microstructure
+  - f10-portfolio-risk
+  - f10-credit-fixed-income
+  - f10-ma-corporate
+  - f10-derivatives
+  - f10-private-equity
+  - f10-macro-intermarket
+  - f10-abstract-fallback
+
+================================================================================
+SECTION 4: KEY MAPPING FLOW
+================================================================================
+
+Example flow for F10 "Biological" subfunction:
+
+1. User selects "Biological" preset from sidebar
+2. UI calls: processTheory(input, "", "Biological (One Argument)", model, explain)
+3. Server receives functionName: "Biological (One Argument)"
+4. routes.ts calls: getFunctionKey("Biological (One Argument)")
+5. FUNCTION_KEYS lookup:
+   - Direct: "Biological (One Argument)" → "f10-biological" ✓ (FOUND!)
+6. Server queries: storage.getInstructionSet("f10-biological")
+7. Database returns instructions for f10-biological
+
+If not in FUNCTION_KEYS, fallback would generate: "biological" (WRONG - missing f10- prefix)
+
+================================================================================
+END OF DIAGNOSTIC OUTPUT
+================================================================================

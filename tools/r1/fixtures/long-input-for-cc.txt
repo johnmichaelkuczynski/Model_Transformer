@@ -1,0 +1,30 @@
+LANGUAGE: {<, +, ·, 0, 1, S}  where < is a binary relation, + and · are binary functions, 0 and 1 are constants, S is the successor function.
+
+AXIOMS (Extended Theory of Discrete Ordered Semirings with Successor):
+1. Reflexivity of equality: For all x, x = x.
+2. Symmetry of equality: For all x, y, if x = y then y = x.
+3. Transitivity of equality: For all x, y, z, if x = y and y = z then x = z.
+4. Irreflexivity of <: For all x, not (x < x).
+5. Transitivity of <: For all x, y, z, if x < y and y < z then x < z.
+6. Trichotomy: For all x, y, exactly one of x < y, x = y, y < x holds.
+7. Discreteness above: For all x, S(x) = x + 1 and there is no y with x < y < S(x).
+8. Successor injectivity: For all x, y, if S(x) = S(y) then x = y.
+9. Zero is least: For all x, 0 = x or 0 < x.
+10. Addition associativity: For all x, y, z, (x + y) + z = x + (y + z).
+11. Addition commutativity: For all x, y, x + y = y + x.
+12. Additive identity: For all x, x + 0 = x.
+13. Multiplication associativity: For all x, y, z, (x · y) · z = x · (y · z).
+14. Multiplication commutativity: For all x, y, x · y = y · x.
+15. Multiplicative identity: For all x, x · 1 = x.
+16. Multiplication by zero: For all x, x · 0 = 0.
+17. Left distributivity: For all x, y, z, x · (y + z) = (x · y) + (x · z).
+18. Right distributivity: For all x, y, z, (x + y) · z = (x · z) + (y · z).
+19. Order-addition compatibility: For all x, y, z, if x < y then x + z < y + z.
+20. Order-multiplication compatibility: For all x, y, z, if x < y and 0 < z then x · z < y · z.
+21. No zero divisors: For all x, y, if x · y = 0 then x = 0 or y = 0.
+22. Cancellation of addition: For all x, y, z, if x + z = y + z then x = y.
+23. Cancellation of multiplication: For all x, y, z, if x · z = y · z and z ≠ 0 then x = y.
+24. Archimedean property: For all x, y with 0 < x and 0 < y, there exists a finite sum x + x + ... + x (n times) such that n · x ≥ y.
+25. Density of successor chain: For all x, the sequence x, S(x), S(S(x)), ... is strictly increasing.
+26. One is positive: 0 < 1.
+27. Zero distinct from one: 0 ≠ 1.
