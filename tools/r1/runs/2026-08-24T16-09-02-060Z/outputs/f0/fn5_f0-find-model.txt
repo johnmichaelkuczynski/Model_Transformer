@@ -1,0 +1,5 @@
+{
+  "result": "The standard model has domain the set of natural numbers {0, 1, 2, 3, ...}.\n0 is interpreted as the number 0.\nS is interpreted as the successor function S(x) = x + 1.\n+ is interpreted as the usual addition operation on natural numbers.\n· is interpreted as the usual multiplication operation on natural numbers.",
+  "model": "grok-3-mini-beta",
+  "provider": "xAI (Grok)"
+}

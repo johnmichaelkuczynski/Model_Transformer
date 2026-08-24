@@ -1,0 +1,4 @@
+{
+  "error": "CC processing failed",
+  "message": "CRITICAL: No DB instructions found for functionType=\"find-an-interpretation\", subfunction=\"undefined\". CC requires isolated DB presets."
+}

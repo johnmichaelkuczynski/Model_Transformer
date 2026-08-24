@@ -4,11 +4,11 @@ import path from "path";
 import { storage } from "./storage";
 import { processWithAI, chatWithAI, type LLMProvider } from "./ai-service";
 import { insertInstructionSetSchema } from "@shared/schema";
-import { MAIN_FUNCTION_INSTRUCTIONS, SUBFUNCTION_INSTRUCTIONS } from "./seed-data";
 import { FUNCTION_OPTIONS, SUBFUNCTION_OPTIONS } from "@shared/function-keys";
 import { runWithCC, runF10BatchMode, getJobStatus, getJobChunks, F10_DOMAINS } from "./cc-engine";
 import { startDiagnostics, stopDiagnostics, getDiagnosticsState, readArtifactSafe } from "./diagnostics";
 import { startDemo, stopDemo, getDemoState, listDemoVideos, streamDemoVideo } from "./demo-video";
+import { seedInstructionSets } from "./instruction-seeding";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -434,36 +434,7 @@ This document contains all functions and subfunctions with their instructions an
 
   app.post("/api/seed-instructions", async (_req, res) => {
     try {
-      let inserted = 0;
-      let skipped = 0;
-
-      for (const [key, instructions] of Object.entries(MAIN_FUNCTION_INSTRUCTIONS)) {
-        const existing = await storage.getInstructionSet(key);
-        if (!existing || !existing.instructions) {
-          await storage.upsertInstructionSet({
-            functionKey: key,
-            instructions,
-            examples: ""
-          });
-          inserted++;
-        } else {
-          skipped++;
-        }
-      }
-
-      for (const [key, instructions] of Object.entries(SUBFUNCTION_INSTRUCTIONS)) {
-        const existing = await storage.getInstructionSet(key);
-        if (!existing || !existing.instructions) {
-          await storage.upsertInstructionSet({
-            functionKey: key,
-            instructions,
-            examples: ""
-          });
-          inserted++;
-        } else {
-          skipped++;
-        }
-      }
+      const { inserted, skipped } = await seedInstructionSets();
 
       res.json({ 
         success: true, 

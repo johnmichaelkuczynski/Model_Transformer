@@ -1,0 +1,6 @@
+{
+  "ts": "2026-08-24T16:09:13.668Z",
+  "label": "fn2_admin",
+  "visibleText": "Back to App\nSelect Subfunction\n\nEach subfunction has its own independent instructions and examples. They never mix.\n\nFunction 0: Custom Analysis\n📦 Main FunctionAuto-AnalyzeFind Model OnlyCheck Consistency\nFunction 1: Axiom-Set / Theory Transformation\nFunction 2: Schema Equivalence\nFunction 3: Definitional Equivalence\nFunction 4: Model-Preserving Rewrite\nFunction 5: Conservative Extension Analysis\nFunction 6: Compare Conceptual Schemes\nFunction 7: Ontological Dependence\nFunction 8: Generate Alternative Conceptualizations\nFunction 9: Interpret Canonical Meaning\nFunction 10: Find an Interpretation\nAdmin: Instruction Manager\nDownload All\nSeed Defaults\n\nSelect a subfunction from the left sidebar\n\nEach subfunction has its own completely separate instructions and examples.\n\nInstructions for one subfunction will NEVER appear in another.",
+  "leaks": []
+}

@@ -94,8 +94,8 @@ export default function DemoVideoPage() {
             <h1 className="text-xl font-bold tracking-tight">Theory Transformation App</h1>
           </div>
           <div className="flex items-center gap-4 text-xs">
-            <Link href="/"><a className="text-muted-foreground hover:text-foreground" data-testid="link-back-home">← Back to App</a></Link>
-            <Link href="/diagnostics"><a className="text-muted-foreground hover:text-foreground" data-testid="link-diagnostics">Diagnostics</a></Link>
+            <Link href="/" className="text-muted-foreground hover:text-foreground" data-testid="link-back-home">← Back to App</Link>
+            <Link href="/diagnostics" className="text-muted-foreground hover:text-foreground" data-testid="link-diagnostics">Diagnostics</Link>
           </div>
         </div>
       </header>

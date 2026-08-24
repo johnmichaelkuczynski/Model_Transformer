@@ -55,8 +55,8 @@ export function startDiagnostics(): { started: boolean; reason?: string } {
   if (state.status === "running") return { started: false, reason: "already running" };
 
   const cwd = path.join(process.cwd(), "tools", "r1");
-  if (!fs.existsSync(path.join(cwd, "run.mjs"))) {
-    return { started: false, reason: `R1 not found at ${cwd}/run.mjs` };
+  if (!fs.existsSync(path.join(cwd, "launch.mjs"))) {
+    return { started: false, reason: `R1 not found at ${cwd}/launch.mjs` };
   }
 
   state.status = "running";
@@ -78,7 +78,7 @@ export function startDiagnostics(): { started: boolean; reason?: string } {
   };
 
   try {
-    child = spawn("node", ["run.mjs"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+    child = spawn("node", ["launch.mjs"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
   } catch (e: any) {
     state.status = "error";
     state.lastError = "spawn failed: " + e.message;

@@ -477,6 +477,15 @@ const apiGet = (p) => apiCall('GET', p);
 const apiPost = (p, payload) => apiCall('POST', p, payload ?? {});
 const apiPut = (p, payload) => apiCall('PUT', p, payload ?? {});
 
+function responseText(body) {
+  if (body == null) return '';
+  if (typeof body === 'string') return body;
+  for (const key of ['output', 'result', 'content', 'message']) {
+    if (typeof body[key] === 'string') return body[key];
+  }
+  return JSON.stringify(body);
+}
+
 // ────────────────────────────────────────────────────────────────────────────
 // FUNCTION TESTS
 // ────────────────────────────────────────────────────────────────────────────
@@ -1080,7 +1089,7 @@ async function fn14_fallback(page) {
   const input = "Some axiom system.";
   let snapIdx = state.recentNetwork.length;
   let resp = await apiPost('/api/process', { input, instructions: userInstr, functionName: FUNCTION_TITLES[0], model: 'Zhi 1' });
-  const out1 = String(resp.body?.output || resp.body || '');
+  const out1 = responseText(resp.body);
   const layer1Pass = (out1.match(/BANANA/gi) || []).length >= 3;
   state.fallbackChain.observed = layer1Pass ? 'user instructions honored' : 'user instructions IGNORED';
   await saveOutput('fallback-chain', 'layer1.json', { input, userInstr, response: resp.body });
@@ -1106,14 +1115,14 @@ async function fn14_fallback(page) {
   snapIdx = state.recentNetwork.length;
   resp = await apiPost('/api/process', { input: await readFixture('peano-arithmetic.txt'), instructions: '', functionName: FUNCTION_TITLES[0], model: 'Zhi 1', subfunctionKey: 'f0-find-model' });
   await saveOutput('fallback-chain', 'layer2.json', resp.body);
-  state.fallbackChain.observed = `status ${resp.status}; output length ${String(resp.body?.output||'').length}`;
+  state.fallbackChain.observed = `status ${resp.status}; output length ${responseText(resp.body).length}`;
   const shot2 = await snap(page, 'fn14_layer2');
-  const j2 = await judgeInteraction({ step: 'Layer 2 (subfunction DB)', inputSent: 'peano + subfunctionKey=f0-find-model', outputReceived: String(resp.body?.output||'').slice(0,3000), expectedRoutes:[{method:'POST',urlIncludes:'/api/process'}], observedRoutes: networkSince(snapIdx), functionId: 0, fallbackLayer: state.fallbackChain });
+  const j2 = await judgeInteraction({ step: 'Layer 2 (subfunction DB)', inputSent: 'peano + subfunctionKey=f0-find-model', outputReceived: responseText(resp.body).slice(0,3000), expectedRoutes:[{method:'POST',urlIncludes:'/api/process'}], observedRoutes: networkSince(snapIdx), functionId: 0, fallbackLayer: state.fallbackChain });
   await recordInteraction({
     step: 'fn14_layer2', interactive: false, function_id: 0,
     r1_approach: 'Empty user instructions + subfunctionKey',
     r1_input: 'subfunctionKey=f0-find-model',
-    output: String(resp.body?.output||'').slice(0,3000), expected_routes:[{method:'POST',urlIncludes:'/api/process'}],
+    output: responseText(resp.body).slice(0,3000), expected_routes:[{method:'POST',urlIncludes:'/api/process'}],
     network_calls: networkSince(snapIdx), screenshots: [shot2], ui_scan: await uiScan(page,'fn14_layer2'),
     judge_critique: j2, instruction_layer_observed: 2, function_key_used: 'f0-find-model',
     ok: resp.status === 200
@@ -1124,17 +1133,17 @@ async function fn14_fallback(page) {
   snapIdx = state.recentNetwork.length;
   resp = await apiPost('/api/process', { input: await readFixture('peano-arithmetic.txt'), instructions: '', functionName: FUNCTION_TITLES[0], model: 'Zhi 1' });
   await saveOutput('fallback-chain', 'layer3.json', resp.body);
-  state.fallbackChain.observed = `status ${resp.status}; output length ${String(resp.body?.output||'').length}`;
+  state.fallbackChain.observed = `status ${resp.status}; output length ${responseText(resp.body).length}`;
   const shot3 = await snap(page, 'fn14_layer3');
-  const j3 = await judgeInteraction({ step: 'Layer 3 (main DB)', inputSent: 'peano + no subfunction', outputReceived: String(resp.body?.output||'').slice(0,3000), expectedRoutes:[{method:'POST',urlIncludes:'/api/process'}], observedRoutes: networkSince(snapIdx), functionId: 0, fallbackLayer: state.fallbackChain });
+  const j3 = await judgeInteraction({ step: 'Layer 3 (main DB)', inputSent: 'peano + no subfunction', outputReceived: responseText(resp.body).slice(0,3000), expectedRoutes:[{method:'POST',urlIncludes:'/api/process'}], observedRoutes: networkSince(snapIdx), functionId: 0, fallbackLayer: state.fallbackChain });
   await recordInteraction({
     step: 'fn14_layer3', interactive: false, function_id: 0,
     r1_approach: 'Empty instructions, no subfunction',
     r1_input: 'functionName=Custom Analysis (One Argument)',
-    output: String(resp.body?.output||'').slice(0,3000), expected_routes:[{method:'POST',urlIncludes:'/api/process'}],
+    output: responseText(resp.body).slice(0,3000), expected_routes:[{method:'POST',urlIncludes:'/api/process'}],
     network_calls: networkSince(snapIdx), screenshots: [shot3], ui_scan: await uiScan(page,'fn14_layer3'),
     judge_critique: j3, instruction_layer_observed: 3, function_key_used: 'custom-analysis',
-    ok: resp.status === 200 && String(resp.body?.output||'').length > 10
+    ok: resp.status === 200 && responseText(resp.body).length > 10
   });
 
   // LAYER 4 — note skipped
@@ -1410,7 +1419,7 @@ async function fn21_providers(page) {
     await recordInteraction({
       step: `fn21_${model}`, interactive: false, function_id: 0,
       r1_approach: state.currentApproach,
-      r1_input: `model=${model}`, output: String(r.body?.output||'').slice(0,2000),
+      r1_input: `model=${model}`, output: responseText(r.body).slice(0,2000),
       expected_routes: [{ method: 'POST', urlIncludes: '/api/process' }],
       network_calls: networkSince(snapIdx),
       screenshots: [shot], ui_scan: scan,
@@ -1418,7 +1427,7 @@ async function fn21_providers(page) {
     });
   }
   // Compare for byte-identical pairs (fallback detection)
-  const bodies = Object.entries(outputs).map(([k,v]) => [k, String(v.body?.output||'')]);
+  const bodies = Object.entries(outputs).map(([k,v]) => [k, responseText(v.body)]);
   for (let i = 0; i < bodies.length; i++) for (let j = i+1; j < bodies.length; j++) {
     if (bodies[i][1] && bodies[i][1] === bodies[j][1]) {
       state.judgeConcerns.push({ id: 'fn21_dupe', step: 'fn21', critique: `Identical output between ${bodies[i][0]} and ${bodies[j][0]} — possible silent fallback to single provider.` });
@@ -1453,6 +1462,7 @@ async function fn24_finalScan(page) {
 async function fn25_driftCheck() {
   state.currentStep = 'Function 25: instruction-set drift';
   state.currentApproach = 'GET /api/instructions and diff against before snapshot.';
+  const snapIdx = state.recentNetwork.length;
   const after = await apiGet('/api/instructions');
   await saveOutput('', 'instruction-sets-after.json', after.body);
   let drift = 'unknown';
@@ -1467,7 +1477,7 @@ async function fn25_driftCheck() {
     r1_approach: state.currentApproach,
     r1_input: 'GET /api/instructions',
     output: 'drift=' + drift, expected_routes: [{ method: 'GET', urlIncludes: '/api/instructions' }],
-    network_calls: [], screenshots: [], ui_scan: { skipped: true, summary: 'n/a' },
+    network_calls: networkSince(snapIdx), screenshots: [], ui_scan: { skipped: true, summary: 'n/a' },
     judge_critique: `Instruction-set drift check: ${drift}. R1 explicitly reverted any test edits made during Function 2. If any rows differ, an in-test edit may have failed to revert and should be investigated manually before fine-tuning.`,
     ok: !/^[1-9]/.test(drift) // 0 differ OK; positive count is a concern
   });

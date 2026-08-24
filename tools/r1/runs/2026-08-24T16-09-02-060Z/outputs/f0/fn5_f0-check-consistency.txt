@@ -1,0 +1,5 @@
+{
+  "result": "The axioms are consistent. Concrete model: domain N = {0,1,2,3,...}, interpret 0 as the number zero, S(n) as n+1, +(m,n) as usual addition of m and n, ·(m,n) as usual multiplication of m and n. All seven axioms hold in this structure.",
+  "model": "grok-3-mini-beta",
+  "provider": "xAI (Grok)"
+}

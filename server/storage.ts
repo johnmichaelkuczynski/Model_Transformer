@@ -67,7 +67,18 @@ export class DatabaseStorage implements IStorage {
 
   async getInstructionSet(functionKey: string): Promise<InstructionSet | undefined> {
     const result = await db.select().from(instructionSets).where(eq(instructionSets.functionKey, functionKey));
-    return result[0];
+    if (result[0]) return result[0];
+
+    const legacyKey = functionKey.includes("-")
+      ? functionKey.replace(/-/g, "_")
+      : functionKey.replace(/_/g, "-");
+    if (legacyKey === functionKey) return undefined;
+
+    const legacyResult = await db
+      .select()
+      .from(instructionSets)
+      .where(eq(instructionSets.functionKey, legacyKey));
+    return legacyResult[0];
   }
 
   async upsertInstructionSet(data: InsertInstructionSet): Promise<InstructionSet> {
@@ -81,7 +92,7 @@ export class DatabaseStorage implements IStorage {
           examples: data.examples,
           updatedAt: new Date()
         })
-        .where(eq(instructionSets.functionKey, data.functionKey))
+        .where(eq(instructionSets.functionKey, existing.functionKey))
         .returning();
       return result[0];
     } else {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Play, RefreshCw, Square, AlertCircle, CheckCircle2, FileText, Download } from "lucide-react";
+import { Play, RefreshCw, Square, AlertCircle, AlertTriangle, CheckCircle2, FileText, Download } from "lucide-react";
 
 interface DiagState {
   status: "idle" | "running" | "done" | "error";
@@ -65,7 +65,8 @@ export default function DiagnosticsPage() {
 
   const running = state.status === "running";
   const done = state.status === "done";
-  const failed = done && state.exitCode !== 0;
+  const warned = done && state.exitCode === 1;
+  const failed = done && state.exitCode !== null && state.exitCode >= 2;
   const passed = done && state.exitCode === 0;
 
   function artifactUrl(p?: string) {
@@ -84,8 +85,8 @@ export default function DiagnosticsPage() {
             <h1 className="text-xl font-bold tracking-tight">Theory Transformation App</h1>
           </div>
           <div className="flex items-center gap-4 text-xs">
-            <Link href="/"><a className="text-muted-foreground hover:text-foreground" data-testid="link-back-home">← Back to App</a></Link>
-            <Link href="/admin"><a className="text-muted-foreground hover:text-foreground" data-testid="link-admin">Admin</a></Link>
+            <Link href="/" className="text-muted-foreground hover:text-foreground" data-testid="link-back-home">← Back to App</Link>
+            <Link href="/admin" className="text-muted-foreground hover:text-foreground" data-testid="link-admin">Admin</Link>
           </div>
         </div>
       </header>
@@ -142,6 +143,12 @@ export default function DiagnosticsPage() {
           {passed && (
             <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400" data-testid="status-passed">
               <CheckCircle2 className="w-5 h-5" /> All diagnostics passed (exit 0).
+            </div>
+          )}
+
+          {warned && (
+            <div className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400" data-testid="status-warned">
+              <AlertTriangle className="w-5 h-5" /> Diagnostics completed with judge concerns (exit 1). Review the report below.
             </div>
           )}
 

@@ -596,7 +596,7 @@ export async function runWithCC(request: CCRequest): Promise<CCResult> {
       // Get domain-specific instructions for batch mode (F10)
       // Normalize the function type to detect F10 variants
       const normalizedFuncType = normalizeFunctionType(request.functionType);
-      const isF10BatchMode = normalizedFuncType === "find_an_interpretation";
+      const isF10BatchMode = normalizedFuncType === "find-an-interpretation";
       
       const domainInstructions = isF10BatchMode
         ? await getDBInstructionsForDomain(domain)

@@ -1,0 +1,5 @@
+{
+  "result": "Domain: natural numbers {0, 1, 2, 3, ...}\n0 interprets as the number 0\nS interprets as the function n maps to n+1\n+ interprets as usual addition\n· interprets as usual multiplication\n\nAxiom 1 holds because successor never yields 0. Axiom 2 holds because successor is injective. Axioms 3 and 4 hold by definition of addition. Axioms 5 and 6 hold by definition of multiplication. Axiom 7 holds by the principle of mathematical induction on naturals.",
+  "model": "grok-3-mini-beta",
+  "provider": "xAI (Grok)"
+}

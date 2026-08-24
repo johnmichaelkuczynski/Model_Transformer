@@ -1,0 +1,5 @@
+{
+  "result": "WELL-FORMEDNESS\nAll axioms are well-formed first-order sentences in the language {0, S, +, ·}. No issues.\n\nCONSISTENCY\nThe axiom set is consistent. It admits a model (the standard natural numbers).\n\nTHEORY TYPE\nThis is first-order Peano arithmetic (PA), the theory of natural-number arithmetic with successor, addition, and multiplication. It is not a partial order, equivalence relation, group, ring, or field.\n\nMODEL\nDomain: {0, 1, 2, 3, ...}\n0 interprets as zero.\nS interprets as successor: S(n) = n + 1.\n+ interprets as ordinary addition.\n· interprets as ordinary multiplication.\nAll axioms hold in this structure.\n\nREDUNDANCIES\nNo axioms are redundant. Each of 1-6 is independent of the rest, and the induction schema is essential for the full theory.",
+  "model": "grok-3-mini-beta",
+  "provider": "xAI (Grok)"
+}

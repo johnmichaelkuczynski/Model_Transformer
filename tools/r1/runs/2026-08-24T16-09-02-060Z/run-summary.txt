@@ -1,0 +1,13 @@
+INTERACTIONS: 36
+JUDGE CONCERNS RAISED: 19
+CRITICAL INVARIANT VIOLATIONS: 3
+  Invariant A (Zhi labels clean): 0
+  Invariant B (fallback chain): 1
+  Invariant C (separator parsing): 0
+  Invariant D (CC three-pass): 1
+  Invariant E (CC fail-fast): 0
+  Invariant F (F0-F10 coverage): 0
+  Invariant G (key normalization): 0
+FUNCTION IDS HIT: F0, F1, F10, F2, F3, F4, F5, F6, F7, F8, F9
+HARNESS SANITY FAILURES: 2
+5xx RESPONSES: 3

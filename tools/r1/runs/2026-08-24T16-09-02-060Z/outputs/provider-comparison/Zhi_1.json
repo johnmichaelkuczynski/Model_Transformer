@@ -1,0 +1,5 @@
+{
+  "result": "WELL-FORMEDNESS\nAll seven axioms are well-formed first-order formulas in language {0, S, +, ·}. Axioms 1-6 are single sentences using only the allowed symbols and standard connectives/quantifiers. Axiom 7 is the induction schema, each instance of which is a well-formed sentence for any formula φ in the language.\n\nCONSISTENCY\nThe axiom set is consistent. It admits a model (see MODEL section) and therefore cannot derive a contradiction.\n\nTHEORY TYPE\nThis is the axiomatization of Peano arithmetic (natural-number arithmetic) in the language of arithmetic with successor, addition and multiplication.\n\nMODEL\nDomain: the set of natural numbers ℕ = {0, 1, 2, …}.  \nInterpretation: 0 maps to the number 0; S maps n to n+1; + maps (m, n) to m+n; · maps (m, n) to m·n.\n\nREDUNDANCIES\nNo axioms are redundant. Each of 1-6 is independent of the remaining axioms, and the induction schema cannot be derived from the non-inductive axioms.",
+  "model": "grok-3-mini-beta",
+  "provider": "xAI (Grok)"
+}

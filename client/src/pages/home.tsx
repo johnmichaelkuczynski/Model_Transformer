@@ -108,21 +108,15 @@ export default function Home() {
                 <Download className="w-4 h-4" />
                 <span className="hidden md:inline">Docs</span>
               </a>
-              <Link href="/admin">
-                <a className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-admin">
-                  <Settings className="w-4 h-4" />
-                  <span className="hidden md:inline">Admin</span>
-                </a>
+              <Link href="/admin" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-admin">
+                <Settings className="w-4 h-4" />
+                <span className="hidden md:inline">Admin</span>
               </Link>
-              <Link href="/diagnostics">
-                <a className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-diagnostics">
-                  <span className="hidden md:inline">Diagnostics</span>
-                </a>
+              <Link href="/diagnostics" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-diagnostics">
+                <span className="hidden md:inline">Diagnostics</span>
               </Link>
-              <Link href="/demo-video">
-                <a className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-demo-video">
-                  <span className="hidden md:inline">Demo Video</span>
-                </a>
+              <Link href="/demo-video" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-demo-video">
+                <span className="hidden md:inline">Demo Video</span>
               </Link>
               <a
                 href="mailto:zhi@zhicourses.org"

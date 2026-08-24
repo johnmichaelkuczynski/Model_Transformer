@@ -1,0 +1,5 @@
+{
+  "result": "WELL-FORMEDNESS\nAll axioms 1-7 are well-formed formulas in language {0, S, +, ·}. Axioms 1-6 are first-order sentences. Axiom 7 is an axiom schema ranging over all formulas φ in the language.\n\nCONSISTENCY\nThe axiom set is consistent because it has a model.\n\nTHEORY TYPE\nThe theory is Peano arithmetic.\n\nMODEL\nDomain: natural numbers {0, 1, 2, ...}. Interpretation: 0 maps to 0; S maps n to n+1; + maps (m, n) to m+n; · maps (m, n) to m*n.\n\nREDUNDANCIES\nNo axioms are redundant.",
+  "model": "grok-3-mini-beta",
+  "provider": "xAI (Grok)"
+}

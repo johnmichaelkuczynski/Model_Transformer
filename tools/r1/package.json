@@ -5,8 +5,8 @@
   "type": "module",
   "description": "R1 synthetic user agent for beta-testing Theory Transformer",
   "scripts": {
-    "start": "node run.mjs",
-    "smoke": "SKIP_FUNCTIONS=12,13,21 node run.mjs"
+    "start": "node launch.mjs",
+    "smoke": "SKIP_FUNCTIONS=12,13,21 node launch.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",
