@@ -5,6 +5,7 @@ import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
 import { nanoid } from "nanoid";
+import { CLIENT_ROUTES, renderClientDocument } from "./seo";
 
 const viteLogger = createLogger();
 
@@ -31,7 +32,7 @@ export async function setupVite(server: Server, app: Express) {
 
   app.use(vite.middlewares);
 
-  app.use("*", async (req, res, next) => {
+  app.get(CLIENT_ROUTES, async (req, res, next) => {
     const url = req.originalUrl;
 
     try {
@@ -48,11 +49,16 @@ export async function setupVite(server: Server, app: Express) {
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`,
       );
+      template = renderClientDocument(template, req, req.path === "/");
       const page = await vite.transformIndexHtml(url, template);
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
     }
+  });
+
+  app.use("*", (_req, res) => {
+    res.status(404).type("text").send("Not Found");
   });
 }
