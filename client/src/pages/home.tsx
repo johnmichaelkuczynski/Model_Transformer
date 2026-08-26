@@ -89,9 +89,14 @@ export default function Home() {
         <header className="border-b border-border sticky top-0 z-50 bg-background/80 backdrop-blur-sm">
           <div className="px-6 h-16 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 bg-primary rounded-sm flex items-center justify-center overflow-hidden">
-                <img src={generatedLogo} alt="TT Logo" className="h-full w-full object-cover invert dark:invert-0" />
-              </div>
+              <a
+                href="https://zhisystems.ai/"
+                aria-label="Visit ZHI Systems"
+                className="h-8 w-8 bg-primary rounded-sm flex items-center justify-center overflow-hidden"
+                data-testid="link-zhi-logo"
+              >
+                <img src={generatedLogo} alt="ZHI logo" className="h-full w-full object-cover invert dark:invert-0" />
+              </a>
               <h1 className="font-semibold tracking-tight text-lg">Theory Transformation App</h1>
             </div>
             <div className="flex items-center gap-4">
