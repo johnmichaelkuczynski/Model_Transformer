@@ -3,8 +3,11 @@ import fs from 'fs';
 import path from 'path';
 
 /**
- * Vite plugin that updates og:image and twitter:image meta tags
- * to point to the app's opengraph image with the correct Replit domain.
+ * Vite plugin that updates social metadata to use the app's deployment origin.
+ *
+ * The HTML shell contains a product-owned absolute fallback for builds where
+ * neither deployment environment variable is available. This keeps social
+ * crawlers from receiving Replit's generic preview asset.
  */
 export function metaImagesPlugin(): Plugin {
   return {
@@ -12,7 +15,7 @@ export function metaImagesPlugin(): Plugin {
     transformIndexHtml(html) {
       const baseUrl = getDeploymentUrl();
       if (!baseUrl) {
-        log('[meta-images] no Replit deployment domain found, skipping meta tag updates');
+        log('[meta-images] no deployment origin found, keeping product-owned metadata fallback');
         return html;
       }
 
@@ -31,14 +34,20 @@ export function metaImagesPlugin(): Plugin {
         imageExt = 'jpeg';
       }
 
+      const pageUrl = `${baseUrl}/`;
+      html = html.replace(
+        /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/g,
+        `<meta property="og:url" content="${pageUrl}" />`
+      );
+
       if (!imageExt) {
-        log('[meta-images] OpenGraph image not found, skipping meta tag updates');
+        log('[meta-images] OpenGraph image not found, keeping product-owned metadata fallback');
         return html;
       }
 
       const imageUrl = `${baseUrl}/opengraph.${imageExt}`;
 
-      log('[meta-images] updating meta image tags to:', imageUrl);
+      log('[meta-images] updating social metadata to:', { pageUrl, imageUrl });
 
       html = html.replace(
         /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/g,
@@ -57,18 +66,22 @@ export function metaImagesPlugin(): Plugin {
 
 function getDeploymentUrl(): string | null {
   if (process.env.REPLIT_INTERNAL_APP_DOMAIN) {
-    const url = `https://${process.env.REPLIT_INTERNAL_APP_DOMAIN}`;
+    const url = normalizeOrigin(process.env.REPLIT_INTERNAL_APP_DOMAIN);
     log('[meta-images] using internal app domain:', url);
     return url;
   }
 
   if (process.env.REPLIT_DEV_DOMAIN) {
-    const url = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+    const url = normalizeOrigin(process.env.REPLIT_DEV_DOMAIN);
     log('[meta-images] using dev domain:', url);
     return url;
   }
 
   return null;
+}
+
+function normalizeOrigin(domain: string): string {
+  return `https://${domain.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
 }
 
 function log(...args: any[]): void {
