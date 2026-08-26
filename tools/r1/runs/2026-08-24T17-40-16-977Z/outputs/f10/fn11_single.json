@@ -1,0 +1,23 @@
+{
+  "jobId": "c7c973cc-bb2c-402c-b959-ebbd55104af7",
+  "status": "completed_with_warnings",
+  "finalOutput": "=== MATHEMATICAL ===\n\nDOMAIN: Mathematical\n\nUNIVERSE: The set of all positive real numbers (denoted R>0)\n\nSYMBOL MAPPINGS:\n- * → ordinary multiplication of real numbers\n- e → the real number 1\n- ^-1 → the multiplicative reciprocal function (x maps to 1/x)\n\nAXIOM VERIFICATIONS:\n- Axiom 1: For any x, y in R>0 their product x * y is again in R>0 by the closure of positive reals under multiplication.\n- Axiom 2: Multiplication of real numbers is associative, so (x * y) * z equals x * (y * z) for all x, y, z in R>0.\n- Axiom 3: For any x in R>0 we have x * 1 = x and 1 * x = x by the definition of the multiplicative identity 1.\n- Axiom 4: For any x in R>0 the reciprocal 1/x is also in R>0 and satisfies x * (1/x) = 1 together with (1/x) * x = 1.\n\nINTERPRETATION SUMMARY: The structure (R>0, *, 1, reciprocal) satisfies all four group axioms because the positive reals are closed under multiplication, multiplication is associative, 1 acts as the two-sided identity element, and every positive real possesses a positive multiplicative inverse.",
+  "violations": [
+    {
+      "type": "primitive_not_mapped",
+      "severity": "error",
+      "details": "Primitive \"*\" was not mapped"
+    },
+    {
+      "type": "primitive_not_mapped",
+      "severity": "error",
+      "details": "Primitive \"^-1\" was not mapped"
+    }
+  ],
+  "interpretations": [
+    {
+      "domain": "Mathematical",
+      "output": "DOMAIN: Mathematical\n\nUNIVERSE: The set of all positive real numbers (denoted R>0)\n\nSYMBOL MAPPINGS:\n- * → ordinary multiplication of real numbers\n- e → the real number 1\n- ^-1 → the multiplicative reciprocal function (x maps to 1/x)\n\nAXIOM VERIFICATIONS:\n- Axiom 1: For any x, y in R>0 their product x * y is again in R>0 by the closure of positive reals under multiplication.\n- Axiom 2: Multiplication of real numbers is associative, so (x * y) * z equals x * (y * z) for all x, y, z in R>0.\n- Axiom 3: For any x in R>0 we have x * 1 = x and 1 * x = x by the definition of the multiplicative identity 1.\n- Axiom 4: For any x in R>0 the reciprocal 1/x is also in R>0 and satisfies x * (1/x) = 1 together with (1/x) * x = 1.\n\nINTERPRETATION SUMMARY: The structure (R>0, *, 1, reciprocal) satisfies all four group axioms because the positive reals are closed under multiplication, multiplication is associative, 1 acts as the two-sided identity element, and every positive real possesses a positive multiplicative inverse."
+    }
+  ]
+}

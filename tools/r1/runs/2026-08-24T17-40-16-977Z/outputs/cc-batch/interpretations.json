@@ -1,0 +1,97 @@
+[
+  {
+    "id": "3d2c205d-9012-4a31-a05e-c59c0a8a4dd9",
+    "jobId": "02e5601f-34d0-4385-8b96-8309c02207a1",
+    "domain": "Mathematical",
+    "universeDescription": "the set of all nonzero real numbers",
+    "symbolMappings": {
+      "e": "the real number 1"
+    },
+    "axiomVerifications": {
+      "Axiom 1": "The product of any two nonzero real numbers is again a nonzero real number, so the result remains inside the universe.",
+      "Axiom 2": "Ordinary multiplication of real numbers satisfies (x * y) * z = x * (y * z) for every triple of nonzero reals.",
+      "Axiom 3": "For any nonzero real x, x * 1 equals x and 1 * x equals x by the usual arithmetic identity property of 1.",
+      "Axiom 4": "For any nonzero real x the reciprocal 1/x is also nonzero and satisfies x * (1/x) = 1 together with (1/x) * x = 1."
+    },
+    "interpretationSummary": "The nonzero reals equipped with ordinary multiplication, the constant 1, and the reciprocal map form a group; every group axiom holds identically because these are standard properties of real-number arithmetic restricted to the nonzero elements.",
+    "allPrimitivesMapped": true,
+    "allAxiomsVerified": true,
+    "createdAt": "2026-08-24T17:46:16.482Z"
+  },
+  {
+    "id": "6b05fb1a-ade4-4d74-993e-76a235ae2e59",
+    "jobId": "02e5601f-34d0-4385-8b96-8309c02207a1",
+    "domain": "Chemical",
+    "universeDescription": "The set of all symmetry transformations of a water molecule (C2v point group)",
+    "symbolMappings": {
+      "e": "the identity transformation (leave the molecule unchanged)"
+    },
+    "axiomVerifications": {
+      "Axiom 1": "For any two symmetry transformations x and y, their sequential composition x * y yields another valid symmetry transformation in the C2v set (rotations and reflections that map the molecule to itself).",
+      "Axiom 2": "Sequential composition is associative because applying (x then y) then z produces the same final atomic positions as x then (y then z).",
+      "Axiom 3": "Composing any symmetry x with the identity e leaves atomic positions unchanged, so x * e = e * x = x.",
+      "Axiom 4": "Every symmetry x has a matching inverse x^-1 (e.g., a 180° rotation is its own inverse; a reflection is its own inverse) such that x * x^-1 = x^-1 * x = e."
+    },
+    "interpretationSummary": "The C2v symmetries of the water molecule (identity, 180° rotation about the bisector axis, and two reflections through planes) form a closed algebraic structure under sequential application, with the do-nothing operation serving as identity and each symmetry having an undoing counterpart, satisfying all group axioms directly in the language of molecular geometry and atomic position mappings.",
+    "allPrimitivesMapped": true,
+    "allAxiomsVerified": true,
+    "createdAt": "2026-08-24T17:46:28.436Z"
+  },
+  {
+    "id": "5fc6817f-5544-412d-9903-d7e063097d0a",
+    "jobId": "02e5601f-34d0-4385-8b96-8309c02207a1",
+    "domain": "Biological",
+    "universeDescription": "The singleton set containing one individual organism (a specific bacterium cell)",
+    "symbolMappings": {
+      "e": "the bacterium cell itself"
+    },
+    "axiomVerifications": {
+      "Axiom 1": "The product of the single organism with itself under cellular interaction remains that same organism, hence stays inside the universe.",
+      "Axiom 2": "Any triple product reduces to the single organism regardless of parenthesization, so (x * y) * z equals x * (y * z).",
+      "Axiom 3": "Interacting the organism with the identity element e (itself) yields the organism unchanged, satisfying both left and right identity.",
+      "Axiom 4": "The inverse of the organism is the organism itself, and their interaction yields e, satisfying both-sided inversion."
+    },
+    "interpretationSummary": "The model is the trivial group realized by a lone bacterium whose only interaction is with itself; this single element simultaneously serves as the identity and its own inverse, making every group axiom hold vacuously true within the biological domain of that isolated cell.",
+    "allPrimitivesMapped": true,
+    "allAxiomsVerified": true,
+    "createdAt": "2026-08-24T17:46:39.790Z"
+  },
+  {
+    "id": "dd963cdf-5dd3-425d-bcad-649dc821b0ae",
+    "jobId": "02e5601f-34d0-4385-8b96-8309c02207a1",
+    "domain": "Economic",
+    "universeDescription": "The set of all positive real numbers representing quantities of a good (or money) that can be supplied or demanded by consumers and firms in a market.",
+    "symbolMappings": {
+      "e": "1 (the unit quantity representing no net change in scale)"
+    },
+    "axiomVerifications": {
+      "Axiom 1": "The product of any two positive quantities is itself a positive quantity, which remains an admissible supply or demand quantity in the market.",
+      "Axiom 2": "Multiplication of quantities is associative: (q1 * q2) * q3 equals q1 * (q2 * q3) for any market quantities q1, q2, q3.",
+      "Axiom 3": "Multiplying any quantity q by the unit quantity 1 leaves q unchanged, so q * 1 = q and 1 * q = q.",
+      "Axiom 4": "For any quantity q there exists 1/q such that q * (1/q) = 1 and (1/q) * q = 1, returning the market to the unit scale."
+    },
+    "interpretationSummary": "This model treats market quantities of goods or money as elements of a group under multiplication, where successive scalings of supply or demand combine multiplicatively, the unit quantity acts as the neutral benchmark, and reciprocal quantities serve as exact offsets that restore equilibrium scale.",
+    "allPrimitivesMapped": true,
+    "allAxiomsVerified": true,
+    "createdAt": "2026-08-24T17:46:49.374Z"
+  },
+  {
+    "id": "92ed72f3-973c-4b9d-9039-00d8736828c8",
+    "jobId": "02e5601f-34d0-4385-8b96-8309c02207a1",
+    "domain": "Social",
+    "universeDescription": "The set of all permissible role-enactment sequences available to members of a formal organization (such as a professional association or bureaucratic office) that preserve the organization's overall status hierarchy and relational norms.",
+    "symbolMappings": {
+      "e": "the null sequence consisting of performing no role change (maintaining current status and obligations without alteration)"
+    },
+    "axiomVerifications": {
+      "Axiom 1": "Any two permissible sequences can be performed one after the other while remaining within the organization's approved procedures, so their composition is also a permissible sequence in the universe.",
+      "Axiom 2": "The outcome of enacting sequence x, then y, then z is identical regardless of whether the first two or last two sequences are grouped together, because the organization's norms evaluate the overall chain of role behaviors as a single ordered performance.",
+      "Axiom 3": "Inserting the null sequence (doing nothing) before or after any permissible sequence leaves the enacted roles, statuses, and obligations unchanged, satisfying the identity property.",
+      "Axiom 4": "For any permissible sequence there exists a reversal procedure (such as a formal undoing ritual) that returns every participant to the exact prior status and relational state, satisfying the inverse property."
+    },
+    "interpretationSummary": "In a formal organization the elements are approved sequences of role behaviors; composing them sequentially, inserting the null action, and applying reversal rituals together reproduce the full group structure because organizational norms require that every chain of actions remain closed, order-independent in outcome, anchored by the status-quo option, and fully reversible to maintain institutional equilibrium.",
+    "allPrimitivesMapped": true,
+    "allAxiomsVerified": true,
+    "createdAt": "2026-08-24T17:47:02.434Z"
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "result": "1. THE RESULT\n\nLANGUAGE: {*, e}\n\nDEFINITIONS:\nx ^-1 = y ↔ (x * y = e ∧ y * x = e)\n\nAXIOMS:\n1. ∀x ∀y ∀z ((x * y) * z = x * (y * z))\n2. ∀x (x * e = x ∧ e * x = x)\n3. ∀x ∃y (x * y = e ∧ y * x = e)",
+  "model": "grok-3-mini-beta",
+  "provider": "xAI (Grok)"
+}

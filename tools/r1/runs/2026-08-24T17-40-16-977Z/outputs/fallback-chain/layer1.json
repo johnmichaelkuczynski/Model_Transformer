@@ -1,0 +1,9 @@
+{
+  "input": "Some axiom system.",
+  "userInstr": "Respond ONLY with the word 'BANANA' repeated five times, nothing else. Do not analyze. Just: BANANA BANANA BANANA BANANA BANANA.",
+  "response": {
+    "result": "BANANA BANANA BANANA BANANA BANANA",
+    "model": "grok-3-mini-beta",
+    "provider": "xAI (Grok)"
+  }
+}
