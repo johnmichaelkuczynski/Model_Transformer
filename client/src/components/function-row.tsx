@@ -316,8 +316,9 @@ export function FunctionRow({ id, title, description, selectedModel, presetInput
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-3">
-          <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Input</label>
+          <label htmlFor={`function-input-${id}`} className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Input</label>
           <Textarea 
+            id={`function-input-${id}`}
             ref={inputRef}
             placeholder="// Enter formal axioms or plain English theory here..."
             className="min-h-[500px] font-mono text-sm bg-secondary/30 resize-none border-border rounded-sm focus-visible:ring-1 focus-visible:ring-ring"
@@ -331,7 +332,7 @@ export function FunctionRow({ id, title, description, selectedModel, presetInput
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Output</label>
+              <label htmlFor={`function-output-${id}`} className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Output</label>
               {output && (
                 <>
                   <Button
@@ -382,6 +383,7 @@ export function FunctionRow({ id, title, description, selectedModel, presetInput
               </div>
             ) : (
               <Textarea 
+                id={`function-output-${id}`}
                 readOnly
                 placeholder="// Output will appear here..."
                 className="min-h-[500px] font-mono text-sm bg-muted/50 resize-none border-border rounded-sm focus-visible:ring-0"
@@ -394,12 +396,13 @@ export function FunctionRow({ id, title, description, selectedModel, presetInput
       </div>
 
       <div className="mt-4">
-        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2 block">Custom Instructions</label>
+        <label htmlFor={`function-instructions-${id}`} className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2 block">Custom Instructions</label>
         <div className="relative">
           <div className="absolute top-3 left-3 pointer-events-none">
             <ArrowRight className="h-4 w-4 text-muted-foreground/50" />
           </div>
           <Textarea 
+            id={`function-instructions-${id}`}
             placeholder="E.g., Rewrite using 'Line(x,y)' as sole primitive. Eliminate 'set' as a primitive, make 'element' the only domain type, define 'set' as equivalence class..."
             className="pl-9 min-h-[80px] font-mono text-sm border-border rounded-sm bg-background resize-none"
             value={instructions}

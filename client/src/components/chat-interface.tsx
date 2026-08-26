@@ -185,8 +185,8 @@ export function ChatInterface({ selectedModel, onModelChange }: ChatInterfacePro
           <Bot className="h-4 w-4" />
           AI Analysis Chat
         </h3>
-        <Button variant="ghost" size="icon" onClick={clearChat} className="h-6 w-6" data-testid="clear-chat">
-          <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
+        <Button variant="ghost" size="icon" onClick={clearChat} className="h-6 w-6" aria-label="Clear chat" data-testid="clear-chat">
+          <Trash2 aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />
         </Button>
       </div>
 
@@ -215,18 +215,19 @@ export function ChatInterface({ selectedModel, onModelChange }: ChatInterfacePro
                     variant="ghost"
                     size="icon"
                     onClick={() => handleCopy(msg.content, i)}
+                    aria-label={copiedIndex === i ? "Message copied" : "Copy assistant message"}
                     className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity bg-background/50 hover:bg-background"
                     data-testid={`copy-message-${i}`}
                   >
                     {copiedIndex === i ? (
-                      <Check className="h-3 w-3 text-green-500" />
+                      <Check aria-hidden="true" className="h-3 w-3 text-green-500" />
                     ) : (
-                      <Copy className="h-3 w-3" />
+                      <Copy aria-hidden="true" className="h-3 w-3" />
                     )}
                   </Button>
                 )}
                 {msg.role === 'assistant' && msg.model && (
-                  <div className="text-[10px] font-mono opacity-50 mb-1 uppercase tracking-wider pr-6">
+                  <div className="text-[10px] font-mono mb-1 uppercase tracking-wider pr-6">
                     {msg.model}
                   </div>
                 )}
@@ -259,7 +260,7 @@ export function ChatInterface({ selectedModel, onModelChange }: ChatInterfacePro
             model: val as LLM 
           }]);
         }}>
-          <SelectTrigger className="w-full h-8 text-xs font-mono bg-secondary/50 border-border" data-testid="model-selector">
+          <SelectTrigger id="chat-model" aria-label="AI model" className="w-full h-8 text-xs font-mono bg-secondary/50 border-border" data-testid="model-selector">
             <SelectValue placeholder="Select Model" />
           </SelectTrigger>
           <SelectContent>
@@ -271,7 +272,9 @@ export function ChatInterface({ selectedModel, onModelChange }: ChatInterfacePro
         </Select>
 
         <div className="flex gap-2">
+          <label htmlFor="chat-input" className="sr-only">Chat message</label>
           <Input 
+            id="chat-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
@@ -280,8 +283,8 @@ export function ChatInterface({ selectedModel, onModelChange }: ChatInterfacePro
             disabled={isTyping}
             data-testid="chat-input"
           />
-          <Button onClick={handleSend} size="icon" className="h-9 w-9 rounded-sm" disabled={isTyping} data-testid="send-button">
-            <Send className="h-4 w-4" />
+          <Button onClick={handleSend} size="icon" className="h-9 w-9 rounded-sm" aria-label="Send chat message" disabled={isTyping} data-testid="send-button">
+            <Send aria-hidden="true" className="h-4 w-4" />
           </Button>
         </div>
       </div>

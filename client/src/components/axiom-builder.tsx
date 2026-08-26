@@ -214,8 +214,9 @@ Generate the axiom pair now. Start directly with "=== SYSTEM A ===" - no other t
         <div className="p-4 space-y-4 border-b border-border">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <label className="text-xs font-mono text-muted-foreground uppercase">Number of Axioms</label>
+              <label htmlFor="axiom-count" className="text-xs font-mono text-muted-foreground uppercase">Number of Axioms</label>
               <Input
+                id="axiom-count"
                 type="number"
                 min="1"
                 max="20"
@@ -226,9 +227,9 @@ Generate the axiom pair now. Start directly with "=== SYSTEM A ===" - no other t
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-mono text-muted-foreground uppercase">Type</label>
+              <label htmlFor="axiom-type" className="text-xs font-mono text-muted-foreground uppercase">Type</label>
               <Select value={axiomType} onValueChange={setAxiomType}>
-                <SelectTrigger className="h-10 text-sm" data-testid="select-axiom-type">
+                <SelectTrigger id="axiom-type" className="h-10 text-sm" data-testid="select-axiom-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -243,10 +244,11 @@ Generate the axiom pair now. Start directly with "=== SYSTEM A ===" - no other t
           </div>
           
           <div className="space-y-2">
-            <label className="text-xs font-mono text-muted-foreground uppercase">
+            <label htmlFor="axiom-requirements" className="text-xs font-mono text-muted-foreground uppercase">
               Requirements (optional)
             </label>
             <Textarea
+              id="axiom-requirements"
               value={customRequirements}
               onChange={(e) => setCustomRequirements(e.target.value)}
               placeholder="e.g., reflexive, transitive, includes successor function, dense ordering, at least 3 distinct elements, closed under composition..."

@@ -150,7 +150,7 @@ Begin analysis. Start with "EXTRACTED ARGUMENT":`;
         <div className="p-4 space-y-4 border-b border-border">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-mono text-muted-foreground uppercase">
+              <label htmlFor="formalizer-input" className="text-xs font-mono text-muted-foreground uppercase">
                 Natural Language Input
               </label>
               <input
@@ -172,6 +172,7 @@ Begin analysis. Start with "EXTRACTED ARGUMENT":`;
               </Button>
             </div>
             <Textarea
+              id="formalizer-input"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Paste or type natural language text here (e.g., a philosophy essay, argument, or reasoning passage). The AI will find formalizable arguments and convert them to axiom systems with interpretations..."

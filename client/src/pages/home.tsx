@@ -102,31 +102,33 @@ export default function Home() {
               <a 
                 href="/api/export-instructions" 
                 download
+                aria-label="Download documentation"
                 className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                 data-testid="link-download-docs"
               >
-                <Download className="w-4 h-4" />
+                <Download aria-hidden="true" className="w-4 h-4" />
                 <span className="hidden md:inline">Docs</span>
               </a>
-              <Link href="/admin" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-admin">
-                <Settings className="w-4 h-4" />
+              <Link href="/admin" aria-label="Admin" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-admin">
+                <Settings aria-hidden="true" className="w-4 h-4" />
                 <span className="hidden md:inline">Admin</span>
               </Link>
-              <Link href="/diagnostics" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-diagnostics">
+              <Link href="/diagnostics" aria-label="Diagnostics" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-diagnostics">
                 <span className="hidden md:inline">Diagnostics</span>
               </Link>
-              <Link href="/demo-video" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-demo-video">
+              <Link href="/demo-video" aria-label="Demo Video" className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors" data-testid="link-demo-video">
                 <span className="hidden md:inline">Demo Video</span>
               </Link>
               <a
                 href="mailto:zhi@zhicourses.org"
+                aria-label="Contact Us"
                 className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                 data-testid="link-contact"
               >
                 <span className="hidden md:inline">Contact Us</span>
               </a>
               <Select value={selectedModel} onValueChange={(value) => setSelectedModel(value as LLM)}>
-                <SelectTrigger className="w-32 text-xs font-mono border-border" data-testid="select-llm-model">
+                <SelectTrigger id="global-ai-model" aria-label="AI model" className="w-32 text-xs font-mono border-border" data-testid="select-llm-model">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

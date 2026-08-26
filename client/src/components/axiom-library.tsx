@@ -1808,13 +1808,14 @@ export function AxiomLibrary({ onCopyToInput }: AxiomLibraryProps) {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleCopy(axiomSet.content, axiomSet.id)}
+                          aria-label={copiedId === axiomSet.id ? `${axiomSet.name} copied` : `Copy ${axiomSet.name}`}
                           className="h-7 w-7 shrink-0"
                           data-testid={`copy-axiom-${axiomSet.id}`}
                         >
                           {copiedId === axiomSet.id ? (
-                            <Check className="h-3.5 w-3.5 text-green-500" />
+                            <Check aria-hidden="true" className="h-3.5 w-3.5 text-green-500" />
                           ) : (
-                            <Copy className="h-3.5 w-3.5" />
+                            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                           )}
                         </Button>
                       </div>
@@ -1868,12 +1869,13 @@ export function AxiomLibrary({ onCopyToInput }: AxiomLibraryProps) {
                               variant="ghost"
                               size="icon"
                               onClick={() => handleCopyPair(pair, "A")}
+                              aria-label={copiedId === `${pair.id}-A` ? `${pair.name} System A copied` : `Copy ${pair.name} System A`}
                               className="h-5 w-5"
                             >
                               {copiedId === `${pair.id}-A` ? (
-                                <Check className="h-3 w-3 text-green-500" />
+                                <Check aria-hidden="true" className="h-3 w-3 text-green-500" />
                               ) : (
-                                <Copy className="h-3 w-3" />
+                                <Copy aria-hidden="true" className="h-3 w-3" />
                               )}
                             </Button>
                           </div>
@@ -1889,12 +1891,13 @@ export function AxiomLibrary({ onCopyToInput }: AxiomLibraryProps) {
                               variant="ghost"
                               size="icon"
                               onClick={() => handleCopyPair(pair, "B")}
+                              aria-label={copiedId === `${pair.id}-B` ? `${pair.name} System B copied` : `Copy ${pair.name} System B`}
                               className="h-5 w-5"
                             >
                               {copiedId === `${pair.id}-B` ? (
-                                <Check className="h-3 w-3 text-green-500" />
+                                <Check aria-hidden="true" className="h-3 w-3 text-green-500" />
                               ) : (
-                                <Copy className="h-3 w-3" />
+                                <Copy aria-hidden="true" className="h-3 w-3" />
                               )}
                             </Button>
                           </div>

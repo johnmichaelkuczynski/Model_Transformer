@@ -275,8 +275,9 @@ export function DualInputRow({ id, title, description, selectedModel, presetInpu
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div className="space-y-3">
-          <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{labelA}</label>
+          <label htmlFor={`dual-input-a-${id}`} className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{labelA}</label>
           <Textarea 
+            id={`dual-input-a-${id}`}
             placeholder={placeholderA}
             className="min-h-[300px] font-mono text-sm bg-secondary/30 resize-none border-border rounded-sm focus-visible:ring-1 focus-visible:ring-ring"
             value={inputA}
@@ -287,8 +288,9 @@ export function DualInputRow({ id, title, description, selectedModel, presetInpu
         </div>
 
         <div className="space-y-3">
-          <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{labelB}</label>
+          <label htmlFor={`dual-input-b-${id}`} className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{labelB}</label>
           <Textarea 
+            id={`dual-input-b-${id}`}
             placeholder={placeholderB}
             className="min-h-[300px] font-mono text-sm bg-secondary/30 resize-none border-border rounded-sm focus-visible:ring-1 focus-visible:ring-ring"
             value={inputB}
@@ -300,12 +302,13 @@ export function DualInputRow({ id, title, description, selectedModel, presetInpu
       </div>
 
       <div className="mb-6">
-        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2 block">Custom Instructions</label>
+        <label htmlFor={`dual-instructions-${id}`} className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2 block">Custom Instructions</label>
         <div className="relative">
           <div className="absolute top-3 left-3 pointer-events-none">
             <ArrowRight className="h-4 w-4 text-muted-foreground/50" />
           </div>
           <Textarea 
+            id={`dual-instructions-${id}`}
             placeholder="E.g., Focus on comparing the expressive power. Check if one system can define all primitives of the other..."
             className="pl-9 min-h-[80px] font-mono text-sm border-border rounded-sm bg-background resize-none"
             value={instructions}
@@ -329,7 +332,7 @@ export function DualInputRow({ id, title, description, selectedModel, presetInpu
       <div className="space-y-3 mt-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Verdict</label>
+            <label htmlFor={`dual-output-${id}`} className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Verdict</label>
             {output && (
               <Button
                 variant="ghost"
@@ -366,6 +369,7 @@ export function DualInputRow({ id, title, description, selectedModel, presetInpu
             </div>
           ) : (
             <Textarea 
+              id={`dual-output-${id}`}
               readOnly
               placeholder="// Equivalence verdict will appear here..."
               className="min-h-[300px] font-mono text-sm bg-muted/50 resize-none border-border rounded-sm focus-visible:ring-0"
