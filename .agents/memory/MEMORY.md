@@ -1,0 +1,1 @@
+- [Post-merge database safety](post-merge-database-safety.md) — merge reconciliation installs dependencies and builds, but does not apply schema changes automatically.

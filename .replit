@@ -47,3 +47,7 @@ mockupState = "FULLSTACK"
 integrations = ["javascript_anthropic_ai_integrations:1.0.0"]
 stack = "FULLSTACK_JS"
 expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 180000
