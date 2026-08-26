@@ -125,7 +125,7 @@ export default function Home() {
                 <span className="hidden md:inline">Demo Video</span>
               </Link>
               <a
-                href="mailto:zhi@zhicourses.org"
+                href="mailto:jmkuczynski@yahoo.com"
                 aria-label="Contact Us"
                 className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                 data-testid="link-contact"
