@@ -91,7 +91,7 @@ Unlike consumer chatbots that produce generic, hedged, watered-down output, the 
 
 ## 🔑 Required Environment Variables
 
-- `DATABASE_URL` -- PostgreSQL connection string
+- `NEON_DATABASE_URL` -- required PostgreSQL connection string; the app and Drizzle ignore `DATABASE_URL`
 - `OPENAI_API_KEY` -- OpenAI access
 - `ANTHROPIC_API_KEY` -- Anthropic access
 - `XAI_API_KEY` -- xAI / Grok access
@@ -108,3 +108,9 @@ npm run dev         # start dev server
 ```
 
 The app runs both frontend and backend on a single port via the `Start application` workflow.
+
+### Coolify with Neon
+
+In Coolify, set `NEON_DATABASE_URL` to the full connection string for the intended Neon database. The app and Drizzle schema commands require this variable and ignore any stale `DATABASE_URL`, so they cannot silently connect to the old Replit database. Keep the connection string in Coolify's secret/environment settings and do not commit it.
+
+Set the AI provider keys required by your enabled models. Build with `npm ci && npm run build`, start with `npm run start`, and route the configured application port (defaults to `5000`). For a new empty Neon database, apply the schema once with `npm run db:push` before starting the app; do not run it as an automatic step on every deployment.

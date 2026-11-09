@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { eq } from "drizzle-orm";
+import { getDatabaseUrl } from "./database-url";
 import { 
   users, 
   instructionSets,
@@ -20,7 +21,7 @@ import {
 } from "@shared/schema";
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: getDatabaseUrl(),
 });
 
 const db = drizzle(pool);

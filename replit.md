@@ -122,7 +122,7 @@ Preferred communication style: Simple, everyday language.
 - **DeepSeek API**: DeepSeek models via OpenAI-compatible endpoint at `api.deepseek.com`
 
 ### Required Environment Variables
-- `DATABASE_URL` - PostgreSQL connection string
+- `NEON_DATABASE_URL` - Required PostgreSQL connection string for the intended Neon database
 - `OPENAI_API_KEY` or `AI_INTEGRATIONS_OPENAI_API_KEY` - OpenAI API access
 - `ANTHROPIC_API_KEY` or `AI_INTEGRATIONS_ANTHROPIC_API_KEY` - Anthropic API access
 - `XAI_API_KEY` - xAI/Grok API access
