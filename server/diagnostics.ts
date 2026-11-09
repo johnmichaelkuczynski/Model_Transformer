@@ -72,7 +72,7 @@ export function startDiagnostics(): { started: boolean; reason?: string } {
 
   const env = {
     ...process.env,
-    APP_URL: process.env.APP_URL || `http://localhost:${process.env.PORT || 5000}`,
+    PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 5000}`,
     HEADLESS: "true",
     LIVE_VIEW_PORT: process.env.R1_LIVE_VIEW_PORT || "7777",
   };

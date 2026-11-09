@@ -15,7 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // ────────────────────────────────────────────────────────────────────────────
 // Config
 // ────────────────────────────────────────────────────────────────────────────
-const APP_URL = process.env.APP_URL || 'http://localhost:5000';
+const APP_URL = process.env.PUBLIC_BASE_URL || 'http://localhost:5000';
 const OUTPUT_DIR = path.join(__dirname, 'runs', new Date().toISOString().replace(/[:.]/g, '-'));
 const HEADLESS = process.env.HEADLESS === 'true';
 const TYPE_DELAY_MS = parseInt(process.env.TYPE_DELAY_MS || '15', 10);

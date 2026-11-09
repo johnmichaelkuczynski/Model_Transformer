@@ -6,7 +6,7 @@ import { getFunctionKey } from "@shared/function-keys";
 export type LLMProvider = "Zhi 1" | "Zhi 2" | "Zhi 3" | "Zhi 4";
 
 function getOpenAIClient(): OpenAI {
-  const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error("OpenAI API key not configured.");
   }
@@ -14,7 +14,7 @@ function getOpenAIClient(): OpenAI {
 }
 
 function getAnthropicClient(): Anthropic {
-  const apiKey = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     throw new Error("Anthropic API key not configured.");
   }

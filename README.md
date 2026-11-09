@@ -89,13 +89,12 @@ Unlike consumer chatbots that produce generic, hedged, watered-down output, the 
 
 ---
 
-## 🔑 Required Environment Variables
+## 🔑 Production Environment Variables
 
 - `NEON_DATABASE_URL` -- required PostgreSQL connection string; the app and Drizzle ignore `DATABASE_URL`
-- `OPENAI_API_KEY` -- OpenAI access
-- `ANTHROPIC_API_KEY` -- Anthropic access
-- `XAI_API_KEY` -- xAI / Grok access
-- `DEEPSEEK_API_KEY` -- DeepSeek access
+- `PUBLIC_BASE_URL` -- required HTTPS origin for canonical links and social metadata
+
+AI provider keys are optional at startup. Set the relevant key only for each AI provider you want to enable; see `ENV_VARS.md`.
 
 ---
 
@@ -111,6 +110,6 @@ The app runs both frontend and backend on a single port via the `Start applicati
 
 ### Coolify with Neon
 
-In Coolify, set `NEON_DATABASE_URL` to the full connection string for the intended Neon database. The app and Drizzle schema commands require this variable and ignore any stale `DATABASE_URL`, so they cannot silently connect to the old Replit database. Keep the connection string in Coolify's secret/environment settings and do not commit it.
+In Coolify, set `NEON_DATABASE_URL` to the full connection string for the intended Neon database. The app and Drizzle schema commands require this variable and ignore any stale `DATABASE_URL`, so they cannot silently connect to another database. Keep the connection string in Coolify's secret/environment settings and do not commit it.
 
-Set the AI provider keys required by your enabled models. Build with `npm ci && npm run build`, start with `npm run start`, and route the configured application port (defaults to `5000`). For a new empty Neon database, apply the schema once with `npm run db:push` before starting the app; do not run it as an automatic step on every deployment.
+Build the root `Dockerfile` for `linux/arm64`. Coolify should route Traefik HTTPS traffic to container port `5000`. The image installs dependencies once, builds the app, and starts it with `npm run start`. For a new empty Neon database, apply the schema once with `npm run db:push` before starting the app; do not run it automatically on every deployment.

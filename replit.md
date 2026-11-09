@@ -106,7 +106,7 @@ Preferred communication style: Simple, everyday language.
 - **Database**: PostgreSQL with Drizzle ORM
 - **Schema location**: `shared/schema.ts`
 - **Current tables**: Users table for authentication (basic schema)
-- **Session storage**: In-memory storage currently used (MemStorage class)
+- **Authentication**: No login or session middleware is currently configured
 
 ### Build System
 - **Development**: Vite dev server for frontend, tsx for backend
@@ -123,10 +123,13 @@ Preferred communication style: Simple, everyday language.
 
 ### Required Environment Variables
 - `NEON_DATABASE_URL` - Required PostgreSQL connection string for the intended Neon database
-- `OPENAI_API_KEY` or `AI_INTEGRATIONS_OPENAI_API_KEY` - OpenAI API access
-- `ANTHROPIC_API_KEY` or `AI_INTEGRATIONS_ANTHROPIC_API_KEY` - Anthropic API access
+
+### Optional AI Provider Variables
+- `OPENAI_API_KEY` - OpenAI API access
+- `ANTHROPIC_API_KEY` - Anthropic API access
 - `XAI_API_KEY` - xAI/Grok API access
 - `DEEPSEEK_API_KEY` - DeepSeek API access
+- `PUBLIC_BASE_URL` - Required HTTPS origin in production; used for canonical URLs and social metadata
 
 ### Database
 - **PostgreSQL**: Required for production, uses Drizzle ORM
@@ -134,7 +137,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Key NPM Packages
 - `drizzle-orm` + `drizzle-zod` - Database ORM and validation
-- `express` + `express-session` - HTTP server and sessions
+- `express` - HTTP server
 - `@tanstack/react-query` - Async state management
 - `wouter` - Client-side routing
 - Full Radix UI primitive set for accessible components

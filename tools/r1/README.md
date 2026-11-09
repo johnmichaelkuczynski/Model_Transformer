@@ -11,7 +11,7 @@ invariant violations.
 cd tools/r1
 npm install
 npx playwright install chromium    # one-time
-ANTHROPIC_API_KEY=sk-ant-... APP_URL=http://localhost:5000 npm start
+ANTHROPIC_API_KEY=sk-ant-... PUBLIC_BASE_URL=http://localhost:5000 npm start
 ```
 
 While running, open the live view: <http://localhost:7777>
@@ -28,7 +28,7 @@ Skips F10 batch (12), F10 fail-fast (13), and full provider parity (21).
 
 | Var | Default | Meaning |
 |---|---|---|
-| `APP_URL` | `http://localhost:5000` | Theory Transformer base URL |
+| `PUBLIC_BASE_URL` | `http://localhost:5000` | Theory Transformer base URL |
 | `ANTHROPIC_API_KEY` | *(required)* | R1 brain + judge |
 | `ANTHROPIC_MODEL` | `claude-opus-4-7` | Model used for brain and judge |
 | `HEADLESS` | `false` | Run Playwright headless |

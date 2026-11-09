@@ -10,7 +10,7 @@ function escapeHtmlAttribute(value: string): string {
 }
 
 function configuredOrigin(): string | undefined {
-  const value = process.env.PUBLIC_URL || process.env.APP_URL;
+  const value = process.env.PUBLIC_BASE_URL;
   if (!value) {
     return undefined;
   }
@@ -36,10 +36,12 @@ export function getCanonicalUrl(req: Request): string {
 }
 
 export function renderClientDocument(template: string, req: Request, includeLandingContent: boolean): string {
+  const canonicalUrl = getCanonicalUrl(req);
+  const origin = new URL(canonicalUrl).origin;
   let document = template.replace(
     '<link rel="canonical" href="https://canonical.invalid/" />',
-    `<link rel="canonical" href="${escapeHtmlAttribute(getCanonicalUrl(req))}" />`,
-  );
+    `<link rel="canonical" href="${escapeHtmlAttribute(canonicalUrl)}" />`,
+  ).replaceAll("https://canonical.invalid", escapeHtmlAttribute(origin));
 
   if (!includeLandingContent) {
     document = document

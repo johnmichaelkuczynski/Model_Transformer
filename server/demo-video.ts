@@ -58,7 +58,7 @@ export function startDemo(opts: { scenes?: string; typeDelay?: number } = {}): {
 
   const env = {
     ...process.env,
-    APP_URL: process.env.APP_URL || `http://localhost:${process.env.PORT || 5000}`,
+    PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 5000}`,
     HEADLESS: "true",
     ...(opts.scenes ? { SCENES: opts.scenes } : {}),
     ...(opts.typeDelay ? { TYPE_DELAY: String(opts.typeDelay) } : {}),

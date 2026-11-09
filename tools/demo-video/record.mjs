@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const APP_URL = process.env.APP_URL || 'http://localhost:5000';
+const APP_URL = process.env.PUBLIC_BASE_URL || 'http://localhost:5000';
 const OUTPUT_DIR = path.join(__dirname, 'output');
 const VIEWPORT = { width: 1366, height: 1024 };
 const TYPE_DELAY = parseInt(process.env.TYPE_DELAY || '25', 10);

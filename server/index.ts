@@ -5,6 +5,7 @@ import { createServer } from "http";
 import { seedInstructionSets } from "./instruction-seeding";
 
 const app = express();
+app.set("trust proxy", 1);
 const httpServer = createServer(app);
 
 declare module "http" {
@@ -61,6 +62,22 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  if (process.env.NODE_ENV === "production") {
+    const publicBaseUrl = process.env.PUBLIC_BASE_URL;
+    if (!publicBaseUrl) {
+      throw new Error("PUBLIC_BASE_URL is required in production.");
+    }
+    let parsedPublicBaseUrl: URL;
+    try {
+      parsedPublicBaseUrl = new URL(publicBaseUrl);
+    } catch {
+      throw new Error("PUBLIC_BASE_URL must be a valid HTTPS origin.");
+    }
+    if (parsedPublicBaseUrl.protocol !== "https:") {
+      throw new Error("PUBLIC_BASE_URL must use HTTPS in production.");
+    }
+  }
+
   await registerRoutes(httpServer, app);
   const seedResult = await seedInstructionSets();
   log(`instruction presets ready (${seedResult.inserted} inserted, ${seedResult.skipped} existing)`);
